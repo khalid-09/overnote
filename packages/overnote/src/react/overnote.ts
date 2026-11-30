@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { mountOvernote } from "@/widget/mount";
 
 export type OvernoteProps = {
   projectId: string;
