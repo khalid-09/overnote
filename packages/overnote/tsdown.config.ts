@@ -1,5 +1,6 @@
 import { defineConfig } from "tsdown";
 import solid from "unplugin-solid/rolldown";
+import { inlineTailwind } from "#build/inline-tailwind";
 
 const shared = {
   format: "esm",
@@ -27,6 +28,6 @@ export default defineConfig([
     },
     platform: "browser",
     clean: false,
-    plugins: [solid({ dev: false, hot: false, ssr: false })],
+    plugins: [solid({ dev: false, hot: false, ssr: false }), inlineTailwind()],
   },
 ]);
