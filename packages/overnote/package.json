@@ -1,0 +1,9 @@
+{
+  "name": "overnote",
+  "version": "0.0.0",
+  "description": "Figma-style comments on your live website.",
+  "author": "Khalid Ansari",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js"
+}
