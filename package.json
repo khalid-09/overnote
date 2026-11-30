@@ -8,9 +8,13 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "turbo run build --filter=overnote && changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "3.1.0",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
