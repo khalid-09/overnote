@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import OvernoteToolbar from "./overnote-toolbar";
+import OvernoteToolbar from "@/app/overnote-toolbar";
 
 export const metadata: Metadata = {
   title: "Overnote Demo",

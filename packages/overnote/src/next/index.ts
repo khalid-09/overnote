@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { makeWebHandler, type WebHandler } from "../server/handler";
+import { makeWebHandler, type WebHandler } from "@/server/handler";
 
 // Placeholder: will add the Overnote admin routes to the host app.
 export function withOvernote(nextConfig: NextConfig = {}): NextConfig {

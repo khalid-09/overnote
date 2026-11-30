@@ -1,7 +1,7 @@
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
-import { OvernoteApi } from "./api";
+import { OvernoteApi } from "@/server/api";
 
 const SystemHandlers = HttpApiBuilder.group(OvernoteApi, "system", (handlers) =>
   handlers.handle("health", () => Effect.succeed({ ok: true })),
