@@ -36,9 +36,12 @@
   },
   "devDependencies": {
     "@overnote/tsconfig": "workspace:*",
+    "@solidjs/web": "2.0.4",
     "next": "16.4.6",
+    "solid-js": "2.0.4",
     "tsdown": "0.23.7",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "unplugin-solid": "3.0.0"
   },
   "peerDependencies": {
     "next": ">=16"
