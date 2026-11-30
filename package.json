@@ -3,6 +3,14 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "2.11.13"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
