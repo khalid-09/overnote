@@ -1,9 +1,33 @@
 {
   "name": "overnote",
   "version": "0.0.0",
-  "description": "Figma-style comments on your live website.",
+  "description": "Figma-style comments on your live website, installed into your own Next.js app.",
   "author": "Khalid Ansari",
   "license": "MIT",
+  "homepage": "https://overnote.khalidansari.me",
   "type": "module",
-  "main": "index.js"
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@overnote/tsconfig": "workspace:*",
+    "tsdown": "0.23.7",
+    "typescript": "7.0.2"
+  }
 }

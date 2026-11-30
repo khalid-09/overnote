@@ -1,0 +1,4 @@
+{
+  "extends": "@overnote/tsconfig/library.json",
+  "include": ["src"]
+}

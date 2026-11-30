@@ -1,3 +1,3 @@
-import { hello } from "overnote";
+import { defineConfig } from "overnote";
 
-console.log(hello("Khalid"));
+console.log(defineConfig({ projectId: "demo" }));
