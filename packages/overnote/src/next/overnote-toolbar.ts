@@ -1,6 +1,6 @@
 import { Overnote } from "overnote/react";
 import { createElement, type ReactElement } from "react";
-import type { Overnote as OvernoteInstance } from "@/core/create-overnote";
+import type { Overnote as OvernoteInstance } from "../core/create-overnote";
 
 export type OvernoteToolbarProps = {
   overnote: OvernoteInstance;

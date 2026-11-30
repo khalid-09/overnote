@@ -5,7 +5,6 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"],
       "overnote/react": ["./src/react/index.ts"]
     }
   },

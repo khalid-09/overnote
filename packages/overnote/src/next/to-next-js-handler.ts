@@ -1,5 +1,5 @@
-import type { Overnote } from "@/core/create-overnote";
-import { makeWebHandler, type WebHandler } from "@/server/handler";
+import type { Overnote } from "../core/create-overnote";
+import { makeWebHandler, type WebHandler } from "../server/handler";
 
 export type NextJsHandlers = {
   GET: WebHandler;

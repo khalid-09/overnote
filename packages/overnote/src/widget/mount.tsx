@@ -1,6 +1,6 @@
+import Pill from "./components/pill";
 import { render } from "@solidjs/web";
-import Pill from "@/widget/components/pill";
-import styles from "@/widget/styles.css?inline";
+import styles from "./styles.css?inline";
 
 export type MountOptions = {
   projectId: string;

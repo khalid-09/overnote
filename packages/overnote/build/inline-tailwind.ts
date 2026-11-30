@@ -60,8 +60,8 @@ function sourceFiles(directory: string): string[] {
 export function inlineTailwind(): Rolldown.Plugin {
   return {
     name: "overnote-inline-tailwind",
-    // Resolve the path without the suffix through the bundler, so aliases
-    // like `@/widget/styles.css?inline` work, then put the suffix back.
+    // Resolve the path without the suffix through the bundler, so it is
+    // found the same way as any other import, then put the suffix back.
     async resolveId(source, importer) {
       if (!source.endsWith(SUFFIX)) return null;
       const resolved = await this.resolve(

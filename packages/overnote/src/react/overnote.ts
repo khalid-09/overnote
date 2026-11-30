@@ -17,7 +17,7 @@ function Overnote({ projectId }: OvernoteProps): null {
     let dispose: (() => void) | undefined;
     let unmounted = false;
 
-    import("@/widget/mount")
+    import("../widget/mount")
       .then(({ mountOvernote }) => {
         if (!unmounted) dispose = mountOvernote({ projectId });
       })
