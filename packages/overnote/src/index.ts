@@ -1,7 +1,5 @@
-export type OvernoteConfig = {
-  projectId: string;
-};
-
-export function defineConfig(config: OvernoteConfig): OvernoteConfig {
-  return config;
-}
+export {
+  createOvernote,
+  type Overnote,
+  type OvernoteOptions,
+} from "@/core/create-overnote";
