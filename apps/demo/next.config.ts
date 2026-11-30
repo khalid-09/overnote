@@ -1,3 +1,5 @@
-import { withOvernote } from "overnote/next";
+import type { NextConfig } from "next";
 
-export default withOvernote({});
+const nextConfig: NextConfig = {};
+
+export default nextConfig;

@@ -1,3 +1,4 @@
-import { createRouteHandlers } from "overnote/next";
+import { toNextJsHandler } from "overnote/next";
+import { overnote } from "@/lib/overnote";
 
-export const { GET, POST, PATCH, DELETE } = createRouteHandlers();
+export const { GET, POST, PATCH, DELETE } = toNextJsHandler(overnote);
