@@ -2,14 +2,16 @@
   "name": "overnote-monorepo",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
   },
   "devDependencies": {
+    "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
     "turbo": "2.11.13",
@@ -29,5 +31,6 @@
   },
   "volta": {
     "node": "26.13.1"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }
