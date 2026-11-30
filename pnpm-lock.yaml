@@ -239,6 +239,10 @@ importers:
         version: 7.0.2
 
   packages/overnote:
+    dependencies:
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
     devDependencies:
       '@overnote/tsconfig':
         specifier: workspace:*
@@ -1173,6 +1177,9 @@ packages:
     peerDependenciesMeta:
       oxc-resolver:
         optional: true
+
+  effect@4.1.7:
+    resolution: {integrity: sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing==}
 
   empathic@2.1.0:
     resolution: {integrity: sha512-AnfC1ATldl49/cvZdLPDjBfrRNwbDO05aibiOtzQu3qtlbJtomNLhF30HEtn/7iBz50dlMECqATo3fG0LrdEgw==}
@@ -2194,6 +2201,8 @@ snapshots:
     optional: true
 
   dts-resolver@3.0.0: {}
+
+  effect@4.1.7: {}
 
   empathic@2.1.0: {}
 

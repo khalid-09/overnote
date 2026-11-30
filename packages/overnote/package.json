@@ -31,6 +31,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --type-aware"
   },
+  "dependencies": {
+    "effect": "4.1.7"
+  },
   "devDependencies": {
     "@overnote/tsconfig": "workspace:*",
     "next": "16.4.6",
