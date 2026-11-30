@@ -34,7 +34,7 @@
     "TypeScript": {
       "language_servers": [
         "typescript-ls",
-        "!vtsls",
+        "vtsls",
         "!typescript-language-server",
         "..."
       ],
@@ -48,7 +48,7 @@
     "TSX": {
       "language_servers": [
         "typescript-ls",
-        "!vtsls",
+        "vtsls",
         "!typescript-language-server",
         "..."
       ],
