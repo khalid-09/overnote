@@ -15,6 +15,10 @@
     "noFallthroughCasesInSwitch": true,
     "exactOptionalPropertyTypes": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    // Workspace packages export their src/ under this condition, so editors
+    // and type checks read source instead of built files. Published
+    // installs never set it and get dist/.
+    "customConditions": ["@overnote/source"]
   }
 }

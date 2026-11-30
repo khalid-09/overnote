@@ -15,18 +15,22 @@
   },
   "exports": {
     ".": {
+      "@overnote/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./next": {
+      "@overnote/source": "./src/next/index.ts",
       "types": "./dist/next.d.ts",
       "default": "./dist/next.js"
     },
     "./react": {
+      "@overnote/source": "./src/react/index.ts",
       "types": "./dist/react.d.ts",
       "default": "./dist/react.js"
     },
     "./widget": {
+      "@overnote/source": "./src/widget/index.ts",
       "types": "./dist/widget.d.ts",
       "default": "./dist/widget.js"
     },
@@ -35,7 +39,7 @@
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "effect": "4.1.7"

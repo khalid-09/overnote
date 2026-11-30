@@ -4,9 +4,15 @@
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
     "types": ["node"],
-    "paths": {
-      "overnote/react": ["./src/react/index.ts"]
-    }
+    // A project reference for apps in this repo: they check this package's
+    // source with these settings (Solid JSX) instead of their own.
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    // Declarations from type checks go where no other tool looks; the
+    // published ones come from tsdown in dist/.
+    "outDir": "${configDir}/node_modules/.cache/ts/out",
+    "tsBuildInfoFile": "${configDir}/node_modules/.cache/ts/tsbuildinfo"
   },
   "include": ["src", "build", "tsdown.config.ts"]
 }
