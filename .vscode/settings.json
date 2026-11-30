@@ -1,0 +1,14 @@
+{
+  // Tailwind v4 syntax such as `source(none)` and `@theme` is not plain CSS,
+  // so VS Code's built-in CSS checker reports "semi-colon expected" on it.
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "tailwindCSS.classFunctions": ["cn"],
+
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  }
+}
