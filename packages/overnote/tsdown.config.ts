@@ -20,14 +20,20 @@ export default defineConfig([
     clean: true,
   },
   {
-    // The widget runs in the browser. Solid is a devDependency, so it is
-    // bundled in here and apps using overnote never install it.
+    // Browser code. Solid is a devDependency, so it is bundled in here and
+    // apps using overnote never install it.
     ...shared,
     entry: {
+      react: "src/react/index.ts",
       widget: "src/widget/index.ts",
     },
     platform: "browser",
     clean: false,
+    // Rolldown drops module directives when bundling, so the React entry's
+    // "use client" is put back at the top of its output file.
+    banner: ({ fileName }) =>
+      fileName === "react.js" ? { js: '"use client";' } : undefined,
+    checks: { moduleLevelDirective: false },
     plugins: [solid({ dev: false, hot: false, ssr: false }), inlineTailwind()],
   },
 ]);

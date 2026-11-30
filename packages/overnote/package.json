@@ -22,6 +22,10 @@
       "types": "./dist/next.d.ts",
       "default": "./dist/next.js"
     },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
     "./widget": {
       "types": "./dist/widget.d.ts",
       "default": "./dist/widget.js"
@@ -41,9 +45,11 @@
     "@solidjs/web": "2.0.4",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
     "clsx": "2.1.1",
     "next": "16.4.6",
     "postcss": "8.5.34",
+    "react": "19.3.1",
     "solid-js": "2.0.4",
     "tailwindcss": "4.3.5",
     "tsdown": "0.23.7",
@@ -51,10 +57,14 @@
     "unplugin-solid": "3.0.0"
   },
   "peerDependencies": {
-    "next": ">=16"
+    "next": ">=16",
+    "react": ">=19"
   },
   "peerDependenciesMeta": {
     "next": {
+      "optional": true
+    },
+    "react": {
       "optional": true
     }
   },
