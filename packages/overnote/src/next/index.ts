@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 import { makeWebHandler, type WebHandler } from "@/server/handler";
 
+export {
+  default as OvernoteToolbar,
+  type OvernoteToolbarProps,
+} from "@/next/overnote-toolbar";
+
 // Placeholder: will add the Overnote admin routes to the host app.
 export function withOvernote(nextConfig: NextConfig = {}): NextConfig {
   return nextConfig;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Overnote } from "overnote/react";
+import { OvernoteToolbar } from "overnote/next";
+import { overnote } from "@/lib/overnote";
 
 export const metadata: Metadata = {
   title: "Overnote Demo",
@@ -14,7 +15,7 @@ function RootLayout({ children }: RootLayoutProps) {
     <html lang="en">
       <body>
         {children}
-        <Overnote projectId="demo" />
+        <OvernoteToolbar overnote={overnote} />
       </body>
     </html>
   );

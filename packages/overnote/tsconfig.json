@@ -5,7 +5,8 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "overnote/react": ["./src/react/index.ts"]
     }
   },
   "include": ["src", "build", "tsdown.config.ts"]

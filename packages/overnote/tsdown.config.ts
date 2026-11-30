@@ -18,6 +18,10 @@ export default defineConfig([
     },
     platform: "node",
     clean: true,
+    // The server component renders the client one by its package path, so
+    // the "use client" boundary stays a separate module instead of being
+    // bundled into server code.
+    deps: { neverBundle: ["overnote/react"] },
   },
   {
     // Browser code. Solid is a devDependency, so it is bundled in here and
