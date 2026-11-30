@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "react", "nextjs"],
+  "jsPlugins": ["eslint-plugin-better-tailwindcss"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
@@ -30,8 +31,20 @@
               }
             ]
           }
-        ]
+        ],
+        "better-tailwindcss/enforce-canonical-classes": "error",
+        "better-tailwindcss/no-unknown-classes": "error",
+        "better-tailwindcss/no-conflicting-classes": "error",
+        "better-tailwindcss/no-duplicate-classes": "error",
+        "better-tailwindcss/no-deprecated-classes": "error",
+        "better-tailwindcss/no-unnecessary-whitespace": "error"
       }
     }
-  ]
+  ],
+  "settings": {
+    "better-tailwindcss": {
+      "cwd": "packages/overnote",
+      "entryPoint": "src/widget/styles.css"
+    }
+  }
 }
