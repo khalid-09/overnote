@@ -1,5 +1,7 @@
 // Browser-only code. Must never import `effect` or anything server-side.
 
+import styles from "@/widget/styles.css?inline";
+
 export type MountOptions = {
   projectId: string;
 };
@@ -17,23 +19,10 @@ export function mountOvernote(options: MountOptions): () => void {
 
   // Shadow DOM keeps the host site's CSS out of the toolbar, and ours out of theirs.
   const shadow = host.attachShadow({ mode: "open" });
-  shadow.innerHTML = `
-    <style>
-      .bar {
-        position: fixed;
-        bottom: 16px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 2147483647;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background: #111;
-        color: #fff;
-        font: 500 13px/1 system-ui, sans-serif;
-      }
-    </style>
-    <div class="bar" part="bar">Overnote</div>
-  `;
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(styles);
+  shadow.adoptedStyleSheets = [sheet];
+  shadow.innerHTML = `<div class="fixed bottom-4 left-1/2 z-2147483647 -translate-x-1/2 rounded-full bg-[#111] px-3.5 py-2 font-sans text-[13px] leading-none font-medium text-white" part="bar">Overnote</div>`;
 
   document.body.append(host);
 
