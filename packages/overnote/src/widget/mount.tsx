@@ -1,4 +1,4 @@
-import Pill from "./components/pill";
+import OvernoteToolbar from "./components/overnote-toolbar";
 import { render } from "@solidjs/web";
 import styles from "./styles.css?inline";
 
@@ -24,7 +24,7 @@ export function mountOvernote(options: MountOptions): () => void {
   shadow.adoptedStyleSheets = [sheet];
 
   document.body.append(host);
-  const dispose = render(() => <Pill />, shadow);
+  const dispose = render(() => <OvernoteToolbar />, shadow);
 
   return () => {
     dispose();
