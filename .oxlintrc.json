@@ -37,14 +37,32 @@
         "better-tailwindcss/no-conflicting-classes": "error",
         "better-tailwindcss/no-duplicate-classes": "error",
         "better-tailwindcss/no-deprecated-classes": "error",
-        "better-tailwindcss/no-unnecessary-whitespace": "error"
+        "better-tailwindcss/no-unnecessary-whitespace": "error",
+        "better-tailwindcss/no-concatenated-classes": "error",
+        "better-tailwindcss/enforce-consistent-variant-order": "error",
+        "better-tailwindcss/enforce-logical-properties": [
+          "error",
+          {
+            "ignore": [
+              "^(.*:)?(min-|max-)?(w|h|size)-",
+              "^(.*:)?-?(top|bottom)-"
+            ]
+          }
+        ]
       }
     }
   ],
   "settings": {
     "better-tailwindcss": {
       "cwd": "packages/overnote",
-      "entryPoint": "src/widget/styles.css"
+      "entryPoint": "src/widget/styles.css",
+      "rootFontSize": 16,
+      "selectors": {
+        "extends": [
+          { "kind": "variable", "name": "^.*[cC]lass(es|Name)?$" },
+          { "kind": "attribute", "name": "^.*[cC]lass(es|Name)?$" }
+        ]
+      }
     }
   }
 }
