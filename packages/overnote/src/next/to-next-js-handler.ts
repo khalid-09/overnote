@@ -16,7 +16,7 @@ const notFound: WebHandler = async () => new Response(null, { status: 404 });
 //
 // When Overnote is off, every route answers 404, so a production site
 // exposes no Overnote API.
-export function toNextJsHandler(overnote: Overnote): NextJsHandlers {
+export const toNextJsHandler = (overnote: Overnote): NextJsHandlers => {
   const handler = overnote.enabled ? makeWebHandler() : notFound;
   return { GET: handler, POST: handler, PATCH: handler, DELETE: handler };
-}
+};

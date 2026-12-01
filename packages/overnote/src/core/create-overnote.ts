@@ -10,16 +10,11 @@ export type Overnote = {
   readonly enabled: boolean;
 };
 
-function isEnabledByDefault(): boolean {
-  return (
-    process.env["NODE_ENV"] === "development" ||
-    process.env["VERCEL_ENV"] === "preview"
-  );
-}
+const isEnabledByDefault = (): boolean =>
+  process.env["NODE_ENV"] === "development" ||
+  process.env["VERCEL_ENV"] === "preview";
 
-export function createOvernote({
+export const createOvernote = ({
   projectId,
   enabled = isEnabledByDefault(),
-}: OvernoteOptions): Overnote {
-  return { projectId, enabled };
-}
+}: OvernoteOptions): Overnote => ({ projectId, enabled });

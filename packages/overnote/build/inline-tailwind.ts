@@ -51,13 +51,12 @@ const propertyFallbacks: PostcssPlugin = {
   },
 };
 
-function sourceFiles(directory: string): string[] {
-  return readdirSync(directory, { recursive: true, withFileTypes: true })
+const sourceFiles = (directory: string): string[] =>
+  readdirSync(directory, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.(tsx?|css)$/.test(entry.name))
     .map((entry) => join(entry.parentPath, entry.name));
-}
 
-export function inlineTailwind(): Rolldown.Plugin {
+export const inlineTailwind = (): Rolldown.Plugin => {
   return {
     name: "overnote-inline-tailwind",
     // Resolve the path without the suffix through the bundler, so it is
@@ -91,4 +90,4 @@ export function inlineTailwind(): Rolldown.Plugin {
       return `export default ${JSON.stringify(result.css)};`;
     },
   };
-}
+};

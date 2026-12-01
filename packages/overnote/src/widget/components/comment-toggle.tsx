@@ -3,9 +3,8 @@ import Toggle from "./ui/toggle";
 
 // A click from a mouse counts its clicks in `detail`; one made by Space,
 // Enter or assistive technology has a detail of 0.
-function isKeyboardClick(event: Event | undefined): boolean {
-  return event instanceof MouseEvent && event.detail === 0;
-}
+const isKeyboardClick = (event: Event | undefined): boolean =>
+  event instanceof MouseEvent && event.detail === 0;
 
 type CommentToggleProps = {
   commenting: boolean;

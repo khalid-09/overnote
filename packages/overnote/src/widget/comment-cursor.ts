@@ -7,10 +7,10 @@
 // live outside the shadow root and can't read the widget's CSS variables.
 const ACCENT = "#2563eb";
 
-function pin(size: number): string {
+const pin = (size: number): string => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32"><defs><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.3"/></filter></defs><path d="M4 28V16A12 12 0 1 1 16 28Z" fill="${ACCENT}" stroke="#fff" stroke-width="2" stroke-linejoin="round" filter="url(#s)"/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
+};
 
 // The pin's sharp corner at (4, 28) in the 32px image.
 const HOTSPOT = "4 28";

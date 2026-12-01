@@ -16,7 +16,7 @@ const PAGE_STYLES = `
   html[data-overnote-commenting] * {${COMMENT_CURSOR_CSS}  }
 `;
 
-export function mountOvernote(options: MountOptions): () => void {
+export const mountOvernote = (options: MountOptions): (() => void) => {
   if (document.getElementById(HOST_ID)) {
     return () => {};
   }
@@ -44,4 +44,4 @@ export function mountOvernote(options: MountOptions): () => void {
     host.remove();
     pageStyle.remove();
   };
-}
+};
