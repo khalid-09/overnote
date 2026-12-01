@@ -1,18 +1,17 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { createEffect, createSignal, Show } from "solid-js";
+import { type Anchor, anchorAt } from "../lib/anchor";
 import { capturePageClicks } from "../lib/capture-page-clicks";
 import CommentHint from "./comment-hint";
 import CommentPin from "./comment-pin";
 import CommentToggle from "./comment-toggle";
 import Toolbar from "./ui/toolbar";
 
-type Point = { x: number; y: number };
-
 function OvernoteToolbar() {
   const [commenting, setCommenting] = createSignal(false);
   // Keyboard changes skip animation: they're repeated all day.
   const [instant, setInstant] = createSignal(false);
-  const [draft, setDraft] = createSignal<Point>();
+  const [draft, setDraft] = createSignal<Anchor>();
 
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
     setInstant(fromKeyboard);
@@ -44,18 +43,12 @@ function OvernoteToolbar() {
   });
 
   createEffect(commenting, (on) =>
-    on
-      ? capturePageClicks((event) =>
-          setDraft({ x: event.clientX, y: event.clientY }),
-        )
-      : () => {},
+    on ? capturePageClicks((event) => setDraft(anchorAt(event))) : () => {},
   );
 
   return (
     <>
-      <Show when={draft()}>
-        {(point) => <CommentPin x={point().x} y={point().y} />}
-      </Show>
+      <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
       <CommentHint visible={commenting()} instant={instant()} />
       <Toolbar
         aria-label="Overnote"
