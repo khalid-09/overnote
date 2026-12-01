@@ -2,6 +2,7 @@ import { createEffect, createSignal, Show } from "solid-js";
 import { type Anchor, anchorPoint, type Point } from "../lib/anchor";
 import { autoUpdate } from "@floating-ui/dom";
 import {
+  cn,
   COMMENT_PIN_PATH,
   PIN_SIZE,
   PIN_TIP,
@@ -10,6 +11,8 @@ import {
 
 type CommentPinProps = {
   anchor: Anchor;
+  /** A sent comment's pin, in the accent colour; a draft matches the cursor. */
+  sent?: boolean;
 };
 
 function CommentPin(props: CommentPinProps) {
@@ -39,8 +42,10 @@ function CommentPin(props: CommentPinProps) {
         >
           <path
             d={COMMENT_PIN_PATH}
-            fill="#0a0a0a"
-            stroke="#fff"
+            class={cn(
+              "stroke-white",
+              props.sent ? "fill-accent" : "fill-neutral-950",
+            )}
             stroke-width="1.5"
             stroke-linejoin="round"
           />
