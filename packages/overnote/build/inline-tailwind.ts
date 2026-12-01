@@ -1,11 +1,8 @@
-// Compiles `*.css?inline` imports with Tailwind and turns them into a
-// string module, so the widget can load its styles into its shadow root.
+// Compiles `*.css?inline` imports with Tailwind into a string module.
 //
-// It also works around Tailwind v4's main shadow DOM problem: browsers ignore
-// `@property` rules inside shadow roots, which leaves Tailwind's internal
-// `--tw-*` variables without their initial values and silently breaks
-// shadows, rings and transforms. Each `@property` rule is replaced with a
-// plain default declared on :host and every element in the shadow tree.
+// Browsers ignore `@property` inside shadow roots, which leaves Tailwind's
+// `--tw-*` variables unset and breaks shadows, rings and transforms, so each
+// `@property` becomes a plain default on every element.
 
 import tailwindcss from "@tailwindcss/postcss";
 import { readdirSync, readFileSync } from "node:fs";
@@ -42,9 +39,7 @@ const propertyFallbacks: PostcssPlugin = {
     for (const [prop, value] of defaults) {
       fallback.append(decl({ prop, value }));
     }
-    // Must sit in the lowest cascade layer. Unlayered CSS beats every layer,
-    // so a plain rule here would override the utilities that set these
-    // variables (translate, shadow, scale...).
+    // The lowest layer, so utilities that set these variables still win.
     const layer = atRule({ name: "layer", params: "properties" });
     layer.append(fallback);
     root.prepend(layer);
@@ -59,8 +54,6 @@ const sourceFiles = (directory: string): string[] =>
 export const inlineTailwind = (): Rolldown.Plugin => {
   return {
     name: "overnote-inline-tailwind",
-    // Resolve the path without the suffix through the bundler, so it is
-    // found the same way as any other import, then put the suffix back.
     async resolveId(source, importer) {
       if (!source.endsWith(SUFFIX)) return null;
       const resolved = await this.resolve(
@@ -76,8 +69,7 @@ export const inlineTailwind = (): Rolldown.Plugin => {
       if (!id.endsWith(SUFFIX)) return null;
       const file = id.slice(0, -SUFFIX.length);
 
-      // Tailwind generates classes from the files next to the stylesheet,
-      // so rebuild whenever any of them changes in watch mode.
+      // Tailwind scans the files next to the stylesheet for classes.
       for (const watched of sourceFiles(dirname(file))) {
         this.addWatchFile(watched);
       }

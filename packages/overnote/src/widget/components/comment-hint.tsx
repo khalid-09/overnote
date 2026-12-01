@@ -2,7 +2,6 @@ import { cn } from "../lib/utils";
 
 type CommentHintProps = {
   visible: boolean;
-  // Shown from the keyboard: appear at once, no animation.
   instant: boolean;
 };
 

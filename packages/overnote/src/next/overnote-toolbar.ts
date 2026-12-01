@@ -6,10 +6,10 @@ export type OvernoteToolbarProps = {
   overnote: OvernoteInstance;
 };
 
-// A server component. When Overnote is off it renders nothing, so the client
-// component is never referenced and visitors download none of its code. Only
-// projectId crosses to the browser; the rest of the instance stays on the
-// server.
+/**
+ * Renders the Overnote toolbar. When Overnote is off it renders nothing,
+ * so visitors download none of its code.
+ */
 function OvernoteToolbar({
   overnote,
 }: OvernoteToolbarProps): ReactElement | null {

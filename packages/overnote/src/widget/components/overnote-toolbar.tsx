@@ -6,8 +6,7 @@ import Toolbar from "./ui/toolbar";
 
 function OvernoteToolbar() {
   const [commenting, setCommenting] = createSignal(false);
-  // Changes made from the keyboard skip their animation: people repeat
-  // them all day, and animating them makes the toolbar feel slow.
+  // Keyboard changes skip animation: they're repeated all day.
   const [instant, setInstant] = createSignal(false);
 
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
@@ -15,8 +14,7 @@ function OvernoteToolbar() {
     setCommenting(on);
   };
 
-  // UI SDK skips keys typed into the page's own fields, keys another
-  // script already handled, and IME composition.
+  // UI SDK already ignores keys typed into fields and IME composition.
   useShortcut("c", () => changeCommenting(!commenting(), true), {
     description: "Toggle comment mode",
   });
@@ -26,8 +24,6 @@ function OvernoteToolbar() {
     description: "Leave comment mode",
   });
 
-  // Turns on the comment cursor (PAGE_STYLES in mount.tsx). The cleanup
-  // runs when comment mode turns off and when the toolbar unmounts.
   createEffect(commenting, (on) => {
     const root = document.documentElement;
     root.toggleAttribute("data-overnote-commenting", on);

@@ -1,17 +1,13 @@
 import { cn, COMMENT_PIN_PATH } from "../lib/utils";
 import Toggle from "./ui/toggle";
 
-// A click from a mouse counts its clicks in `detail`; one made by Space,
-// Enter or assistive technology has a detail of 0.
+// Clicks from Space, Enter or assistive technology have a `detail` of 0.
 const isKeyboardClick = (event: Event | undefined): boolean =>
   event instanceof MouseEvent && event.detail === 0;
 
 type CommentToggleProps = {
   commenting: boolean;
-  // The last change came from the keyboard: switch the icon without turning.
   instant: boolean;
-  // fromKeyboard: no mouse behind the change (a key press or assistive
-  // technology), so it should not animate.
   onCommentingChange: (commenting: boolean, fromKeyboard: boolean) => void;
 };
 
@@ -24,9 +20,7 @@ function CommentToggle(props: CommentToggleProps) {
         props.onCommentingChange(pressed, isKeyboardClick(details.event))
       }
     >
-      {/* At rest the pin's sharp corner points down-left, like a speech
-          bubble. Commenting turns it a quarter turn so the corner points
-          up-left, the same way as the comment cursor. */}
+      {/* A speech bubble at rest; turns into the cursor's pin while commenting. */}
       <svg
         class={cn(
           "transition-[rotate] ease-out motion-reduce:transition-none",

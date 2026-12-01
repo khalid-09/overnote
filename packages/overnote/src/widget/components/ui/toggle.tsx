@@ -6,8 +6,6 @@ type ToggleProps = Omit<ComponentProps<typeof TogglePrimitive>, "class"> & {
   class?: string;
 };
 
-// The pressed look comes from the data-pressed attribute UI SDK sets, so it
-// can never drift from aria-pressed.
 function Toggle(props: ToggleProps) {
   return (
     <TogglePrimitive

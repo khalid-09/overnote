@@ -1,6 +1,4 @@
-// The API contract: endpoints, inputs and outputs, with no implementation.
-// Kept apart from the handlers so a typed client can import it without
-// pulling in server code.
+// Kept apart from the handlers so a typed client can import it without server code.
 import { Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 

@@ -6,17 +6,13 @@ export type OvernoteProps = {
   projectId: string;
 };
 
-// The widget lives in its own shadow root on document.body, outside the
-// React tree, so this component renders nothing itself.
-//
-// The widget is imported inside the effect, not at the top: its Solid code
-// touches the DOM as soon as it loads, which would crash any server that
-// imports this file, and pages also download it only when it mounts.
+/** Mounts the Overnote toolbar on the page. Renders nothing in the React tree. */
 function Overnote({ projectId }: OvernoteProps): null {
   useEffect(() => {
     let dispose: (() => void) | undefined;
     let unmounted = false;
 
+    // Imported lazily: the widget touches the DOM as soon as it loads.
     import("../widget/mount")
       .then(({ mountOvernote }) => {
         if (!unmounted) dispose = mountOvernote({ projectId });

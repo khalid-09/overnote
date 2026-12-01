@@ -14,8 +14,6 @@ const ApiLive = HttpApiBuilder.layer(OvernoteApi).pipe(
 
 export type WebHandler = (request: Request) => Promise<Response>;
 
-// Turns the Effect API into a plain web-standard (Request) => Response
-// function, so any framework adapter can serve it.
 export const makeWebHandler = (): WebHandler => {
   const { handler } = HttpRouter.toWebHandler(ApiLive);
   return (request) => handler(request);

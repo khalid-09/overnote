@@ -9,8 +9,7 @@ export type MountOptions = {
 
 const HOST_ID = "overnote-root";
 
-// The only styles Overnote adds outside its shadow root: the comment cursor
-// on the host page while comment mode is on.
+// The only styles Overnote adds outside its shadow root.
 const PAGE_STYLES = `
   html[data-overnote-commenting],
   html[data-overnote-commenting] * {${COMMENT_CURSOR_CSS}  }
@@ -25,7 +24,6 @@ export const mountOvernote = (options: MountOptions): (() => void) => {
   host.id = HOST_ID;
   host.dataset["projectId"] = options.projectId;
 
-  // Shadow DOM keeps the host site's CSS out of the toolbar, and ours out of theirs.
   const shadow = host.attachShadow({ mode: "open" });
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(styles);

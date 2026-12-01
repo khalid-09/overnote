@@ -1,7 +1,6 @@
 export type OvernoteOptions = {
   projectId: string;
-  // Defaults to on in development and on Vercel preview deployments, and off
-  // everywhere else, so production visitors never get the toolbar.
+  /** Defaults to on in development and Vercel previews, off everywhere else. */
   enabled?: boolean;
 };
 
