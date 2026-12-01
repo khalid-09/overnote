@@ -20,3 +20,20 @@
 :host {
   all: initial;
 }
+
+/* UI SDK writes this reset into the page's <head>, which the shadow root can't see. */
+@layer base {
+  :where([data-slot="popover-content"][popover]) {
+    inset: auto;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: inherit;
+    background: none;
+  }
+}
