@@ -1,5 +1,4 @@
-import { cn } from "../lib/cn";
-import { COMMENT_PIN_PATH } from "../lib/comment-pin";
+import { cn, COMMENT_PIN_PATH } from "../lib/utils";
 import Toggle from "./ui/toggle";
 
 // A click from a mouse counts its clicks in `detail`; one made by Space,

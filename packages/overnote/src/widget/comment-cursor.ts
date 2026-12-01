@@ -1,4 +1,4 @@
-import { COMMENT_PIN_PATH } from "./lib/comment-pin";
+import { COMMENT_PIN_PATH } from "./lib/utils";
 
 // The page cursor while comment mode is on: the comment pin, filled with the
 // toolbar's near-black, with a white ring and a soft shadow so it reads on

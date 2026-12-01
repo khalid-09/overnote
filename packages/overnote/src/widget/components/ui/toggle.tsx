@@ -1,6 +1,6 @@
 import { Toggle as TogglePrimitive } from "@ui-sdk/solid/toggle";
 import { omit, type ComponentProps } from "solid-js";
-import { cn } from "../../lib/cn";
+import { cn } from "../../lib/utils";
 
 type ToggleProps = Omit<ComponentProps<typeof TogglePrimitive>, "class"> & {
   class?: string;

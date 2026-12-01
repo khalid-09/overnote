@@ -1,6 +1,6 @@
 import { Toolbar as ToolbarPrimitive } from "@ui-sdk/solid/toolbar";
 import { omit, type ComponentProps } from "solid-js";
-import { cn } from "../../lib/cn";
+import { cn } from "../../lib/utils";
 
 type ToolbarProps = Omit<ComponentProps<typeof ToolbarPrimitive>, "class"> & {
   class?: string;
