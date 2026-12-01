@@ -1,13 +1,12 @@
 import OvernoteToolbar from "./components/overnote-toolbar";
 import { render } from "@solidjs/web";
 import { COMMENT_CURSOR_CSS } from "./comment-cursor";
+import { HOST_ID } from "./lib/utils";
 import styles from "./styles.css?inline";
 
 export type MountOptions = {
   projectId: string;
 };
-
-const HOST_ID = "overnote-root";
 
 // The only styles Overnote adds outside its shadow root.
 const PAGE_STYLES = `
