@@ -38,6 +38,9 @@ export default defineConfig([
     banner: ({ fileName }) =>
       fileName === "react.js" ? { js: '"use client";' } : undefined,
     checks: { moduleLevelDirective: false },
+    // The only dependencies allowed into the browser bundle. Anything else
+    // fails the build instead of shipping by accident.
+    deps: { onlyBundle: ["clsx", "@ui-sdk/core", "@ui-sdk/solid"] },
     plugins: [solid({ dev: false, hot: false, ssr: false }), inlineTailwind()],
   },
 ]);
