@@ -1,4 +1,5 @@
 import { cn } from "../lib/cn";
+import { COMMENT_PIN_PATH } from "../lib/comment-pin";
 import Toggle from "./ui/toggle";
 
 // A click from a mouse counts its clicks in `detail`; one made by Space,
@@ -33,7 +34,7 @@ function CommentToggle(props: CommentToggleProps) {
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+        <path d={COMMENT_PIN_PATH} />
       </svg>
       <span>{props.commenting ? "Commenting" : "Comment"}</span>
       <span
