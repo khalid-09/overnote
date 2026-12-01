@@ -53,7 +53,7 @@ function OvernoteToolbar() {
     <>
       <Show when={commenting()}>
         <For each={comments()}>
-          {(comment) => <CommentPin anchor={comment.anchor} />}
+          {(comment) => <CommentPin anchor={comment.anchor} sent />}
         </For>
       </Show>
       <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
