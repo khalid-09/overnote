@@ -1,9 +1,17 @@
 import { cn } from "../lib/cn";
 import Toggle from "./ui/toggle";
 
+// A click from a mouse counts its clicks in `detail`; one made by Space,
+// Enter or assistive technology has a detail of 0.
+function isKeyboardClick(event: Event | undefined): boolean {
+  return event instanceof MouseEvent && event.detail === 0;
+}
+
 type CommentToggleProps = {
   commenting: boolean;
-  onCommentingChange: (commenting: boolean) => void;
+  // fromKeyboard: no mouse behind the change (a key press or assistive
+  // technology), so it should not animate.
+  onCommentingChange: (commenting: boolean, fromKeyboard: boolean) => void;
 };
 
 function CommentToggle(props: CommentToggleProps) {
@@ -11,7 +19,9 @@ function CommentToggle(props: CommentToggleProps) {
     <Toggle
       pressed={props.commenting}
       aria-keyshortcuts={props.commenting ? "Escape" : "C"}
-      onPressedChange={(pressed) => props.onCommentingChange(pressed)}
+      onPressedChange={(pressed, details) =>
+        props.onCommentingChange(pressed, isKeyboardClick(details.event))
+      }
     >
       <svg
         width="16"
