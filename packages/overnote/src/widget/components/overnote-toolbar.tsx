@@ -1,9 +1,21 @@
+import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { createSignal } from "solid-js";
 import CommentToggle from "./comment-toggle";
 import Toolbar from "./ui/toolbar";
 
 function OvernoteToolbar() {
   const [commenting, setCommenting] = createSignal(false);
+
+  // UI SDK skips keys typed into the page's own fields, keys another
+  // script already handled, and IME composition.
+  useShortcut("c", () => setCommenting((on) => !on), {
+    description: "Toggle comment mode",
+  });
+
+  useShortcut("escape", () => setCommenting(false), {
+    when: commenting,
+    description: "Leave comment mode",
+  });
 
   return (
     <Toolbar
