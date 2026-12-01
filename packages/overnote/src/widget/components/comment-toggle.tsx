@@ -9,6 +9,8 @@ const isKeyboardClick = (event: Event | undefined): boolean =>
 
 type CommentToggleProps = {
   commenting: boolean;
+  // The last change came from the keyboard: switch the icon without turning.
+  instant: boolean;
   // fromKeyboard: no mouse behind the change (a key press or assistive
   // technology), so it should not animate.
   onCommentingChange: (commenting: boolean, fromKeyboard: boolean) => void;
@@ -23,7 +25,15 @@ function CommentToggle(props: CommentToggleProps) {
         props.onCommentingChange(pressed, isKeyboardClick(details.event))
       }
     >
+      {/* At rest the pin's sharp corner points down-left, like a speech
+          bubble. Commenting turns it a quarter turn so the corner points
+          up-left, the same way as the comment cursor. */}
       <svg
+        class={cn(
+          "transition-[rotate] ease-out motion-reduce:transition-none",
+          props.commenting ? "rotate-0" : "-rotate-90",
+          props.instant ? "duration-0" : "duration-150",
+        )}
         width="16"
         height="16"
         viewBox="0 0 24 24"

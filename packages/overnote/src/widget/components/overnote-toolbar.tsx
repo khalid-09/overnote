@@ -43,6 +43,7 @@ function OvernoteToolbar() {
       >
         <CommentToggle
           commenting={commenting()}
+          instant={instant()}
           onCommentingChange={changeCommenting}
         />
       </Toolbar>
