@@ -39,7 +39,7 @@ function CommentToggle(props: CommentToggleProps) {
       <span>{props.commenting ? "Commenting" : "Comment"}</span>
       <span
         class={cn(
-          "inline-flex h-5 min-w-5 items-center justify-center rounded-[6px] border px-1.25 font-mono text-[11px] leading-none",
+          "inline-flex h-5 min-w-5 items-center justify-center rounded-md border px-1.25 font-mono text-[11px] leading-none",
           props.commenting
             ? "border-white/32 text-white/86"
             : "border-white/14 text-white/62",
