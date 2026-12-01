@@ -1,5 +1,5 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { createSignal } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
 import CommentHint from "./comment-hint";
 import CommentToggle from "./comment-toggle";
 import Toolbar from "./ui/toolbar";
@@ -20,9 +20,18 @@ function OvernoteToolbar() {
   useShortcut("c", () => changeCommenting(!commenting(), true), {
     description: "Toggle comment mode",
   });
+
   useShortcut("escape", () => changeCommenting(false, true), {
     when: commenting,
     description: "Leave comment mode",
+  });
+
+  // Turns on the comment cursor (PAGE_STYLES in mount.tsx). The cleanup
+  // runs when comment mode turns off and when the toolbar unmounts.
+  createEffect(commenting, (on) => {
+    const root = document.documentElement;
+    root.toggleAttribute("data-overnote-commenting", on);
+    return () => root.removeAttribute("data-overnote-commenting");
   });
 
   return (

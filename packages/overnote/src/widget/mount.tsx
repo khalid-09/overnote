@@ -1,5 +1,6 @@
 import OvernoteToolbar from "./components/overnote-toolbar";
 import { render } from "@solidjs/web";
+import { COMMENT_CURSOR_CSS } from "./comment-cursor";
 import styles from "./styles.css?inline";
 
 export type MountOptions = {
@@ -7,6 +8,13 @@ export type MountOptions = {
 };
 
 const HOST_ID = "overnote-root";
+
+// The only styles Overnote adds outside its shadow root: the comment cursor
+// on the host page while comment mode is on.
+const PAGE_STYLES = `
+  html[data-overnote-commenting],
+  html[data-overnote-commenting] * {${COMMENT_CURSOR_CSS}  }
+`;
 
 export function mountOvernote(options: MountOptions): () => void {
   if (document.getElementById(HOST_ID)) {
@@ -23,11 +31,17 @@ export function mountOvernote(options: MountOptions): () => void {
   sheet.replaceSync(styles);
   shadow.adoptedStyleSheets = [sheet];
 
+  const pageStyle = document.createElement("style");
+  pageStyle.dataset["overnote"] = "";
+  pageStyle.textContent = PAGE_STYLES;
+
+  document.head.append(pageStyle);
   document.body.append(host);
   const dispose = render(() => <OvernoteToolbar />, shadow);
 
   return () => {
     dispose();
     host.remove();
+    pageStyle.remove();
   };
 }
