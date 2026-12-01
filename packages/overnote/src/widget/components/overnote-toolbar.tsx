@@ -1,7 +1,8 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { createEffect, createSignal, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import { type Anchor, anchorAt } from "../lib/anchor";
 import { capturePageClicks } from "../lib/capture-page-clicks";
+import { type Comment, createComment } from "../lib/comment";
 import CommentHint from "./comment-hint";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
@@ -13,6 +14,7 @@ function OvernoteToolbar() {
   // Keyboard changes skip animation: they're repeated all day.
   const [instant, setInstant] = createSignal(false);
   const [draft, setDraft] = createSignal<Anchor>();
+  const [comments, setComments] = createSignal<Comment[]>([]);
 
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
     setInstant(fromKeyboard);
@@ -49,10 +51,20 @@ function OvernoteToolbar() {
 
   return (
     <>
+      <Show when={commenting()}>
+        <For each={comments()}>
+          {(comment) => <CommentPin anchor={comment.anchor} />}
+        </For>
+      </Show>
       <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
       <CommentComposer
         anchor={draft()}
-        onSubmit={() => setDraft(undefined)}
+        onSubmit={(body) => {
+          const anchor = draft();
+          if (anchor)
+            setComments((list) => [...list, createComment(anchor, body)]);
+          setDraft(undefined);
+        }}
         onDiscard={() => setDraft(undefined)}
       />
       <CommentHint visible={commenting()} instant={instant()} />
