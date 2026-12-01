@@ -1,17 +1,23 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
+import { capturePageClicks } from "../lib/capture-page-clicks";
 import CommentHint from "./comment-hint";
+import CommentPin from "./comment-pin";
 import CommentToggle from "./comment-toggle";
 import Toolbar from "./ui/toolbar";
+
+type Point = { x: number; y: number };
 
 function OvernoteToolbar() {
   const [commenting, setCommenting] = createSignal(false);
   // Keyboard changes skip animation: they're repeated all day.
   const [instant, setInstant] = createSignal(false);
+  const [draft, setDraft] = createSignal<Point>();
 
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
     setInstant(fromKeyboard);
     setCommenting(on);
+    if (!on) setDraft(undefined);
   };
 
   // UI SDK already ignores keys typed into fields and IME composition.
@@ -19,10 +25,17 @@ function OvernoteToolbar() {
     description: "Toggle comment mode",
   });
 
-  useShortcut("escape", () => changeCommenting(false, true), {
-    when: commenting,
-    description: "Leave comment mode",
-  });
+  useShortcut(
+    "escape",
+    () => {
+      if (draft()) setDraft(undefined);
+      else changeCommenting(false, true);
+    },
+    {
+      when: commenting,
+      description: "Discard the draft or leave comment mode",
+    },
+  );
 
   createEffect(commenting, (on) => {
     const root = document.documentElement;
@@ -30,8 +43,19 @@ function OvernoteToolbar() {
     return () => root.removeAttribute("data-overnote-commenting");
   });
 
+  createEffect(commenting, (on) =>
+    on
+      ? capturePageClicks((event) =>
+          setDraft({ x: event.clientX, y: event.clientY }),
+        )
+      : () => {},
+  );
+
   return (
     <>
+      <Show when={draft()}>
+        {(point) => <CommentPin x={point().x} y={point().y} />}
+      </Show>
       <CommentHint visible={commenting()} instant={instant()} />
       <Toolbar
         aria-label="Overnote"
