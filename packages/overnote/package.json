@@ -45,6 +45,7 @@
     "effect": "4.1.7"
   },
   "devDependencies": {
+    "@floating-ui/dom": "1.8.0",
     "@overnote/tsconfig": "workspace:*",
     "@solidjs/web": "2.0.4",
     "@tailwindcss/postcss": "4.3.5",

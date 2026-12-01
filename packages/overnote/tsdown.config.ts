@@ -35,7 +35,16 @@ export default defineConfig([
       fileName === "react.js" ? { js: '"use client";' } : undefined,
     checks: { moduleLevelDirective: false },
     // Anything else fails the build instead of shipping by accident.
-    deps: { onlyBundle: ["clsx", "@ui-sdk/core", "@ui-sdk/solid"] },
+    deps: {
+      onlyBundle: [
+        "clsx",
+        "@floating-ui/dom",
+        "@floating-ui/core",
+        "@floating-ui/utils",
+        "@ui-sdk/core",
+        "@ui-sdk/solid",
+      ],
+    },
     plugins: [solid({ dev: false, hot: false, ssr: false }), inlineTailwind()],
   },
 ]);
