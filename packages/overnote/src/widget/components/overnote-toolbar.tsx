@@ -3,6 +3,7 @@ import { createEffect, createSignal, Show } from "solid-js";
 import { type Anchor, anchorAt } from "../lib/anchor";
 import { capturePageClicks } from "../lib/capture-page-clicks";
 import CommentHint from "./comment-hint";
+import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
 import CommentToggle from "./comment-toggle";
 import Toolbar from "./ui/toolbar";
@@ -49,6 +50,11 @@ function OvernoteToolbar() {
   return (
     <>
       <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
+      <CommentComposer
+        anchor={draft()}
+        onSubmit={() => setDraft(undefined)}
+        onDiscard={() => setDraft(undefined)}
+      />
       <CommentHint visible={commenting()} instant={instant()} />
       <Toolbar
         aria-label="Overnote"
