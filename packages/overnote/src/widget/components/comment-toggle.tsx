@@ -10,6 +10,7 @@ function CommentToggle(props: CommentToggleProps) {
   return (
     <Toggle
       pressed={props.commenting}
+      aria-keyshortcuts={props.commenting ? "Escape" : "C"}
       onPressedChange={(pressed) => props.onCommentingChange(pressed)}
     >
       <svg
