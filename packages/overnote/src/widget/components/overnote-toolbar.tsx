@@ -96,6 +96,10 @@ function OvernoteToolbar() {
       <CommentThread
         comment={openComment()}
         onClose={() => setOpenId(undefined)}
+        onDelete={(id) => {
+          setComments((list) => list.filter((comment) => comment.id !== id));
+          setOpenId(undefined);
+        }}
       />
       <CommentHint visible={commenting()} instant={instant()} />
       <Toolbar
