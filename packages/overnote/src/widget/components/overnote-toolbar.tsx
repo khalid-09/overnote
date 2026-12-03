@@ -6,6 +6,7 @@ import { type Comment, createComment } from "../lib/comment";
 import CommentHint from "./comment-hint";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
+import CommentThread from "./comment-thread";
 import CommentToggle from "./comment-toggle";
 import Toolbar from "./ui/toolbar";
 
@@ -16,10 +17,21 @@ function OvernoteToolbar() {
   const [draft, setDraft] = createSignal<Anchor>();
   const [comments, setComments] = createSignal<Comment[]>([]);
 
+  const [openId, setOpenId] = createSignal<string>();
+  const openComment = () => comments().find(({ id }) => id === openId());
+
+  const toggleThread = (id: string) => {
+    setDraft(undefined);
+    setOpenId(openId() === id ? undefined : id);
+  };
+
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
     setInstant(fromKeyboard);
     setCommenting(on);
-    if (!on) setDraft(undefined);
+    if (!on) {
+      setDraft(undefined);
+      setOpenId(undefined);
+    }
   };
 
   // UI SDK already ignores keys typed into fields and IME composition.
@@ -30,12 +42,13 @@ function OvernoteToolbar() {
   useShortcut(
     "escape",
     () => {
-      if (draft()) setDraft(undefined);
+      if (openId()) setOpenId(undefined);
+      else if (draft()) setDraft(undefined);
       else changeCommenting(false, true);
     },
     {
       when: commenting,
-      description: "Discard the draft or leave comment mode",
+      description: "Close the comment or draft, or leave comment mode",
     },
   );
 
@@ -46,14 +59,27 @@ function OvernoteToolbar() {
   });
 
   createEffect(commenting, (on) =>
-    on ? capturePageClicks((event) => setDraft(anchorAt(event))) : () => {},
+    on
+      ? capturePageClicks((event) => {
+          // The first click away only closes an open comment.
+          if (openId()) setOpenId(undefined);
+          else setDraft(anchorAt(event));
+        })
+      : () => {},
   );
 
   return (
     <>
       <Show when={commenting()}>
         <For each={comments()}>
-          {(comment) => <CommentPin anchor={comment.anchor} sent />}
+          {(comment) => (
+            <CommentPin
+              anchor={comment.anchor}
+              label={`Comment: ${comment.body}`}
+              open={openId() === comment.id}
+              onToggle={() => toggleThread(comment.id)}
+            />
+          )}
         </For>
       </Show>
       <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
@@ -66,6 +92,10 @@ function OvernoteToolbar() {
           setDraft(undefined);
         }}
         onDiscard={() => setDraft(undefined)}
+      />
+      <CommentThread
+        comment={openComment()}
+        onClose={() => setOpenId(undefined)}
       />
       <CommentHint visible={commenting()} instant={instant()} />
       <Toolbar
