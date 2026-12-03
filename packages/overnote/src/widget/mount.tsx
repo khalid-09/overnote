@@ -1,6 +1,7 @@
 import OvernoteToolbar from "./components/overnote-toolbar";
 import { render } from "@solidjs/web";
 import { COMMENT_CURSOR_CSS } from "./comment-cursor";
+import { PRESS_EVENTS } from "./lib/capture-page-clicks";
 import { HOST_ID } from "./lib/utils";
 import styles from "./styles.css?inline";
 
@@ -22,6 +23,11 @@ export const mountOvernote = (options: MountOptions): (() => void) => {
   const host = document.createElement("div");
   host.id = HOST_ID;
   host.dataset["projectId"] = options.projectId;
+
+  // Presses on the widget stop here, so the page's own listeners don't act on them.
+  for (const type of PRESS_EVENTS) {
+    host.addEventListener(type, (event) => event.stopPropagation());
+  }
 
   const shadow = host.attachShadow({ mode: "open" });
   const sheet = new CSSStyleSheet();

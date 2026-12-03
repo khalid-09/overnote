@@ -1,6 +1,6 @@
 import { HOST_ID } from "./utils";
 
-const EVENTS = [
+export const PRESS_EVENTS = [
   "pointerdown",
   "pointerup",
   "mousedown",
@@ -35,9 +35,10 @@ export const capturePageClicks = (
     if (event.type === "click" && event instanceof MouseEvent) onClick(event);
   };
 
-  for (const type of EVENTS) window.addEventListener(type, handle, true);
+  for (const type of PRESS_EVENTS) window.addEventListener(type, handle, true);
 
   return () => {
-    for (const type of EVENTS) window.removeEventListener(type, handle, true);
+    for (const type of PRESS_EVENTS)
+      window.removeEventListener(type, handle, true);
   };
 };
