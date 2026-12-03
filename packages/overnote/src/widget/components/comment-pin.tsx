@@ -42,7 +42,7 @@ function CommentPin(props: CommentPinProps) {
             "fixed z-2147483646 block size-7",
             // Grows from the tip, so the pin keeps pointing at the same spot.
             sent()
-              ? "group origin-[2.5px_2.5px] cursor-pointer outline-hidden transition-[scale] duration-150 ease-out hover:scale-108 focus-visible:scale-108 motion-reduce:transition-none"
+              ? "group origin-[2.5px_2.5px] cursor-pointer outline-hidden transition-[scale] duration-150 ease-out hover:scale-108 motion-reduce:transition-none"
               : "pointer-events-none",
           )}
           // Client coordinates are physical, so this stays left/top in RTL.
@@ -66,11 +66,27 @@ function CommentPin(props: CommentPinProps) {
                   "pointer-events-none fill-none transition-opacity duration-150 ease-out",
                   props.open
                     ? "stroke-accent/35"
-                    : "stroke-accent/20 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
+                    : "stroke-accent/20 opacity-0 group-hover:opacity-100",
                 )}
                 stroke-width={props.open ? "11" : "8"}
                 stroke-linejoin="round"
               />
+              {/* The keyboard focus ring follows the pin's shape: blue, then a white gap. */}
+              <g
+                class="pointer-events-none fill-none opacity-0 group-focus-visible:opacity-100"
+                stroke-linejoin="round"
+              >
+                <path
+                  d={COMMENT_PIN_PATH}
+                  class="stroke-focus"
+                  stroke-width="8"
+                />
+                <path
+                  d={COMMENT_PIN_PATH}
+                  class="stroke-white"
+                  stroke-width="5"
+                />
+              </g>
             </Show>
             <path
               d={COMMENT_PIN_PATH}
