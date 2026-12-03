@@ -14,6 +14,9 @@ function CommentComposer(props: CommentComposerProps) {
   const [body, setBody] = createSignal("");
   const empty = () => body().trim() === "";
 
+  // Made once: inline in the JSX, every read would make a new box at 0,0.
+  const pin = pinBox(() => props.anchor);
+
   const submit = () => {
     if (!empty()) props.onSubmit(body().trim());
   };
@@ -32,7 +35,7 @@ function CommentComposer(props: CommentComposerProps) {
     >
       <PopoverContent
         // Lines up with the pin's top edge.
-        anchor={pinBox(() => props.anchor)}
+        anchor={pin}
         side="right"
         align="start"
         sideOffset={8}
