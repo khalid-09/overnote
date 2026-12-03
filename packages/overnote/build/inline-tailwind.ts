@@ -27,6 +27,14 @@ const propertyFallbacks: PostcssPlugin = {
       property.walkDecls("initial-value", (declaration) => {
         initial = declaration.value;
       });
+      // Minifying drops the unit from `0px`, and `calc(3px + 0)` is invalid.
+      const length = property.some(
+        (node) =>
+          node.type === "decl" &&
+          node.prop === "syntax" &&
+          node.value.includes("<length>"),
+      );
+      if (length && initial === "0") initial = "0px";
       defaults.push([property.params.trim(), initial]);
       property.remove();
     });
