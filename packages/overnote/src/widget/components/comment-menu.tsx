@@ -1,6 +1,13 @@
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@ui-sdk/solid/menu";
 
 type CommentMenuProps = {
+  onEdit: () => void;
   onDelete: () => void;
 };
 
@@ -8,6 +15,7 @@ function CommentMenu(props: CommentMenuProps) {
   return (
     <Menu
       onAction={(value) => {
+        if (value === "edit") props.onEdit();
         if (value === "delete") props.onDelete();
       }}
     >
@@ -37,6 +45,26 @@ function CommentMenu(props: CommentMenuProps) {
         aria-label="Comment options"
         class="w-44 cursor-default rounded-xl border border-white/10 bg-[#171717] p-1 font-sans shadow-[0_8px_24px_rgb(0_0_0/0.28)]"
       >
+        <MenuItem
+          value="edit"
+          class="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-white/86 outline-hidden data-highlighted:bg-white/8 data-highlighted:text-white"
+        >
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+            <path d="m15 5 4 4" />
+          </svg>
+          Edit
+        </MenuItem>
+        <MenuSeparator class="my-1 h-px bg-white/8" />
         <MenuItem
           value="delete"
           class="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-danger-soft outline-hidden data-highlighted:bg-white/8"

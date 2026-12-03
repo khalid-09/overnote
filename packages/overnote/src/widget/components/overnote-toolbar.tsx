@@ -2,7 +2,7 @@ import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { createEffect, createSignal, For, Show } from "solid-js";
 import { type Anchor, anchorAt } from "../lib/anchor";
 import { capturePageClicks } from "../lib/capture-page-clicks";
-import { type Comment, createComment } from "../lib/comment";
+import { type Comment, createComment, editComment } from "../lib/comment";
 import CommentHint from "./comment-hint";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
@@ -96,6 +96,13 @@ function OvernoteToolbar() {
       <CommentThread
         comment={openComment()}
         onClose={() => setOpenId(undefined)}
+        onEdit={(id, body) =>
+          setComments((list) =>
+            list.map((comment) =>
+              comment.id === id ? editComment(comment, body) : comment,
+            ),
+          )
+        }
         onDelete={(id) => {
           setComments((list) => list.filter((comment) => comment.id !== id));
           setOpenId(undefined);

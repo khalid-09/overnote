@@ -1,12 +1,9 @@
-import { cn } from "../lib/utils";
+import { CARD_BUTTON, CARD_CANCEL_BUTTON, cn, focusCard } from "../lib/utils";
 
 type DeleteConfirmProps = {
   onCancel: () => void;
   onConfirm: () => void;
 };
-
-const BUTTON =
-  "h-7 cursor-pointer rounded-full text-xs transition-[background-color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-95";
 
 function DeleteConfirm(props: DeleteConfirmProps) {
   return (
@@ -20,15 +17,9 @@ function DeleteConfirm(props: DeleteConfirmProps) {
           // A frame late, after the closing menu has put focus back itself.
           ref={(button) => requestAnimationFrame(() => button.focus())}
           type="button"
-          class={cn(
-            BUTTON,
-            "border border-white/14 px-3 font-medium text-white/72 hover:bg-white/8",
-          )}
+          class={cn(CARD_BUTTON, CARD_CANCEL_BUTTON)}
           onClick={({ currentTarget }) => {
-            // Keeps focus in the card as these buttons go away.
-            currentTarget
-              .closest<HTMLElement>('[data-slot="popover-content"]')
-              ?.focus();
+            focusCard(currentTarget);
             props.onCancel();
           }}
         >
@@ -37,7 +28,7 @@ function DeleteConfirm(props: DeleteConfirmProps) {
         <button
           type="button"
           class={cn(
-            BUTTON,
+            CARD_BUTTON,
             "bg-danger px-3.5 font-semibold text-white hover:bg-danger/90",
           )}
           onClick={() => props.onConfirm()}
