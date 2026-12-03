@@ -3,6 +3,10 @@ export { clsx as cn } from "clsx";
 
 export const HOST_ID = "overnote-root";
 
+/** The dark floating card that opens beside a pin. */
+export const PANEL_CLASS =
+  "origin-(--transform-origin) cursor-default rounded-3xl border border-white/10 bg-[#171717] font-sans text-white shadow-[0_1px_2px_rgb(0_0_0/0.2),0_10px_28px_rgb(0_0_0/0.18)] transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-96 data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-96 data-starting-style:opacity-0 motion-reduce:scale-100";
+
 // Sharp top-left corner at (3, 3), where a pointer's tip is, so aiming
 // doesn't shift when the comment cursor appears.
 export const COMMENT_PIN_PATH = "M3 3h9a9 9 0 1 1-9 9Z";

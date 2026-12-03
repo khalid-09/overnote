@@ -2,6 +2,7 @@ import { Popover, PopoverContent } from "@ui-sdk/solid/popover";
 import { Textarea } from "@ui-sdk/solid/textarea";
 import { createSignal } from "solid-js";
 import { type Anchor, pinBox } from "../lib/anchor";
+import { cn, PANEL_CLASS } from "../lib/utils";
 
 type CommentComposerProps = {
   /** Opens the composer at this pin; undefined closes it. */
@@ -40,7 +41,7 @@ function CommentComposer(props: CommentComposerProps) {
         align="start"
         sideOffset={8}
         aria-label="New comment"
-        class="w-72 origin-(--transform-origin) cursor-default rounded-3xl border border-white/10 bg-[#171717] p-2 font-sans text-white shadow-[0_1px_2px_rgb(0_0_0/0.2),0_10px_28px_rgb(0_0_0/0.18)] transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-96 data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-96 data-starting-style:opacity-0 motion-reduce:scale-100"
+        class={cn(PANEL_CLASS, "w-72 p-2")}
       >
         <form
           class="flex items-end gap-1"
