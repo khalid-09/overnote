@@ -1,26 +1,29 @@
-import { Dynamic } from "@solidjs/web";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { createEffect, createSignal, Show } from "solid-js";
-import { type Anchor, anchorPoint, type Point } from "../lib/anchor";
+import { type Anchor, anchorPoint, pinBox, type Point } from "../lib/anchor";
 import { autoUpdate } from "@floating-ui/dom";
-import {
-  cn,
-  COMMENT_PIN_PATH,
-  PIN_SIZE,
-  PIN_TIP,
-  PIN_VIEW_BOX,
-} from "../lib/utils";
+import { PIN_TIP } from "../lib/utils";
+import PinIcon from "./pin-icon";
 
 type CommentPinProps = {
   anchor: Anchor;
   /** Makes this a sent comment's pin, which opens it; without it, a draft. */
   onToggle?: () => void;
   open?: boolean;
-  label?: string;
+  /** The comment's text, previewed on hover and keyboard focus. */
+  body?: string;
 };
+
+// Client coordinates are physical, so this stays left/top in RTL.
+const position = (at: Point) => ({
+  left: "0",
+  top: "0",
+  translate: `${at.x - PIN_TIP}px ${at.y - PIN_TIP}px`,
+});
 
 function CommentPin(props: CommentPinProps) {
   const [point, setPoint] = createSignal<Point>();
-  const sent = () => props.onToggle !== undefined;
+  const [previewing, setPreviewing] = createSignal(false);
 
   createEffect(
     () => props.anchor,
@@ -28,77 +31,56 @@ function CommentPin(props: CommentPinProps) {
       autoUpdate(anchor.element, null, () => setPoint(anchorPoint(anchor))),
   );
 
+  // The unscaled box, so the preview doesn't shift as the hovered pin grows.
+  const box = pinBox(() => props.anchor);
+
   return (
     <Show when={point()}>
       {(at) => (
-        <Dynamic
-          component={sent() ? "button" : "div"}
-          type={sent() ? "button" : undefined}
-          aria-label={props.label}
-          aria-expanded={sent() ? (props.open ? "true" : "false") : undefined}
-          aria-hidden={sent() ? undefined : "true"}
-          onClick={() => props.onToggle?.()}
-          class={cn(
-            "fixed z-2147483646 block size-7",
-            // Grows from the tip, so the pin keeps pointing at the same spot.
-            sent()
-              ? "group origin-[2.5px_2.5px] cursor-pointer outline-hidden transition-[scale] duration-150 ease-out hover:scale-108 motion-reduce:transition-none"
-              : "pointer-events-none",
-          )}
-          // Client coordinates are physical, so this stays left/top in RTL.
-          style={{
-            left: "0",
-            top: "0",
-            translate: `${at().x - PIN_TIP}px ${at().y - PIN_TIP}px`,
-          }}
+        <Show
+          when={props.onToggle}
+          fallback={
+            <div
+              aria-hidden="true"
+              class="pointer-events-none fixed z-2147483646 size-7"
+              style={position(at())}
+            >
+              <PinIcon />
+            </div>
+          }
         >
-          <svg
-            aria-hidden="true"
-            class="block overflow-visible drop-shadow-[0_0.75px_0.9px_rgb(0_0_0/0.35)]"
-            width={PIN_SIZE}
-            height={PIN_SIZE}
-            viewBox={PIN_VIEW_BOX}
+          <Tooltip
+            delay={150}
+            open={previewing() && !props.open}
+            onOpenChange={setPreviewing}
           >
-            <Show when={sent()}>
-              <path
-                d={COMMENT_PIN_PATH}
-                class={cn(
-                  "pointer-events-none fill-none transition-opacity duration-150 ease-out",
-                  props.open
-                    ? "stroke-accent/35"
-                    : "stroke-accent/20 opacity-0 group-hover:opacity-100",
-                )}
-                stroke-width={props.open ? "11" : "8"}
-                stroke-linejoin="round"
-              />
-              {/* The keyboard focus ring follows the pin's shape: blue, then a white gap. */}
-              <g
-                class="pointer-events-none fill-none opacity-0 group-focus-visible:opacity-100"
-                stroke-linejoin="round"
-              >
-                <path
-                  d={COMMENT_PIN_PATH}
-                  class="stroke-focus"
-                  stroke-width="8"
-                />
-                <path
-                  d={COMMENT_PIN_PATH}
-                  class="stroke-white"
-                  stroke-width="5"
-                />
-              </g>
-            </Show>
-            <path
-              d={COMMENT_PIN_PATH}
-              class={cn(
-                "stroke-white",
-                sent() ? "fill-accent" : "fill-neutral-950",
-              )}
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </Dynamic>
+            <TooltipTrigger
+              aria-label={`Comment: ${props.body}`}
+              aria-expanded={props.open ? "true" : "false"}
+              onClick={() => props.onToggle?.()}
+              // UI SDK checks document.activeElement for focus, which stops at
+              // the shadow host, so keyboard focus opens the preview here.
+              onFocus={({ currentTarget }) => {
+                if (currentTarget.matches(":focus-visible"))
+                  setPreviewing(true);
+              }}
+              onBlur={() => setPreviewing(false)}
+              // Grows from the tip, so the pin keeps pointing at the same spot.
+              class="group fixed z-2147483646 block size-7 origin-[2.5px_2.5px] cursor-pointer outline-hidden transition-[scale] duration-150 ease-out hover:scale-108 motion-reduce:transition-none"
+              style={position(at())}
+            >
+              <PinIcon sent open={props.open ?? false} />
+            </TooltipTrigger>
+            <TooltipContent
+              anchor={box}
+              side="right"
+              sideOffset={10}
+              class="flex h-8 max-w-67.5 cursor-default items-center rounded-full border border-white/10 bg-[#171717] px-3 font-sans text-xs font-medium whitespace-nowrap text-white/92 shadow-[0_8px_24px_rgb(0_0_0/0.16)] transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:opacity-0"
+            >
+              <span class="truncate">{props.body}</span>
+            </TooltipContent>
+          </Tooltip>
+        </Show>
       )}
     </Show>
   );

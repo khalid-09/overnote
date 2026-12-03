@@ -27,6 +27,7 @@
 @layer base {
   :where(
     [data-slot="popover-content"][popover],
+    [data-slot="tooltip-content"][popover],
     [data-slot="menu-content"][popover]
   ) {
     inset: auto;

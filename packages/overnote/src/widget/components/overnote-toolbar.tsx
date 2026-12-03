@@ -75,7 +75,7 @@ function OvernoteToolbar() {
           {(comment) => (
             <CommentPin
               anchor={comment.anchor}
-              label={`Comment: ${comment.body}`}
+              body={comment.body}
               open={openId() === comment.id}
               onToggle={() => toggleThread(comment.id)}
             />
