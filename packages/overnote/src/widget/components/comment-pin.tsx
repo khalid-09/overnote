@@ -29,7 +29,13 @@ function CommentPin(props: CommentPinProps) {
       {(at) => (
         <svg
           aria-hidden="true"
-          class="pointer-events-none fixed z-2147483646 drop-shadow-[0_0.75px_0.9px_rgb(0_0_0/0.35)]"
+          class={cn(
+            "fixed z-2147483646 overflow-visible drop-shadow-[0_0.75px_0.9px_rgb(0_0_0/0.35)]",
+            // Grows from the tip, so the pin keeps pointing at the same spot.
+            props.sent
+              ? "group origin-[2.5px_2.5px] cursor-pointer transition-[scale] duration-150 ease-out hover:scale-108 motion-reduce:transition-none"
+              : "pointer-events-none",
+          )}
           width={PIN_SIZE}
           height={PIN_SIZE}
           viewBox={PIN_VIEW_BOX}
@@ -40,6 +46,14 @@ function CommentPin(props: CommentPinProps) {
             translate: `${at().x - PIN_TIP}px ${at().y - PIN_TIP}px`,
           }}
         >
+          <Show when={props.sent}>
+            <path
+              d={COMMENT_PIN_PATH}
+              class="pointer-events-none fill-none stroke-accent/20 opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100"
+              stroke-width="8"
+              stroke-linejoin="round"
+            />
+          </Show>
           <path
             d={COMMENT_PIN_PATH}
             class={cn(
