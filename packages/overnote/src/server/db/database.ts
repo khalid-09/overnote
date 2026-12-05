@@ -5,23 +5,27 @@ import {
 } from "drizzle-orm/effect-postgres";
 import { readMigrationsFromRecord } from "drizzle-orm/migrator.utils";
 import { migrate } from "drizzle-orm/pg-core/effect/session";
-import { Context, Effect, Layer, Redacted } from "effect";
+import { Context, Duration, Effect, Exit, Layer, Redacted } from "effect";
 import migrations from "virtual:overnote-migrations";
 import type { PostgresAdapter } from "../../core/postgres-adapter";
 import { DatabaseUrlMissing } from "./errors";
 
-const clientLayer = ({ url }: PostgresAdapter) =>
-  Layer.unwrap(
+const clientLayer = ({ url }: PostgresAdapter) => {
+  return Layer.unwrap(
     Effect.gen(function* () {
       if (!url) return yield* new DatabaseUrlMissing();
       return PgClient.layer({ url: Redacted.make(url) });
     }),
   );
+};
 
-export class Database extends Context.Service<Database, EffectPgDatabase>()(
-  "overnote/server/db/Database",
-) {
-  /** Connects to Postgres and brings the tables up to date. */
+export class Database extends Context.Service<
+  Database,
+  {
+    /** The Drizzle client, once the tables are up to date. */
+    readonly client: Effect.Effect<EffectPgDatabase>;
+  }
+>()("overnote/server/db/Database") {
   static readonly layer = (adapter: PostgresAdapter) =>
     Layer.effect(
       Database,
@@ -29,14 +33,22 @@ export class Database extends Context.Service<Database, EffectPgDatabase>()(
         const db = yield* makeWithDefaults();
         // Drizzle's Postgres migrator only reads a folder, so the bundled SQL
         // goes to the function underneath it.
-        yield* migrate(readMigrationsFromRecord(migrations), db._.session, {
-          // Not read, but required by the type.
-          migrationsFolder: "",
-          // Kept apart from the app's own Drizzle history, and outside the
-          // `overnote` schema, which the first migration creates.
-          migrationsTable: "__overnote_migrations",
-        });
-        return Database.of(db);
+        const migrated = migrate(
+          readMigrationsFromRecord(migrations),
+          db._.session,
+          {
+            // Not read, but required by the type.
+            migrationsFolder: "",
+            // Kept apart from the app's own Drizzle history, and outside the
+            // `overnote` schema, which the first migration creates.
+            migrationsTable: "__overnote_migrations",
+          },
+        ).pipe(Effect.as(db), Effect.orDie);
+        // Only success is kept, so a database that was down is tried again.
+        const client = yield* Effect.cachedWithTTL(migrated, (exit) =>
+          Exit.isSuccess(exit) ? Duration.infinity : Duration.zero,
+        );
+        return Database.of({ client });
       }),
-    ).pipe(Layer.provide(clientLayer(adapter)));
+    ).pipe(Layer.provide(clientLayer(adapter)), Layer.orDie);
 }
