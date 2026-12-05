@@ -1,8 +1,9 @@
-import { Popover, PopoverContent } from "@ui-sdk/solid/popover";
-import { Textarea } from "@ui-sdk/solid/textarea";
 import { createSignal } from "solid-js";
 import { type Anchor, pinBox } from "../lib/comment";
-import { cn, PANEL_CLASS } from "../lib/utils";
+import ArrowUpIcon from "./icons/arrow-up-icon";
+import { Button } from "./ui/button";
+import { Popover, PopoverContent } from "./ui/popover";
+import { Textarea } from "./ui/textarea";
 
 type CommentComposerProps = {
   /** Opens the composer at this pin; undefined closes it. */
@@ -34,15 +35,7 @@ function CommentComposer(props: CommentComposerProps) {
         if (!open) setBody("");
       }}
     >
-      <PopoverContent
-        // Lines up with the pin's top edge.
-        anchor={pin}
-        side="right"
-        align="start"
-        sideOffset={8}
-        aria-label="New comment"
-        class={cn(PANEL_CLASS, "w-72 p-2")}
-      >
+      <PopoverContent anchor={pin} aria-label="New comment" class="w-72 p-2">
         <form
           class="flex items-end gap-1"
           onSubmit={(event) => {
@@ -51,13 +44,12 @@ function CommentComposer(props: CommentComposerProps) {
           }}
         >
           <Textarea
-            autoResize
+            variant="ghost"
             rows={1}
             value={body()}
             onValueChange={setBody}
             placeholder="Add a comment"
             aria-label="Comment"
-            class="max-h-40 min-h-8 flex-1 cursor-text resize-none bg-transparent px-2 py-1.5 text-[13px]/5 text-white/92 outline-none placeholder:text-white/40"
             onKeyDown={(event) => {
               // Shift+Enter adds a line; Enter while composing picks an IME candidate.
               if (
@@ -71,26 +63,14 @@ function CommentComposer(props: CommentComposerProps) {
               submit();
             }}
           />
-          <button
+          <Button
             type="submit"
+            size="icon"
             disabled={empty()}
             aria-label="Send comment"
-            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-neutral-950 transition-[background-color,color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:scale-95 disabled:bg-white/10 disabled:text-white/30"
           >
-            <svg
-              aria-hidden="true"
-              class="size-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.25"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m5 12 7-7 7 7" />
-              <path d="M12 19V5" />
-            </svg>
-          </button>
+            <ArrowUpIcon />
+          </Button>
         </form>
       </PopoverContent>
     </Popover>
