@@ -4,7 +4,7 @@
   "files.associations": {
     "*.css": "tailwindcss"
   },
-  "tailwindCSS.classFunctions": ["cn"],
+  "tailwindCSS.classFunctions": ["cn", "cva"],
 
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,

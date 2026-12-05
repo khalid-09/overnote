@@ -3,7 +3,7 @@
   "printWidth": 80,
   "sortTailwindcss": {
     "stylesheet": "./packages/overnote/src/widget/styles.css",
-    "functions": ["cn"]
+    "functions": ["cn", "cva"]
   },
   "ignorePatterns": ["pnpm-lock.yaml", "**/dist/**", "**/.next/**"]
 }
