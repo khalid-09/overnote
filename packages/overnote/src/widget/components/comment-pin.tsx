@@ -1,9 +1,14 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { createEffect, createSignal, Show } from "solid-js";
-import { type Anchor, anchorPoint, pinBox, type Point } from "../lib/comment";
+import {
+  type Anchor,
+  anchorPoint,
+  pinBox,
+  type Point,
+  PIN_TIP,
+} from "../lib/comment";
 import { autoUpdate } from "@floating-ui/dom";
-import { PIN_TIP } from "../lib/comment";
 import PinIcon from "./pin-icon";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 type CommentPinProps = {
   anchor: Anchor;
@@ -71,12 +76,7 @@ function CommentPin(props: CommentPinProps) {
             >
               <PinIcon sent open={props.open ?? false} />
             </TooltipTrigger>
-            <TooltipContent
-              anchor={box}
-              side="right"
-              sideOffset={10}
-              class="flex h-8 max-w-67.5 cursor-default items-center rounded-full border border-white/10 bg-popover px-3 font-sans text-xs font-medium whitespace-nowrap text-white/92 shadow-sm transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:opacity-0"
-            >
+            <TooltipContent anchor={box} side="right" sideOffset={10}>
               <span class="truncate">{props.body}</span>
             </TooltipContent>
           </Tooltip>
