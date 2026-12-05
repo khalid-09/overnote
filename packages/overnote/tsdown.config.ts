@@ -37,7 +37,9 @@ export default defineConfig([
     // Anything else fails the build instead of shipping by accident.
     deps: {
       onlyBundle: [
+        "class-variance-authority",
         "clsx",
+        "tailwind-merge",
         "@floating-ui/dom",
         "@floating-ui/core",
         "@floating-ui/utils",
