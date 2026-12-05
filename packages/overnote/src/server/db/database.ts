@@ -5,18 +5,10 @@ import {
 } from "drizzle-orm/effect-postgres";
 import { readMigrationsFromRecord } from "drizzle-orm/migrator.utils";
 import { migrate } from "drizzle-orm/pg-core/effect/session";
-import { Context, Effect, Layer, Redacted, Schema } from "effect";
+import { Context, Effect, Layer, Redacted } from "effect";
 import migrations from "virtual:overnote-migrations";
 import type { PostgresAdapter } from "../../core/postgres-adapter";
-
-export class DatabaseUrlMissing extends Schema.TaggedError<DatabaseUrlMissing>()(
-  "DatabaseUrlMissing",
-  {},
-) {
-  override get message(): string {
-    return "Overnote needs a database URL. Set DATABASE_URL.";
-  }
-}
+import { DatabaseUrlMissing } from "./errors";
 
 const clientLayer = ({ url }: PostgresAdapter) =>
   Layer.unwrap(
