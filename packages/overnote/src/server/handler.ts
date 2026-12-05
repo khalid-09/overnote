@@ -1,7 +1,9 @@
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
+import type { PostgresAdapter } from "../core/postgres-adapter";
 import { OvernoteApi } from "./api";
+import { Database } from "./db/database";
 
 const SystemHandlers = HttpApiBuilder.group(OvernoteApi, "system", (handlers) =>
   handlers.handle("health", () => Effect.succeed({ ok: true })),
@@ -14,7 +16,22 @@ const ApiLive = HttpApiBuilder.layer(OvernoteApi).pipe(
 
 export type WebHandler = (request: Request) => Promise<Response>;
 
-export const makeWebHandler = (): WebHandler => {
-  const { handler } = HttpRouter.toWebHandler(ApiLive);
-  return (request) => handler(request);
+export const makeWebHandler = (db: PostgresAdapter): WebHandler => {
+  const build = () =>
+    HttpRouter.toWebHandler(Layer.merge(ApiLive, Database.layer(db)));
+  let app = build();
+
+  return async (request) => {
+    const current = app;
+    try {
+      return await current.handler(request);
+    } catch (error) {
+      // A failed start stays cached, so the next request gets a fresh one.
+      if (app === current) {
+        app = build();
+        void current.dispose();
+      }
+      throw error;
+    }
+  };
 };

@@ -1,3 +1,6 @@
-import { createOvernote } from "overnote";
+import { env } from "@/env";
+import { createOvernote, postgresAdapter } from "overnote";
 
-export const overnote = createOvernote({});
+export const overnote = createOvernote({
+  db: postgresAdapter({ url: env.DATABASE_URL }),
+});
