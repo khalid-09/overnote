@@ -1,6 +1,8 @@
-// No tailwind-merge: the widget never merges classes passed in from outside.
-export { clsx as cn } from "clsx";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 import { DAY, HOST_ID, HOUR, MINUTE } from "./constants";
+
+export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 /** The pill buttons at the foot of a card. */
 export const CARD_BUTTON =
