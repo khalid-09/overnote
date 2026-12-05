@@ -1,5 +1,6 @@
 import { defineConfig } from "tsdown";
 import solid from "unplugin-solid/rolldown";
+import { inlineMigrations } from "#build/inline-migrations";
 import { inlineTailwind } from "#build/inline-tailwind";
 
 const shared = {
@@ -20,6 +21,7 @@ export default defineConfig([
     clean: true,
     // Keeps the "use client" module out of the server bundle.
     deps: { neverBundle: ["overnote/react"] },
+    plugins: [inlineMigrations()],
   },
   {
     // Solid is bundled here, so apps never install it.
