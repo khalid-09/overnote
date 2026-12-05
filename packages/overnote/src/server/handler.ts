@@ -1,8 +1,8 @@
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
+import { OvernoteApi } from "../api/api";
 import type { PostgresAdapter } from "../core/postgres-adapter";
-import { OvernoteApi } from "./api";
 import { Database } from "./db/database";
 
 const SystemHandlers = HttpApiBuilder.group(OvernoteApi, "system", (handlers) =>
