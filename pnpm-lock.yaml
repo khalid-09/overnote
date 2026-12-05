@@ -243,6 +243,9 @@ importers:
 
   packages/overnote:
     dependencies:
+      '@effect/sql-pg':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(@effect/sql-pg@4.1.7(effect@4.1.7))(effect@4.1.7)(pg@8.23.1)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
@@ -2781,7 +2784,6 @@ snapshots:
   '@effect/sql-pg@4.1.7(effect@4.1.7)':
     dependencies:
       effect: 4.1.7
-    optional: true
 
   '@emnapi/core@1.11.3':
     dependencies:
