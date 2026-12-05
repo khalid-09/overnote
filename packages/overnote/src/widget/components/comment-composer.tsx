@@ -1,7 +1,7 @@
 import { Popover, PopoverContent } from "@ui-sdk/solid/popover";
 import { Textarea } from "@ui-sdk/solid/textarea";
 import { createSignal } from "solid-js";
-import { type Anchor, pinBox } from "../lib/anchor";
+import { type Anchor, pinBox } from "../lib/comment";
 import { cn, PANEL_CLASS } from "../lib/utils";
 
 type CommentComposerProps = {

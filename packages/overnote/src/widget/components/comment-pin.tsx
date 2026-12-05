@@ -1,8 +1,8 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { createEffect, createSignal, Show } from "solid-js";
-import { type Anchor, anchorPoint, pinBox, type Point } from "../lib/anchor";
+import { type Anchor, anchorPoint, pinBox, type Point } from "../lib/comment";
 import { autoUpdate } from "@floating-ui/dom";
-import { PIN_TIP } from "../lib/utils";
+import { PIN_TIP } from "../lib/comment";
 import PinIcon from "./pin-icon";
 
 type CommentPinProps = {

@@ -7,10 +7,9 @@ import {
   Show,
   Switch,
 } from "solid-js";
-import { pinBox } from "../lib/anchor";
+import { pinBox } from "../lib/comment";
 import type { Comment } from "../lib/comment";
-import { timeAgo } from "../lib/time-ago";
-import { cn, PANEL_CLASS } from "../lib/utils";
+import { cn, PANEL_CLASS, timeAgo } from "../lib/utils";
 import CommentMenu from "./comment-menu";
 import DeleteConfirm from "./delete-confirm";
 import EditForm from "./edit-form";

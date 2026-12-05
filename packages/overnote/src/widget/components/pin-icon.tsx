@@ -1,5 +1,6 @@
 import { Show } from "solid-js";
-import { cn, COMMENT_PIN_PATH, PIN_SIZE, PIN_VIEW_BOX } from "../lib/utils";
+import { COMMENT_PIN_PATH, PIN_SIZE, PIN_VIEW_BOX } from "../lib/comment";
+import { cn } from "../lib/utils";
 
 type PinIconProps = {
   /** In the accent colour, with hover and focus states; otherwise a draft. */

@@ -1,8 +1,13 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { createEffect, createSignal, For, Show } from "solid-js";
-import { type Anchor, anchorAt } from "../lib/anchor";
+import {
+  type Anchor,
+  anchorAt,
+  type Comment,
+  createComment,
+  editComment,
+} from "../lib/comment";
 import { capturePageClicks } from "../lib/capture-page-clicks";
-import { type Comment, createComment, editComment } from "../lib/comment";
 import CommentHint from "./comment-hint";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";

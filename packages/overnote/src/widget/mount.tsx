@@ -1,8 +1,7 @@
 import OvernoteToolbar from "./components/overnote-toolbar";
 import { render } from "@solidjs/web";
 import { COMMENT_CURSOR_CSS } from "./comment-cursor";
-import { PRESS_EVENTS } from "./lib/capture-page-clicks";
-import { HOST_ID } from "./lib/utils";
+import { HOST_ID, PRESS_EVENTS } from "./lib/constants";
 import styles from "./styles.css?inline";
 
 export type MountOptions = {

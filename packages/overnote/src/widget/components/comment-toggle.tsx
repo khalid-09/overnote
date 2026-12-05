@@ -1,4 +1,5 @@
-import { cn, COMMENT_PIN_PATH } from "../lib/utils";
+import { COMMENT_PIN_PATH } from "../lib/comment";
+import { cn } from "../lib/utils";
 import Toggle from "./ui/toggle";
 
 // Clicks from Space, Enter or assistive technology have a `detail` of 0.
