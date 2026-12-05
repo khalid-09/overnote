@@ -14,5 +14,5 @@
     "outDir": "${configDir}/node_modules/.cache/ts/out",
     "tsBuildInfoFile": "${configDir}/node_modules/.cache/ts/tsbuildinfo"
   },
-  "include": ["src", "build", "tsdown.config.ts"]
+  "include": ["src", "build", "drizzle.config.ts", "tsdown.config.ts"]
 }

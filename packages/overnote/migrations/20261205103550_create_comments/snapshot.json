@@ -1,0 +1,165 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a9b88ece-d838-4864-b711-9397b6933b25",
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": ["schema", "overnote"],
+      "writes": ["s|sch|overnote", "n|sch|overnote", "e|sch|overnote"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "overnote", "comments"],
+      "writes": [
+        "s|tbl|overnote.comments",
+        "n|tbl|overnote.comments",
+        "e|tbl|overnote.comments",
+        "n|rel|overnote.comments",
+        "n|type|overnote.comments",
+        "n|rel|overnote.comments_pkey"
+      ],
+      "reads": ["n|sch|overnote"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "overnote",
+        "comments",
+        "comments_path_index"
+      ],
+      "writes": [
+        "s|idx|overnote.comments_path_index",
+        "n|idx|overnote.comments_path_index",
+        "e|idx|overnote.comments_path_index",
+        "n|rel|overnote.comments_path_index"
+      ],
+      "reads": [
+        "n|tbl|overnote.comments",
+        "n|sch|overnote",
+        "n|col|overnote.comments.path"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "name": "overnote",
+      "entityType": "schemas"
+    },
+    {
+      "schema": "overnote",
+      "name": "comments",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "overnote",
+      "table": "comments",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "overnote",
+      "table": "comments",
+      "name": "path",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "overnote",
+      "table": "comments",
+      "name": "body",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "overnote",
+      "table": "comments",
+      "name": "anchor",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "overnote",
+      "table": "comments",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "overnote",
+      "table": "comments",
+      "name": "edited_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "overnote",
+      "table": "comments",
+      "name": "comments_path_index",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "path",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "overnote",
+      "table": "comments",
+      "name": "comments_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    }
+  ]
+}
