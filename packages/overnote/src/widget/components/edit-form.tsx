@@ -1,6 +1,8 @@
-import { Textarea } from "@ui-sdk/solid/textarea";
 import { createSignal, untrack } from "solid-js";
-import { CARD_BUTTON, CARD_CANCEL_BUTTON, cn, focusCard } from "../lib/utils";
+import { focusCard } from "../lib/utils";
+import { Button } from "./ui/button";
+import { PopoverFooter } from "./ui/popover";
+import { Textarea } from "./ui/textarea";
 
 type EditFormProps = {
   body: string;
@@ -47,11 +49,9 @@ function EditForm(props: EditFormProps) {
             field.setSelectionRange(field.value.length, field.value.length);
           })
         }
-        autoResize
         value={body()}
         onValueChange={setBody}
         aria-label="Edit comment"
-        class="block max-h-40 min-h-17 w-full cursor-text resize-none rounded-xl border border-white/14 bg-white/6 px-2.5 py-2 text-[13px]/5 text-white/92 outline-hidden transition-[border-color,box-shadow] duration-150 ease-out focus:border-ring/60 focus:ring-3 focus:ring-ring/20"
         onKeyDown={(event) => {
           // Shift+Enter adds a line; Enter while composing picks an IME candidate.
           if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
@@ -61,25 +61,17 @@ function EditForm(props: EditFormProps) {
           save(event.currentTarget);
         }}
       />
-      <div class="mbs-2.5 flex justify-end gap-2">
-        <button
-          type="button"
-          class={cn(CARD_BUTTON, CARD_CANCEL_BUTTON)}
+      <PopoverFooter class="mbs-2.5">
+        <Button
+          variant="outline"
           onClick={({ currentTarget }) => cancel(currentTarget)}
         >
           Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={empty()}
-          class={cn(
-            CARD_BUTTON,
-            "bg-white px-3.5 font-semibold text-neutral-950 disabled:cursor-default disabled:bg-white/10 disabled:text-white/30",
-          )}
-        >
+        </Button>
+        <Button type="submit" disabled={empty()}>
           Save
-        </button>
-      </div>
+        </Button>
+      </PopoverFooter>
     </form>
   );
 }
