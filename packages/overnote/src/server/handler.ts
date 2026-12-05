@@ -1,13 +1,10 @@
-import { Effect, Layer } from "effect";
+import { Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { OvernoteApi } from "../api/api";
 import type { PostgresAdapter } from "../core/postgres-adapter";
 import { Database } from "./db/database";
-
-const SystemHandlers = HttpApiBuilder.group(OvernoteApi, "system", (handlers) =>
-  handlers.handle("health", () => Effect.succeed({ ok: true })),
-);
+import { SystemHandlers } from "./handlers/system";
 
 const ApiLive = HttpApiBuilder.layer(OvernoteApi).pipe(
   Layer.provide(SystemHandlers),
