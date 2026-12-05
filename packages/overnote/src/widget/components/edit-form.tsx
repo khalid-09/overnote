@@ -51,7 +51,7 @@ function EditForm(props: EditFormProps) {
         value={body()}
         onValueChange={setBody}
         aria-label="Edit comment"
-        class="block max-h-40 min-h-17 w-full cursor-text resize-none rounded-xl border border-white/14 bg-white/6 px-2.5 py-2 text-[13px]/5 text-white/92 outline-hidden transition-[border-color,box-shadow] duration-150 ease-out focus:border-focus/60 focus:ring-3 focus:ring-focus/20"
+        class="block max-h-40 min-h-17 w-full cursor-text resize-none rounded-xl border border-white/14 bg-white/6 px-2.5 py-2 text-[13px]/5 text-white/92 outline-hidden transition-[border-color,box-shadow] duration-150 ease-out focus:border-ring/60 focus:ring-3 focus:ring-ring/20"
         onKeyDown={(event) => {
           // Shift+Enter adds a line; Enter while composing picks an IME candidate.
           if (event.key !== "Enter" || event.shiftKey || event.isComposing) {

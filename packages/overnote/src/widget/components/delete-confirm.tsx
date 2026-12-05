@@ -29,7 +29,7 @@ function DeleteConfirm(props: DeleteConfirmProps) {
           type="button"
           class={cn(
             CARD_BUTTON,
-            "bg-danger px-3.5 font-semibold text-white hover:bg-danger/90",
+            "bg-destructive px-3.5 font-semibold text-white hover:bg-destructive/90",
           )}
           onClick={() => props.onConfirm()}
         >

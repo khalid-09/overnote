@@ -4,7 +4,7 @@ import { DAY, HOST_ID, HOUR, MINUTE } from "./constants";
 
 /** The pill buttons at the foot of a card. */
 export const CARD_BUTTON =
-  "h-7 cursor-pointer rounded-full text-xs transition-[background-color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus enabled:active:scale-95";
+  "h-7 cursor-pointer rounded-full text-xs transition-[background-color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:scale-95";
 
 export const CARD_CANCEL_BUTTON =
   "border border-white/14 px-3 font-medium text-white/72 hover:bg-white/8";

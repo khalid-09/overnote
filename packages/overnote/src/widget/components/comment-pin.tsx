@@ -75,7 +75,7 @@ function CommentPin(props: CommentPinProps) {
               anchor={box}
               side="right"
               sideOffset={10}
-              class="flex h-8 max-w-67.5 cursor-default items-center rounded-full border border-white/10 bg-[#171717] px-3 font-sans text-xs font-medium whitespace-nowrap text-white/92 shadow-[0_8px_24px_rgb(0_0_0/0.16)] transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:opacity-0"
+              class="flex h-8 max-w-67.5 cursor-default items-center rounded-full border border-white/10 bg-popover px-3 font-sans text-xs font-medium whitespace-nowrap text-white/92 shadow-sm transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-instant:duration-0 data-starting-style:opacity-0"
             >
               <span class="truncate">{props.body}</span>
             </TooltipContent>

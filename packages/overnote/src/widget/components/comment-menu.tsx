@@ -21,7 +21,7 @@ function CommentMenu(props: CommentMenuProps) {
     >
       <MenuTrigger
         aria-label="More options"
-        class="flex size-7 cursor-pointer items-center justify-center rounded-full text-white/72 transition-[background-color,color] duration-150 ease-out hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-white/10 aria-expanded:text-white"
+        class="flex size-7 cursor-pointer items-center justify-center rounded-full text-white/72 transition-[background-color,color] duration-150 ease-out hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-ring aria-expanded:bg-white/10 aria-expanded:text-white"
       >
         <svg
           aria-hidden="true"
@@ -43,7 +43,7 @@ function CommentMenu(props: CommentMenuProps) {
         align="end"
         sideOffset={6}
         aria-label="Comment options"
-        class="w-44 cursor-default rounded-xl border border-white/10 bg-[#171717] p-1 font-sans shadow-[0_8px_24px_rgb(0_0_0/0.28)]"
+        class="w-44 cursor-default rounded-xl border border-white/10 bg-popover p-1 font-sans shadow-md"
       >
         <MenuItem
           value="edit"
@@ -67,7 +67,7 @@ function CommentMenu(props: CommentMenuProps) {
         <MenuSeparator class="my-1 h-px bg-white/8" />
         <MenuItem
           value="delete"
-          class="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-danger-soft outline-hidden data-highlighted:bg-white/8"
+          class="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-destructive-soft outline-hidden data-highlighted:bg-white/8"
         >
           <svg
             aria-hidden="true"

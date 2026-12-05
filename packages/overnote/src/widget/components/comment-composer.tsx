@@ -75,7 +75,7 @@ function CommentComposer(props: CommentComposerProps) {
             type="submit"
             disabled={empty()}
             aria-label="Send comment"
-            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-neutral-950 transition-[background-color,color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus enabled:active:scale-95 disabled:bg-white/10 disabled:text-white/30"
+            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-neutral-950 transition-[background-color,color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:scale-95 disabled:bg-white/10 disabled:text-white/30"
           >
             <svg
               aria-hidden="true"
