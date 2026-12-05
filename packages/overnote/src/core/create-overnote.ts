@@ -1,13 +1,11 @@
 import type { WebHandler } from "../server/handler";
 
 export type OvernoteOptions = {
-  projectId: string;
   /** Defaults to on in development and Vercel previews, off everywhere else. */
   enabled?: boolean;
 };
 
 export type Overnote = {
-  readonly projectId: string;
   readonly enabled: boolean;
   /** Serves the Overnote API. Answers 404 when Overnote is off. */
   readonly handler: WebHandler;
@@ -32,10 +30,8 @@ const lazyHandler = (): WebHandler => {
 };
 
 export const createOvernote = ({
-  projectId,
   enabled = isEnabledByDefault(),
 }: OvernoteOptions): Overnote => ({
-  projectId,
   enabled,
   handler: enabled ? lazyHandler() : notFound,
 });

@@ -1,1 +1,1 @@
-export { default as Overnote, type OvernoteProps } from "./overnote";
+export { default as Overnote } from "./overnote";

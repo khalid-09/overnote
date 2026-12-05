@@ -1,1 +1,1 @@
-export { mountOvernote, type MountOptions } from "./mount";
+export { mountOvernote } from "./mount";

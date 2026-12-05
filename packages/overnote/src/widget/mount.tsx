@@ -4,24 +4,19 @@ import { COMMENT_CURSOR_CSS } from "./comment-cursor";
 import { HOST_ID, PRESS_EVENTS } from "./lib/constants";
 import styles from "./styles.css?inline";
 
-export type MountOptions = {
-  projectId: string;
-};
-
 // The only styles Overnote adds outside its shadow root.
 const PAGE_STYLES = `
   html[data-overnote-commenting],
   html[data-overnote-commenting] * {${COMMENT_CURSOR_CSS}  }
 `;
 
-export const mountOvernote = (options: MountOptions): (() => void) => {
+export const mountOvernote = (): (() => void) => {
   if (document.getElementById(HOST_ID)) {
     return () => {};
   }
 
   const host = document.createElement("div");
   host.id = HOST_ID;
-  host.dataset["projectId"] = options.projectId;
 
   // Presses on the widget stop here, so the page's own listeners don't act on them.
   for (const type of PRESS_EVENTS) {

@@ -14,7 +14,7 @@ function OvernoteToolbar({
   overnote,
 }: OvernoteToolbarProps): ReactElement | null {
   if (!overnote.enabled) return null;
-  return createElement(Overnote, { projectId: overnote.projectId });
+  return createElement(Overnote);
 }
 
 export default OvernoteToolbar;
