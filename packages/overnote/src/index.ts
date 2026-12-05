@@ -1,3 +1,4 @@
+export { postgresAdapter, type PostgresAdapter } from "./core/postgres-adapter";
 export {
   createOvernote,
   type Overnote,
