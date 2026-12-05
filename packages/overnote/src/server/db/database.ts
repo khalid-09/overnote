@@ -43,7 +43,11 @@ export class Database extends Context.Service<
             // `overnote` schema, which the first migration creates.
             migrationsTable: "__overnote_migrations",
           },
-        ).pipe(Effect.as(db), Effect.orDie);
+        ).pipe(
+          Effect.as(db),
+          Effect.orDie,
+          Effect.withSpan("Database.migrate"),
+        );
         // Only success is kept, so a database that was down is tried again.
         const client = yield* Effect.cachedWithTTL(migrated, (exit) =>
           Exit.isSuccess(exit) ? Duration.infinity : Duration.zero,
