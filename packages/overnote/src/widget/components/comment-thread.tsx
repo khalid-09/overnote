@@ -1,4 +1,3 @@
-import { Popover, PopoverContent } from "@ui-sdk/solid/popover";
 import {
   createEffect,
   createMemo,
@@ -7,12 +6,12 @@ import {
   Show,
   Switch,
 } from "solid-js";
-import { pinBox } from "../lib/comment";
-import type { Comment } from "../lib/comment";
-import { cn, PANEL_CLASS, timeAgo } from "../lib/utils";
+import { pinBox, type Comment } from "../lib/comment";
+import { timeAgo } from "../lib/utils";
 import CommentMenu from "./comment-menu";
 import DeleteConfirm from "./delete-confirm";
 import EditForm from "./edit-form";
+import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
   /** The comment to show; undefined closes the card. */
@@ -68,17 +67,14 @@ function CommentThread(props: CommentThreadProps) {
         anchor={pin}
         // The card itself, so opening it doesn't single out the menu button.
         initialFocus="content"
-        side="right"
-        align="start"
-        sideOffset={8}
         aria-label="Comment"
-        class={cn(PANEL_CLASS, "w-85 px-4 py-3.5 outline-hidden")}
+        class="w-85 px-4 py-3.5"
       >
         <Show when={shown()}>
           {(current) => (
             <>
               <div class="flex h-7 items-center justify-between gap-2">
-                <p class="text-xs/5 text-white/62">{time(current())}</p>
+                <p class="text-xs/5 text-muted-foreground">{time(current())}</p>
                 <Show when={mode() === "view"}>
                   <div class="-me-1.5">
                     <CommentMenu
@@ -90,7 +86,7 @@ function CommentThread(props: CommentThreadProps) {
               </div>
               <Switch
                 fallback={
-                  <p class="mbs-2 max-h-60 overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-white/86">
+                  <p class="mbs-2 max-h-60 overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
                     {current().comment.body}
                   </p>
                 }
