@@ -1,4 +1,5 @@
 import { cn } from "../lib/utils";
+import { Kbd } from "./ui/kbd";
 
 type CommentHintProps = {
   visible: boolean;
@@ -9,7 +10,8 @@ function CommentHint(props: CommentHintProps) {
   return (
     <div
       class={cn(
-        "fixed inset-x-0 bottom-21 z-2147483647 mx-auto flex w-fit items-center gap-2 rounded-full border border-white/10 bg-popover py-1.75 ps-3 pe-2 font-sans text-[12px] leading-none font-medium whitespace-nowrap text-white/92 shadow-sm transition-[opacity,translate,visibility] ease-out",
+        "flex h-8 cursor-default items-center rounded-full border border-border bg-popover font-sans text-xs font-medium whitespace-nowrap text-popover-foreground shadow-sm",
+        "fixed inset-x-0 bottom-21 z-2147483647 mx-auto w-fit gap-2 ps-3 pe-2 transition-[opacity,translate,visibility] ease-out",
         props.visible
           ? "visible translate-y-0 opacity-100"
           : "pointer-events-none invisible translate-y-1 opacity-0 motion-reduce:translate-y-0",
@@ -17,12 +19,7 @@ function CommentHint(props: CommentHintProps) {
       )}
     >
       Click anywhere to leave a comment
-      <span
-        class="inline-flex h-4.5 items-center justify-center rounded-[5px] border border-white/14 px-1.25 font-mono text-[10px] leading-none text-white/62"
-        aria-hidden="true"
-      >
-        Esc
-      </span>
+      <Kbd aria-hidden="true">Esc</Kbd>
     </div>
   );
 }
