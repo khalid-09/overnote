@@ -42,6 +42,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "dev": "tsdown --watch",
+    "test": "vitest run",
     "typecheck": "tsc -b"
   },
   "dependencies": {
@@ -50,6 +51,7 @@
     "effect": "4.1.7"
   },
   "devDependencies": {
+    "@effect/vitest": "4.1.7",
     "@floating-ui/dom": "1.8.0",
     "@next/env": "16.4.6",
     "@overnote/tsconfig": "workspace:*",
@@ -71,7 +73,8 @@
     "tailwindcss": "4.3.5",
     "tsdown": "0.23.7",
     "typescript": "7.0.2",
-    "unplugin-solid": "3.0.0"
+    "unplugin-solid": "3.0.0",
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "next": ">=16",
