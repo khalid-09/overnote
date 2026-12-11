@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { MAX_ANCHOR_TEXT } from "./limits";
+import { MAX_ANCHOR_SELECTOR, MAX_ANCHOR_TEXT } from "./limits";
 
 export const CommentId = Schema.String.check(Schema.isUUID()).pipe(
   Schema.brand("CommentId"),
@@ -20,7 +20,7 @@ const Fraction = Schema.Finite.check(
 // Where a comment points, as fractions of the element's box, so the pin keeps
 // its spot when the element moves or resizes.
 export const Anchor = Schema.Struct({
-  selector: Schema.String.check(Schema.isMaxLength(2048)),
+  selector: Schema.String.check(Schema.isMaxLength(MAX_ANCHOR_SELECTOR)),
   text: Schema.String.check(Schema.isMaxLength(MAX_ANCHOR_TEXT)),
   x: Fraction,
   y: Fraction,
