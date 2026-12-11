@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { MAX_ANCHOR_TEXT } from "./limits";
 
 export const CommentId = Schema.String.check(Schema.isUUID()).pipe(
   Schema.brand("CommentId"),
@@ -20,7 +21,7 @@ const Fraction = Schema.Finite.check(
 // its spot when the element moves or resizes.
 export const Anchor = Schema.Struct({
   selector: Schema.String.check(Schema.isMaxLength(2048)),
-  text: Schema.String.check(Schema.isMaxLength(500)),
+  text: Schema.String.check(Schema.isMaxLength(MAX_ANCHOR_TEXT)),
   x: Fraction,
   y: Fraction,
 });
