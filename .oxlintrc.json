@@ -50,6 +50,12 @@
           }
         ]
       }
+    },
+    {
+      "files": ["packages/overnote/src/widget/lib/api/**"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
     }
   ],
   "settings": {
