@@ -1,7 +1,11 @@
-import { getCssSelector } from "css-selector-generator";
-import { MAX_ANCHOR_TEXT } from "../../domain/limits";
+import { finder } from "@medv/finder";
+import { MAX_ANCHOR_SELECTOR, MAX_ANCHOR_TEXT } from "../../domain/limits";
 import type { ServerAnchor } from "../types";
 import type { Anchor } from "./comment";
+
+// Budget for finding a selector. Past it, finder falls back to a plain
+// nth-of-type path from the body.
+const SELECTOR_TIMEOUT_MS = 100;
 
 const clamp = (fraction: number) => Math.min(1, Math.max(0, fraction));
 
@@ -39,17 +43,30 @@ const querySelector = (selector: string) => {
   }
 };
 
-export const toServerAnchor = ({ element, x, y }: Anchor): ServerAnchor => {
-  return {
-    selector: getCssSelector(element, {
-      // Stable hooks first; positions only when nothing else is unique.
-      selectors: ["id", "attribute", "class", "tag", "nthoftype"],
-      ignoreGeneratedClassNames: true,
-    }),
-    text: textOf(element),
-    x: clamp(x),
-    y: clamp(y),
-  };
+const selectorFor = (element: Element) => {
+  try {
+    // An unbounded search froze a page for seconds on deeply nested markup.
+    return finder(element, { timeoutMs: SELECTOR_TIMEOUT_MS });
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * The anchor to save for a click, or undefined when no selector short enough
+ * for the server exists.
+ */
+export const toServerAnchor = ({
+  element,
+  x,
+  y,
+}: Anchor): ServerAnchor | undefined => {
+  const selector = selectorFor(element);
+  if (selector === undefined || selector.length > MAX_ANCHOR_SELECTOR) {
+    return undefined;
+  }
+
+  return { selector, text: textOf(element), x: clamp(x), y: clamp(y) };
 };
 
 /** The element a stored anchor points at now, or undefined when it's gone. */
