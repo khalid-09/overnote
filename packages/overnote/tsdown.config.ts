@@ -36,6 +36,9 @@ export default defineConfig([
     banner: ({ fileName }) =>
       fileName === "react.js" ? { js: '"use client";' } : undefined,
     checks: { moduleLevelDirective: false },
+    // Runs once both builds have written dist, so it sees the whole package.
+    publint: "ci-only",
+    attw: { enabled: "ci-only", profile: "esm-only", level: "error" },
     // Anything else fails the build instead of shipping by accident.
     deps: {
       onlyBundle: [
