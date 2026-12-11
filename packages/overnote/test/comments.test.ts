@@ -5,6 +5,7 @@ import { HttpApiTest } from "effect/http-api";
 import { OvernoteApi } from "../src/api/api";
 import { postgresAdapter } from "../src/core/postgres-adapter";
 import { CommentId } from "../src/domain/comment";
+import { CommentNotFound } from "../src/domain/comment-errors";
 import { Database } from "../src/server/db/database";
 import { CommentsHandlers } from "../src/server/handlers/comments";
 import { Comments } from "../src/server/services/comments";
@@ -127,8 +128,8 @@ layer(Layer.mergeAll(HandlersLayer, HttpServer.layerServices))(
           .remove({ params: { id } })
           .pipe(Effect.flip);
 
-        assert.strictEqual(updateError._tag, "CommentNotFound");
-        assert.strictEqual(removeError._tag, "CommentNotFound");
+        assert.instanceOf(updateError, CommentNotFound);
+        assert.instanceOf(removeError, CommentNotFound);
       }),
     );
   },
