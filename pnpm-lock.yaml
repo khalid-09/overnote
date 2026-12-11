@@ -298,6 +298,9 @@ importers:
       clsx:
         specifier: 2.1.1
         version: 2.1.1
+      css-selector-generator:
+        specifier: 3.9.5
+        version: 3.9.5
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@effect/sql-pg@4.1.7(effect@4.1.7))(effect@4.1.7)(pg@8.23.1)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))
@@ -1769,6 +1772,9 @@ packages:
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
+
+  css-selector-generator@3.9.5:
+    resolution: {integrity: sha512-jtKMdYX8rY7wPPaC+hv+prZnZGYfyLHBx4bLJMrY0qbp6SUx0sXw2TaXxCJ/4fe3uck4oOoI7oBLu4YyibLuxQ==}
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -3955,6 +3961,8 @@ snapshots:
   color-name@1.1.4: {}
 
   convert-source-map@2.0.0: {}
+
+  css-selector-generator@3.9.5: {}
 
   csstype@3.2.4: {}
 
