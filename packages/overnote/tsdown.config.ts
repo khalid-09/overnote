@@ -44,6 +44,7 @@ export default defineConfig([
       onlyBundle: [
         "class-variance-authority",
         "clsx",
+        "css-selector-generator",
         "tailwind-merge",
         "@floating-ui/dom",
         "@floating-ui/core",
