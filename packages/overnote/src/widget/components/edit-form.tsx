@@ -1,5 +1,7 @@
 import { createSignal, untrack } from "solid-js";
+import { createAttempt } from "../lib/create-attempt";
 import { focusCard } from "../lib/utils";
+import FailureMessage from "./failure-message";
 import SpinnerIcon from "./icons/spinner-icon";
 import { Button } from "./ui/button";
 import { PopoverFooter } from "./ui/popover";
@@ -15,6 +17,7 @@ function EditForm(props: EditFormProps) {
   // Only the starting text: typing mustn't be overwritten.
   const [body, setBody] = createSignal(untrack(() => props.body));
   const empty = () => body().trim() === "";
+  const { failed, attempt } = createAttempt();
 
   const cancel = (from: Element) => {
     focusCard(from);
@@ -55,6 +58,9 @@ function EditForm(props: EditFormProps) {
           saveButton()?.click();
         }}
       />
+      <FailureMessage visible={failed()} class="mbs-2 px-1">
+        Couldn't save. Try again.
+      </FailureMessage>
       <PopoverFooter class="mbs-2.5">
         <Button
           variant="outline"
@@ -69,7 +75,7 @@ function EditForm(props: EditFormProps) {
           pendingAnnouncement="Saving"
           onClick={({ currentTarget }) => {
             focusCard(currentTarget);
-            return props.onSave(body().trim());
+            return attempt(() => props.onSave(body().trim()));
           }}
         >
           <span class="in-data-pending:invisible">Save</span>
