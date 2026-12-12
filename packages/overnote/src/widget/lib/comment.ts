@@ -1,3 +1,5 @@
+import type { Anchor } from "../types";
+
 // Sharp top-left corner at (3, 3), where a pointer's tip is, so aiming
 // doesn't shift when the comment cursor appears.
 export const COMMENT_PIN_PATH = "M3 3h9a9 9 0 1 1-9 9Z";
@@ -9,10 +11,6 @@ export const PIN_SIZE = 28;
 export const PIN_TIP = 3;
 
 export type Point = { x: number; y: number };
-
-// Where on an element a comment points, as fractions of its box, so the pin
-// keeps its spot when the element moves or resizes.
-export type Anchor = { element: Element; x: number; y: number };
 
 export const anchorAt = (event: MouseEvent): Anchor | undefined => {
   // composedPath reaches inside open shadow roots, where target stops at the host.
@@ -56,21 +54,3 @@ export const pinBox = (
     },
   };
 };
-
-export type Comment = {
-  id: string;
-  anchor: Anchor;
-  body: string;
-  createdAt: number;
-  editedAt?: number;
-};
-
-export const createComment = (anchor: Anchor, body: string): Comment => ({
-  id: crypto.randomUUID(),
-  anchor,
-  body,
-  createdAt: Date.now(),
-});
-
-export const editComment = (comment: Comment, body: string): Comment =>
-  body === comment.body ? comment : { ...comment, body, editedAt: Date.now() };

@@ -1,7 +1,6 @@
 import { finder } from "@medv/finder";
 import { MAX_ANCHOR_SELECTOR, MAX_ANCHOR_TEXT } from "../../domain/limits";
-import type { ServerAnchor } from "../types";
-import type { Anchor } from "./comment";
+import type { Anchor, ServerAnchor } from "../types";
 
 const SELECTOR_TIMEOUT_MS = 100;
 
