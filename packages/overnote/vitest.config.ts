@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import solid from "unplugin-solid/vite";
 import { defineConfig } from "vitest/config";
 import { inlineMigrations } from "#build/inline-migrations";
 
@@ -10,8 +11,29 @@ if (existsSync(demoEnv)) process.loadEnvFile(demoEnv);
 export default defineConfig({
   plugins: [inlineMigrations()],
   test: {
-    include: ["test/**/*.test.ts"],
     // The first request waits on a remote database.
     testTimeout: 30_000,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["test/**/*.test.ts"],
+        },
+      },
+      // Components need Solid compiled and resolved for the browser.
+      {
+        extends: true,
+        plugins: [solid({ dev: false, hot: false, ssr: false })],
+        resolve: { conditions: ["browser"] },
+        test: {
+          name: "widget",
+          environment: "happy-dom",
+          include: ["test/**/*.test.tsx"],
+          server: { deps: { inline: [/solid-js/, /@solidjs/, /@ui-sdk/] } },
+        },
+      },
+    ],
   },
 });
