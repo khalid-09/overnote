@@ -4,8 +4,6 @@ import type { Anchor, ServerAnchor } from "../types";
 
 const SELECTOR_TIMEOUT_MS = 100;
 
-const clamp = (fraction: number) => Math.min(1, Math.max(0, fraction));
-
 const textOf = (element: Element) => {
   return (element.textContent ?? "")
     .replace(/\s+/g, " ")
@@ -61,7 +59,7 @@ export const toServerAnchor = ({
     return undefined;
   }
 
-  return { selector, text: textOf(element), x: clamp(x), y: clamp(y) };
+  return { selector, text: textOf(element), x, y };
 };
 
 /** The element a stored anchor points at now, or undefined when it's gone. */
