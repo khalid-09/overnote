@@ -15,7 +15,6 @@ type CommentPinProps = {
   /** Makes this a sent comment's pin, which opens it; without it, a draft. */
   onToggle?: () => void;
   open?: boolean;
-  /** The comment's text, previewed on hover and keyboard focus. */
   body?: string;
 };
 

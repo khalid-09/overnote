@@ -3,7 +3,6 @@ import { cn } from "../lib/utils";
 import { COMMENT_PIN_PATH, PIN_SIZE, PIN_VIEW_BOX } from "../lib/comment";
 
 type PinIconProps = {
-  /** In the accent colour, with hover and focus states; otherwise a draft. */
   sent?: boolean;
   open?: boolean;
 };
@@ -29,7 +28,6 @@ function PinIcon(props: PinIconProps) {
           stroke-width={props.open ? "11" : "8"}
           stroke-linejoin="round"
         />
-        {/* The keyboard focus ring follows the pin's shape: blue, then a white gap. */}
         <g
           class="pointer-events-none fill-none opacity-0 group-focus-visible:opacity-100"
           stroke-linejoin="round"

@@ -14,7 +14,6 @@ import EditForm from "./edit-form";
 import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
-  /** The comment to show; undefined closes the card. */
   comment: Comment | undefined;
   onClose: () => void;
   onEdit: (id: string, body: string) => void;

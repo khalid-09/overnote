@@ -1,12 +1,7 @@
-/* Only scan the widget's own files for class names. */
 @import "tailwindcss" source(none);
 @source "./";
 
-/*
- * Pixel sizes instead of rem: rem follows the host site's root font size,
- * even through the shadow DOM, so a site with `html { font-size: 10px }`
- * would shrink the widget.
- */
+/* Pixels, because rem follows the host page's font size into shadow roots. */
 @theme {
   --spacing: 4px;
   --font-sans:
@@ -31,7 +26,6 @@
   --color-destructive-soft: #f87171;
   --color-disabled: rgb(255 255 255 / 0.1);
   --color-disabled-foreground: rgb(255 255 255 / 0.3);
-  /* Pixels for the same reason as spacing. */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;

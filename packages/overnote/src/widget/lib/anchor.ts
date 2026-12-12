@@ -3,8 +3,6 @@ import { MAX_ANCHOR_SELECTOR, MAX_ANCHOR_TEXT } from "../../domain/limits";
 import type { ServerAnchor } from "../types";
 import type { Anchor } from "./comment";
 
-// Budget for finding a selector. Past it, finder falls back to a plain
-// nth-of-type path from the body.
 const SELECTOR_TIMEOUT_MS = 100;
 
 const clamp = (fraction: number) => Math.min(1, Math.max(0, fraction));
@@ -16,14 +14,12 @@ const textOf = (element: Element) => {
     .slice(0, MAX_ANCHOR_TEXT);
 };
 
-// One side may have grown or shrunk since the comment was left, so either
-// containing the other is close enough. Nothing stored can't be checked.
+// Loose, because text grows and shrinks after a comment is left.
 const sameText = (stored: string, current: string) => {
   return !stored || stored.includes(current) || current.includes(stored);
 };
 
-// The deepest elements showing exactly this text. An ancestor that only wraps
-// one of them would match too, so it's dropped.
+// Deepest matches only: a wrapper has the same text as what it wraps.
 const findByText = (text: string) => {
   if (!text) return [];
   const matches = [...document.body.querySelectorAll("*")].filter(
@@ -81,7 +77,6 @@ export const fromServerAnchor = ({
     return { element: bySelector, x, y };
   }
 
-  // A text match only counts when exactly one element has it.
   const [onlyMatch, ...others] = findByText(text);
   if (onlyMatch && others.length === 0) return { element: onlyMatch, x, y };
 

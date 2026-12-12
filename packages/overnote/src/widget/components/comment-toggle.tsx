@@ -22,7 +22,6 @@ function CommentToggle(props: CommentToggleProps) {
         props.onCommentingChange(pressed, isKeyboardClick(details.event))
       }
     >
-      {/* A speech bubble at rest; turns into the cursor's pin while commenting. */}
       <CommentIcon
         class={cn(
           "transition-[rotate] ease-out motion-reduce:transition-none",

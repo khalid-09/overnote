@@ -6,7 +6,6 @@ import { Popover, PopoverContent } from "./ui/popover";
 import { Textarea } from "./ui/textarea";
 
 type CommentComposerProps = {
-  /** Opens the composer at this pin; undefined closes it. */
   anchor: Anchor | undefined;
   onSubmit: (body: string) => void;
   onDiscard: () => void;

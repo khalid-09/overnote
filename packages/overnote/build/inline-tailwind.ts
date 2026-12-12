@@ -1,8 +1,5 @@
-// Compiles `*.css?inline` imports with Tailwind into a string module.
-//
-// Browsers ignore `@property` inside shadow roots, which leaves Tailwind's
-// `--tw-*` variables unset and breaks shadows, rings and transforms, so each
-// `@property` becomes a plain default on every element.
+// Shadow roots ignore `@property`, which leaves Tailwind's `--tw-*` variables
+// unset, so each one becomes a plain default on every element.
 
 import tailwindcss from "@tailwindcss/postcss";
 import { readdirSync, readFileSync } from "node:fs";
