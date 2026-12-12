@@ -4,8 +4,21 @@ import type { Anchor, ServerAnchor } from "../types";
 
 const SELECTOR_TIMEOUT_MS = 100;
 
+// Their contents are code, which changes as the page loads styles and scripts.
+const UNSEEN = "script, style, noscript, template";
+
+// Any change on the page changes their text, so only the selector counts.
+const isPage = (element: Element) =>
+  element === document.body || element === document.documentElement;
+
+const readText = (node: Node): string => {
+  if (node instanceof Text) return node.data;
+  if (!(node instanceof Element) || node.matches(UNSEEN)) return "";
+  return Array.from(node.childNodes, readText).join("");
+};
+
 const textOf = (element: Element) => {
-  return (element.textContent ?? "")
+  return readText(element)
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, MAX_ANCHOR_TEXT);
@@ -59,7 +72,8 @@ export const toServerAnchor = ({
     return undefined;
   }
 
-  return { selector, text: textOf(element), x, y };
+  const text = isPage(element) ? "" : textOf(element);
+  return { selector, text, x, y };
 };
 
 /** The element a stored anchor points at now, or undefined when it's gone. */
@@ -70,7 +84,10 @@ export const fromServerAnchor = ({
   y,
 }: ServerAnchor): Anchor | undefined => {
   const bySelector = querySelector(selector);
-  if (bySelector && sameText(text, textOf(bySelector))) {
+  if (
+    bySelector &&
+    (isPage(bySelector) || sameText(text, textOf(bySelector)))
+  ) {
     return { element: bySelector, x, y };
   }
 
