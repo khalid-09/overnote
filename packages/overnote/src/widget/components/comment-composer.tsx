@@ -1,6 +1,8 @@
 import { createSignal } from "solid-js";
 import { pinBox } from "../lib/comment";
+import { createAttempt } from "../lib/create-attempt";
 import type { Anchor } from "../types";
+import FailureMessage from "./failure-message";
 import ArrowUpIcon from "./icons/arrow-up-icon";
 import SpinnerIcon from "./icons/spinner-icon";
 import { Button } from "./ui/button";
@@ -16,6 +18,7 @@ type CommentComposerProps = {
 function CommentComposer(props: CommentComposerProps) {
   const [body, setBody] = createSignal("");
   const empty = () => body().trim() === "";
+  const { failed, attempt, reset } = createAttempt();
 
   // Made once: inline in the JSX, every read would make a new box at 0,0.
   const pin = pinBox(() => props.anchor);
@@ -32,10 +35,15 @@ function CommentComposer(props: CommentComposerProps) {
         if (!open) props.onDiscard();
       }}
       onOpenChangeComplete={(open) => {
-        if (!open) setBody("");
+        if (open) return;
+        setBody("");
+        reset();
       }}
     >
       <PopoverContent anchor={pin} aria-label="New comment" class="w-72 p-2">
+        <FailureMessage visible={failed()} class="px-2 pbs-1 pbe-1.5">
+          Couldn't save. Try again.
+        </FailureMessage>
         <form class="flex items-end gap-1">
           <Textarea
             variant="ghost"
@@ -63,7 +71,7 @@ function CommentComposer(props: CommentComposerProps) {
             disabled={empty()}
             aria-label="Send comment"
             pendingAnnouncement="Sending"
-            onClick={() => props.onSubmit(body().trim())}
+            onClick={() => attempt(() => props.onSubmit(body().trim()))}
           >
             <ArrowUpIcon class="in-data-pending:hidden" />
             <SpinnerIcon class="hidden in-data-pending:block" />
