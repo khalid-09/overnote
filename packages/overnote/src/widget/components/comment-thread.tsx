@@ -6,7 +6,9 @@ import {
   Show,
   Switch,
 } from "solid-js";
-import { pinBox, type Comment } from "../lib/comment";
+import type { CommentId } from "../../domain/comment";
+import { pinBox } from "../lib/comment";
+import type { Comment } from "../types";
 import { timeAgo } from "../lib/utils";
 import CommentMenu from "./comment-menu";
 import DeleteConfirm from "./delete-confirm";
@@ -16,8 +18,8 @@ import { Popover, PopoverContent } from "./ui/popover";
 type CommentThreadProps = {
   comment: Comment | undefined;
   onClose: () => void;
-  onEdit: (id: string, body: string) => void;
-  onDelete: (id: string) => void;
+  onEdit: (id: CommentId, body: string) => Promise<void>;
+  onDelete: (id: CommentId) => Promise<void>;
 };
 
 type Shown = { comment: Comment; age: string };
@@ -28,7 +30,9 @@ function CommentThread(props: CommentThreadProps) {
   // Holds on to the last comment so the card keeps its text while animating out.
   const shown = createMemo<Shown | undefined>((last) => {
     const { comment } = props;
-    return comment ? { comment, age: timeAgo(comment.createdAt) } : last;
+    return comment
+      ? { comment, age: timeAgo(comment.createdAt.epochMilliseconds) }
+      : last;
   });
 
   const [mode, setMode] = createSignal<Mode>("view");
@@ -43,7 +47,7 @@ function CommentThread(props: CommentThreadProps) {
 
   const time = ({ comment, age }: Shown): string => {
     if (mode() === "edit") return "Editing";
-    return comment.editedAt ? `${age} · Edited` : age;
+    return comment.editedAt === null ? age : `${age} · Edited`;
   };
 
   // Made once: inline in the JSX, every read would make a new box at 0,0.
@@ -94,8 +98,8 @@ function CommentThread(props: CommentThreadProps) {
                   <EditForm
                     body={current().comment.body}
                     onCancel={() => setMode("view")}
-                    onSave={(body) => {
-                      props.onEdit(current().comment.id, body);
+                    onSave={async (body) => {
+                      await props.onEdit(current().comment.id, body);
                       setMode("view");
                     }}
                   />

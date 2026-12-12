@@ -1,10 +1,11 @@
 import { focusCard } from "../lib/utils";
+import SpinnerIcon from "./icons/spinner-icon";
 import { Button } from "./ui/button";
 import { PopoverDescription, PopoverFooter, PopoverTitle } from "./ui/popover";
 
 type DeleteConfirmProps = {
   onCancel: () => void;
-  onConfirm: () => void;
+  onConfirm: () => Promise<void>;
 };
 
 function DeleteConfirm(props: DeleteConfirmProps) {
@@ -26,8 +27,14 @@ function DeleteConfirm(props: DeleteConfirmProps) {
         >
           Cancel
         </Button>
-        <Button variant="destructive" onClick={() => props.onConfirm()}>
-          Delete
+        <Button
+          variant="destructive"
+          class="relative"
+          pendingAnnouncement="Deleting"
+          onClick={() => props.onConfirm()}
+        >
+          <span class="in-data-pending:invisible">Delete</span>
+          <SpinnerIcon class="absolute hidden in-data-pending:block" />
         </Button>
       </PopoverFooter>
     </div>

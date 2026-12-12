@@ -1,13 +1,10 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { createEffect, createSignal, For, Show } from "solid-js";
-import {
-  type Anchor,
-  anchorAt,
-  type Comment,
-  createComment,
-  editComment,
-} from "../lib/comment";
+import { createEffect, createSignal, For, Loading, Show } from "solid-js";
+import type { CommentId } from "../../domain/comment";
+import { anchorAt } from "../lib/comment";
 import { capturePageClicks } from "../lib/capture-page-clicks";
+import { createComments } from "../lib/create-comments";
+import type { Anchor } from "../types";
 import CommentHint from "./comment-hint";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
@@ -20,12 +17,12 @@ function OvernoteToolbar() {
   // Keyboard changes skip animation: they're repeated all day.
   const [instant, setInstant] = createSignal(false);
   const [draft, setDraft] = createSignal<Anchor>();
-  const [comments, setComments] = createSignal<Comment[]>([]);
+  const { comments, add, edit, remove } = createComments();
 
-  const [openId, setOpenId] = createSignal<string>();
-  const openComment = () => comments().find(({ id }) => id === openId());
+  const [openId, setOpenId] = createSignal<CommentId>();
+  const openComment = () => comments.find(({ id }) => id === openId());
 
-  const toggleThread = (id: string) => {
+  const toggleThread = (id: CommentId) => {
     setDraft(undefined);
     setOpenId(openId() === id ? undefined : id);
   };
@@ -75,44 +72,41 @@ function OvernoteToolbar() {
 
   return (
     <>
-      <Show when={commenting()}>
-        <For each={comments()}>
-          {(comment) => (
-            <CommentPin
-              anchor={comment.anchor}
-              body={comment.body}
-              open={openId() === comment.id}
-              onToggle={() => toggleThread(comment.id)}
-            />
-          )}
-        </For>
-      </Show>
+      <Loading>
+        <Show when={commenting()}>
+          <For each={comments}>
+            {(comment) => (
+              <CommentPin
+                anchor={comment.anchor}
+                body={comment.body}
+                open={openId() === comment.id}
+                onToggle={() => toggleThread(comment.id)}
+              />
+            )}
+          </For>
+        </Show>
+      </Loading>
       <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
       <CommentComposer
         anchor={draft()}
-        onSubmit={(body) => {
+        onSubmit={async (body) => {
           const anchor = draft();
-          if (anchor)
-            setComments((list) => [...list, createComment(anchor, body)]);
+          if (anchor) await add(anchor, body);
           setDraft(undefined);
         }}
         onDiscard={() => setDraft(undefined)}
       />
-      <CommentThread
-        comment={openComment()}
-        onClose={() => setOpenId(undefined)}
-        onEdit={(id, body) =>
-          setComments((list) =>
-            list.map((comment) =>
-              comment.id === id ? editComment(comment, body) : comment,
-            ),
-          )
-        }
-        onDelete={(id) => {
-          setComments((list) => list.filter((comment) => comment.id !== id));
-          setOpenId(undefined);
-        }}
-      />
+      <Loading>
+        <CommentThread
+          comment={openComment()}
+          onClose={() => setOpenId(undefined)}
+          onEdit={edit}
+          onDelete={async (id) => {
+            await remove(id);
+            setOpenId(undefined);
+          }}
+        />
+      </Loading>
       <CommentHint visible={commenting()} instant={instant()} />
       <Toolbar
         aria-label="Overnote"

@@ -1,13 +1,15 @@
 import { createSignal } from "solid-js";
-import { type Anchor, pinBox } from "../lib/comment";
+import { pinBox } from "../lib/comment";
+import type { Anchor } from "../types";
 import ArrowUpIcon from "./icons/arrow-up-icon";
+import SpinnerIcon from "./icons/spinner-icon";
 import { Button } from "./ui/button";
 import { Popover, PopoverContent } from "./ui/popover";
 import { Textarea } from "./ui/textarea";
 
 type CommentComposerProps = {
   anchor: Anchor | undefined;
-  onSubmit: (body: string) => void;
+  onSubmit: (body: string) => Promise<void>;
   onDiscard: () => void;
 };
 
@@ -18,9 +20,8 @@ function CommentComposer(props: CommentComposerProps) {
   // Made once: inline in the JSX, every read would make a new box at 0,0.
   const pin = pinBox(() => props.anchor);
 
-  const submit = () => {
-    if (!empty()) props.onSubmit(body().trim());
-  };
+  // Enter presses the button, so the keyboard shows the same pending spinner.
+  const [sendButton, setSendButton] = createSignal<HTMLElement>();
 
   // Stays mounted so opening moves focus into it and closing can animate out:
   // a popover that's open as it mounts is treated as open on page load.
@@ -35,13 +36,7 @@ function CommentComposer(props: CommentComposerProps) {
       }}
     >
       <PopoverContent anchor={pin} aria-label="New comment" class="w-72 p-2">
-        <form
-          class="flex items-end gap-1"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
-        >
+        <form class="flex items-end gap-1">
           <Textarea
             variant="ghost"
             rows={1}
@@ -59,16 +54,19 @@ function CommentComposer(props: CommentComposerProps) {
                 return;
               }
               event.preventDefault();
-              submit();
+              sendButton()?.click();
             }}
           />
           <Button
-            type="submit"
+            ref={setSendButton}
             size="icon"
             disabled={empty()}
             aria-label="Send comment"
+            pendingAnnouncement="Sending"
+            onClick={() => props.onSubmit(body().trim())}
           >
-            <ArrowUpIcon />
+            <ArrowUpIcon class="in-data-pending:hidden" />
+            <SpinnerIcon class="hidden in-data-pending:block" />
           </Button>
         </form>
       </PopoverContent>

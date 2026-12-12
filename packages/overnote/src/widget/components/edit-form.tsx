@@ -1,5 +1,6 @@
 import { createSignal, untrack } from "solid-js";
 import { focusCard } from "../lib/utils";
+import SpinnerIcon from "./icons/spinner-icon";
 import { Button } from "./ui/button";
 import { PopoverFooter } from "./ui/popover";
 import { Textarea } from "./ui/textarea";
@@ -7,7 +8,7 @@ import { Textarea } from "./ui/textarea";
 type EditFormProps = {
   body: string;
   onCancel: () => void;
-  onSave: (body: string) => void;
+  onSave: (body: string) => Promise<void>;
 };
 
 function EditForm(props: EditFormProps) {
@@ -20,19 +21,12 @@ function EditForm(props: EditFormProps) {
     props.onCancel();
   };
 
-  const save = (from: Element) => {
-    if (empty()) return;
-    focusCard(from);
-    props.onSave(body().trim());
-  };
+  // Enter presses the button, so the keyboard shows the same pending spinner.
+  const [saveButton, setSaveButton] = createSignal<HTMLElement>();
 
   return (
     <form
       class="-mx-1 mbs-2.5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        save(event.currentTarget);
-      }}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.isComposing) return;
         // Cancels the edit only, leaving the card open.
@@ -58,7 +52,7 @@ function EditForm(props: EditFormProps) {
             return;
           }
           event.preventDefault();
-          save(event.currentTarget);
+          saveButton()?.click();
         }}
       />
       <PopoverFooter class="mbs-2.5">
@@ -68,8 +62,18 @@ function EditForm(props: EditFormProps) {
         >
           Cancel
         </Button>
-        <Button type="submit" disabled={empty()}>
-          Save
+        <Button
+          ref={setSaveButton}
+          class="relative"
+          disabled={empty()}
+          pendingAnnouncement="Saving"
+          onClick={({ currentTarget }) => {
+            focusCard(currentTarget);
+            return props.onSave(body().trim());
+          }}
+        >
+          <span class="in-data-pending:invisible">Save</span>
+          <SpinnerIcon class="absolute hidden in-data-pending:block" />
         </Button>
       </PopoverFooter>
     </form>
