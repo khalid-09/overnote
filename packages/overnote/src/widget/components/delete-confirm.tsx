@@ -1,4 +1,6 @@
+import { createAttempt } from "../lib/create-attempt";
 import { focusCard } from "../lib/utils";
+import FailureMessage from "./failure-message";
 import SpinnerIcon from "./icons/spinner-icon";
 import { Button } from "./ui/button";
 import { PopoverDescription, PopoverFooter, PopoverTitle } from "./ui/popover";
@@ -9,10 +11,15 @@ type DeleteConfirmProps = {
 };
 
 function DeleteConfirm(props: DeleteConfirmProps) {
+  const { failed, attempt } = createAttempt();
+
   return (
     <div class="mbs-2.5">
       <PopoverTitle>Delete this comment?</PopoverTitle>
       <PopoverDescription>This can't be undone.</PopoverDescription>
+      <FailureMessage visible={failed()} class="mbs-2">
+        Couldn't delete. Try again.
+      </FailureMessage>
       <PopoverFooter>
         <Button
           // A frame late, after the closing menu has put focus back itself.
@@ -31,7 +38,7 @@ function DeleteConfirm(props: DeleteConfirmProps) {
           variant="destructive"
           class="relative"
           pendingAnnouncement="Deleting"
-          onClick={() => props.onConfirm()}
+          onClick={() => attempt(() => props.onConfirm())}
         >
           <span class="in-data-pending:invisible">Delete</span>
           <SpinnerIcon class="absolute hidden in-data-pending:block" />
