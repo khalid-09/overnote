@@ -13,17 +13,13 @@ const Body = Schema.String.check(
 
 const Path = Schema.String.check(Schema.isBetweenLength(1, 2048));
 
-const Fraction = Schema.Finite.check(
-  Schema.isBetween({ minimum: 0, maximum: 1 }),
-);
-
-// Where a comment points, as fractions of the element's box, so the pin keeps
-// its spot when the element moves or resizes.
+// x and y are fractions of the element's box. They fall outside 0–1 on blank
+// space, where a click lands past the box of `html` or `body`.
 export const Anchor = Schema.Struct({
   selector: Schema.String.check(Schema.isMaxLength(MAX_ANCHOR_SELECTOR)),
   text: Schema.String.check(Schema.isMaxLength(MAX_ANCHOR_TEXT)),
-  x: Fraction,
-  y: Fraction,
+  x: Schema.Finite,
+  y: Schema.Finite,
 });
 
 export const Comment = Schema.Struct({

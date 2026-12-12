@@ -42,8 +42,8 @@ describe("the HTTP API", () => {
         () => post({ ...validComment, path: "/".repeat(2049) }),
       ],
       [
-        "an anchor outside the element",
-        () => post({ ...validComment, anchor: { ...anchor, x: 9 } }),
+        "an anchor offset that isn't a number",
+        () => post({ ...validComment, anchor: { ...anchor, x: "9" } }),
       ],
     ])("%s", async (_name, request) => {
       const response = await handler(request());
