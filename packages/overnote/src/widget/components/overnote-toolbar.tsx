@@ -72,8 +72,10 @@ function OvernoteToolbar() {
 
   return (
     <>
-      <Loading>
-        <Show when={commenting()}>
+      {/* A boundary made after this Show waits alone. One already on screen
+          would hold back comment mode itself until the comments arrive. */}
+      <Show when={commenting()}>
+        <Loading>
           <For each={comments}>
             {(comment) => (
               <CommentPin
@@ -84,8 +86,8 @@ function OvernoteToolbar() {
               />
             )}
           </For>
-        </Show>
-      </Loading>
+        </Loading>
+      </Show>
       <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
       <CommentComposer
         anchor={draft()}
