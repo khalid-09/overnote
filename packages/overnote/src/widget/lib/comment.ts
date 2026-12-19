@@ -12,6 +12,13 @@ export const PIN_TIP = 3;
 
 export type Point = { x: number; y: number };
 
+// Client coordinates are physical, so this stays left/top in RTL.
+export const pinPosition = (at: Point) => ({
+  left: "0",
+  top: "0",
+  translate: `${at.x - PIN_TIP}px ${at.y - PIN_TIP}px`,
+});
+
 export const anchorAt = (event: MouseEvent): Anchor | undefined => {
   // composedPath reaches inside open shadow roots, where target stops at the host.
   const [element] = event.composedPath();
