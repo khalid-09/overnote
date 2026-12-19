@@ -1,5 +1,6 @@
 import { createEffect, createSignal, Show } from "solid-js";
-import { anchorPoint, pinBox, type Point, PIN_TIP } from "../lib/comment";
+import { anchorPoint, pinBox, pinPosition, type Point } from "../lib/comment";
+import { PIN_BUTTON_CLASS } from "../lib/constants";
 import type { Anchor } from "../types";
 import { autoUpdate } from "@floating-ui/dom";
 import PinIcon from "./pin-icon";
@@ -12,13 +13,6 @@ type CommentPinProps = {
   open?: boolean;
   body?: string;
 };
-
-// Client coordinates are physical, so this stays left/top in RTL.
-const position = (at: Point) => ({
-  left: "0",
-  top: "0",
-  translate: `${at.x - PIN_TIP}px ${at.y - PIN_TIP}px`,
-});
 
 function CommentPin(props: CommentPinProps) {
   const [point, setPoint] = createSignal<Point>();
@@ -42,7 +36,7 @@ function CommentPin(props: CommentPinProps) {
             <div
               aria-hidden="true"
               class="pointer-events-none fixed z-2147483646 size-7"
-              style={position(at())}
+              style={pinPosition(at())}
             >
               <PinIcon />
             </div>
@@ -64,9 +58,8 @@ function CommentPin(props: CommentPinProps) {
                   setPreviewing(true);
               }}
               onBlur={() => setPreviewing(false)}
-              // Grows from the tip, so the pin keeps pointing at the same spot.
-              class="group fixed z-2147483646 block size-7 origin-[2.5px_2.5px] cursor-pointer outline-hidden transition-[scale] duration-150 ease-out hover:scale-108 motion-reduce:transition-none"
-              style={position(at())}
+              class={PIN_BUTTON_CLASS}
+              style={pinPosition(at())}
             >
               <PinIcon sent open={props.open ?? false} />
             </TooltipTrigger>
