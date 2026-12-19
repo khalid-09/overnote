@@ -1,0 +1,109 @@
+# Overnote
+
+Figma-style comments on your live website, installed into your own Next.js app.
+
+Press `C`, click anywhere on the page and leave a note. It stays pinned to that spot, and it's saved in your own Postgres database.
+
+> [!WARNING]
+> Overnote is in early development and not on npm yet. There is **no login**: while it is on, anyone who can open the site can read, add, edit and delete comments. That includes Vercel preview deployments, where it is on by default.
+
+## Features
+
+- Comment on any element or blank space
+- Pins that overlap group into one, with a list and previous/next navigation
+- Edit and delete, with a message when saving fails
+- Keyboard shortcuts: `C` to comment, `Esc` to go back
+- Runs in a shadow root, so its styles and your site's don't collide
+- Self-hosted: the API is a route in your app and the data stays in your database
+
+Planned: login and invites, author names, replies and resolving.
+
+## Usage
+
+Overnote needs Next.js 16 or newer, React 19 or newer and a Postgres database.
+
+Configure it once:
+
+```ts
+// configs/overnote.config.ts
+import { createOvernote, postgresAdapter } from "overnote";
+
+export const overnote = createOvernote({
+  db: postgresAdapter({ url: process.env.DATABASE_URL! }),
+});
+```
+
+Add the API route:
+
+```ts
+// app/api/overnote/[[...path]]/route.ts
+import { toNextJsHandler } from "overnote/next";
+import { overnote } from "@/configs/overnote.config";
+
+export const { GET, POST, PATCH, DELETE } = toNextJsHandler(overnote);
+```
+
+Render the toolbar in your root layout:
+
+```tsx
+// app/layout.tsx
+import { OvernoteToolbar } from "overnote/next";
+import { overnote } from "@/configs/overnote.config";
+
+function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <OvernoteToolbar overnote={overnote} />
+      </body>
+    </html>
+  );
+}
+
+export default RootLayout;
+```
+
+The tables are created on the first request, under an `overnote` schema.
+
+### When it's on
+
+By default Overnote is on in development and on Vercel previews, and off everywhere else. When it's off, the API answers 404 and visitors download none of the toolbar. Pass `enabled` to `createOvernote` to override this.
+
+## Development
+
+The repo uses pnpm workspaces and Turborepo. The pnpm and Node versions are pinned in `package.json`.
+
+```sh
+pnpm install
+cp apps/demo/.env.example apps/demo/.env.local   # then set DATABASE_URL
+pnpm build
+pnpm dev                                         # demo on http://localhost:3100
+```
+
+| Command          | What it does              |
+| ---------------- | ------------------------- |
+| `pnpm typecheck` | Type-checks every package |
+| `pnpm lint`      | Lints with oxlint         |
+| `pnpm format`    | Formats with oxfmt        |
+
+Tests run from the package folder:
+
+```sh
+cd packages/overnote
+pnpm test
+```
+
+They use the database in `apps/demo/.env.local` and write to it, so point it at one you can throw away.
+
+| Folder              | Contents                   |
+| ------------------- | -------------------------- |
+| `packages/overnote` | The library                |
+| `packages/tsconfig` | Shared TypeScript configs  |
+| `apps/demo`         | A Next.js app that uses it |
+
+Built with [Effect](https://effect.website) and [Drizzle](https://orm.drizzle.team) on the server, and [Solid](https://www.solidjs.com) with Tailwind CSS in the widget.
+
+## License
+
+[MIT](LICENSE)
