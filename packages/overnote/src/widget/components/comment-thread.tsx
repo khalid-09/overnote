@@ -8,15 +8,20 @@ import {
 } from "solid-js";
 import type { CommentId } from "../../domain/comment";
 import { pinBox } from "../lib/comment";
-import type { Comment } from "../types";
+import type { Anchor, Comment } from "../types";
 import { timeAgo } from "../lib/utils";
 import CommentMenu from "./comment-menu";
+import GroupNav from "./group-nav";
 import DeleteConfirm from "./delete-confirm";
 import EditForm from "./edit-form";
 import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
   comment: Comment | undefined;
+  /** Where the card sits: the comment's own pin, or its group's. */
+  anchor: Anchor | undefined;
+  /** Set when the comment was opened from a group of pins. */
+  group: Group | undefined;
   onClose: () => void;
   onEdit: (id: CommentId, body: string) => Promise<void>;
   onDelete: (id: CommentId) => Promise<void>;
@@ -25,6 +30,13 @@ type CommentThreadProps = {
 type Shown = { comment: Comment; age: string };
 
 type Mode = "view" | "edit" | "delete";
+
+type Group = {
+  position: number;
+  total: number;
+  onBack: () => void;
+  onStep: (by: 1 | -1) => void;
+};
 
 function CommentThread(props: CommentThreadProps) {
   // Holds on to the last comment so the card keeps its text while animating out.
@@ -51,7 +63,7 @@ function CommentThread(props: CommentThreadProps) {
   };
 
   // Made once: inline in the JSX, every read would make a new box at 0,0.
-  const pin = pinBox(() => props.comment?.anchor);
+  const pin = pinBox(() => props.anchor);
 
   return (
     <Popover
@@ -63,6 +75,7 @@ function CommentThread(props: CommentThreadProps) {
           return;
         }
         if (reason === "escape-key" && mode() === "edit") setMode("view");
+        else if (reason === "escape-key" && props.group) props.group.onBack();
         else props.onClose();
       }}
     >
@@ -72,7 +85,24 @@ function CommentThread(props: CommentThreadProps) {
         initialFocus="content"
         aria-label="Comment"
         class="w-85 px-4 py-3.5"
+        onKeyDown={(event) => {
+          // Only on the card itself: a field or menu keeps its own arrows.
+          if (!props.group || event.target !== event.currentTarget) return;
+          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+          event.preventDefault();
+          props.group.onStep(event.key === "ArrowUp" ? -1 : 1);
+        }}
       >
+        <Show when={props.group}>
+          {(group) => (
+            <GroupNav
+              position={group().position}
+              total={group().total}
+              onBack={group().onBack}
+              onStep={group().onStep}
+            />
+          )}
+        </Show>
         <Show when={shown()}>
           {(current) => (
             <>

@@ -1,14 +1,14 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { createEffect, createSignal, For, Loading, Show } from "solid-js";
+import { createEffect, createSignal, Loading, Show } from "solid-js";
 import type { CommentId } from "../../domain/comment";
 import { anchorAt } from "../lib/comment";
 import { capturePageClicks } from "../lib/capture-page-clicks";
 import { createComments } from "../lib/create-comments";
 import type { Anchor } from "../types";
 import CommentHint from "./comment-hint";
+import CommentLayer from "./comment-layer";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
-import CommentThread from "./comment-thread";
 import CommentToggle from "./comment-toggle";
 import { Toolbar } from "./ui/toolbar";
 
@@ -19,20 +19,30 @@ function OvernoteToolbar() {
   const [draft, setDraft] = createSignal<Anchor>();
   const { comments, add, edit, remove } = createComments();
 
+  // At most one is set: a comment's card, or a group's list.
   const [openId, setOpenId] = createSignal<CommentId>();
-  const openComment = () => comments.find(({ id }) => id === openId());
+  const [listId, setListId] = createSignal<CommentId>();
 
-  const toggleThread = (id: CommentId) => {
+  const showComment = (id: CommentId | undefined) => {
     setDraft(undefined);
-    setOpenId(openId() === id ? undefined : id);
+    setListId(undefined);
+    setOpenId(id);
+  };
+
+  // Closing a list leaves the card be: picking a row opens the card first.
+  const showList = (id: CommentId | undefined) => {
+    if (id !== undefined) {
+      setDraft(undefined);
+      setOpenId(undefined);
+    }
+    setListId(id);
   };
 
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
     setInstant(fromKeyboard);
     setCommenting(on);
     if (!on) {
-      setDraft(undefined);
-      setOpenId(undefined);
+      showComment(undefined);
     }
   };
 
@@ -45,6 +55,7 @@ function OvernoteToolbar() {
     "escape",
     () => {
       if (openId()) setOpenId(undefined);
+      else if (listId()) setListId(undefined);
       else if (draft()) setDraft(undefined);
       else changeCommenting(false, true);
     },
@@ -63,8 +74,8 @@ function OvernoteToolbar() {
   createEffect(commenting, (on) =>
     on
       ? capturePageClicks((event) => {
-          // The first click away only closes an open comment.
-          if (openId()) setOpenId(undefined);
+          // The first click away only closes what's open.
+          if (openId() || listId()) showComment(undefined);
           else setDraft(anchorAt(event));
         })
       : () => {},
@@ -76,16 +87,18 @@ function OvernoteToolbar() {
           would hold back comment mode itself until the comments arrive. */}
       <Show when={commenting()}>
         <Loading>
-          <For each={comments}>
-            {(comment) => (
-              <CommentPin
-                anchor={comment.anchor}
-                body={comment.body}
-                open={openId() === comment.id}
-                onToggle={() => toggleThread(comment.id)}
-              />
-            )}
-          </For>
+          <CommentLayer
+            comments={comments}
+            openId={openId()}
+            listId={listId()}
+            onOpen={showComment}
+            onList={showList}
+            onEdit={edit}
+            onDelete={async (id) => {
+              await remove(id);
+              showComment(undefined);
+            }}
+          />
         </Loading>
       </Show>
       <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
@@ -98,17 +111,6 @@ function OvernoteToolbar() {
         }}
         onDiscard={() => setDraft(undefined)}
       />
-      <Loading>
-        <CommentThread
-          comment={openComment()}
-          onClose={() => setOpenId(undefined)}
-          onEdit={edit}
-          onDelete={async (id) => {
-            await remove(id);
-            setOpenId(undefined);
-          }}
-        />
-      </Loading>
       <CommentHint visible={commenting()} instant={instant()} />
       <Toolbar
         aria-label="Overnote"
