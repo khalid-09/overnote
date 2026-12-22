@@ -124,6 +124,18 @@ it("shows saved changes even when the reload after them fails", async () => {
   expect(bodies()).toEqual([]);
 });
 
+it("keeps a comment whose element is gone, until the element is back", async () => {
+  document.body.innerHTML = "";
+  api.list.mockResolvedValue([comment("First")]);
+  const { bodies, comments, reload } = await start();
+  await vi.waitFor(() => expect(bodies()).toEqual(["First"]));
+  expect(comments[0]?.anchor).toBeUndefined();
+
+  document.body.innerHTML = "<h1></h1>";
+  reload();
+  await vi.waitFor(() => expect(comments[0]?.anchor).toBeDefined());
+});
+
 it("still reports a save that fails", async () => {
   api.list.mockResolvedValue([]);
   const { add, bodies } = await start();
