@@ -1,35 +1,61 @@
-import { createStore, markRaw, refresh } from "solid-js";
-import type { CommentId } from "../../domain/comment";
+import { createStore, markRaw, onSettled, refresh } from "solid-js";
+import type { Comment as ServerComment, CommentId } from "../../domain/comment";
 import { fromServerAnchor } from "./anchor";
 import type { Comment, ServerAnchor } from "../types";
 import { commentsApi } from "./api/comments-api";
+import { onTabReturn } from "./on-tab-return";
 
-const load = async (): Promise<Comment[]> => {
-  const saved = await commentsApi.list(location.pathname);
-  // Comments whose element is gone are left out until the orphan list exists.
-  return saved.flatMap(({ anchor, ...rest }) => {
-    const resolved = fromServerAnchor(anchor);
-    // Raw, so reads of the element and fractions aren't tracked as store state.
-    return resolved ? [{ ...rest, anchor: markRaw(resolved) }] : [];
-  });
+// Comments whose element is gone are left out until the orphan list exists.
+const placeOnPage = ({ anchor, ...rest }: ServerComment): Comment[] => {
+  const resolved = fromServerAnchor(anchor);
+  // Raw, so reads of the element and fractions aren't tracked as store state.
+  return resolved ? [{ ...rest, anchor: markRaw(resolved) }] : [];
+};
+
+const load = async (): Promise<Comment[] | undefined> => {
+  try {
+    const saved = await commentsApi.list(location.pathname);
+    return saved.flatMap(placeOnPage);
+  } catch (error) {
+    // Solid stops updating the whole toolbar if this throws. Returning nothing
+    // keeps the comments already there.
+    console.error("[Overnote] Failed to load comments:", error);
+    return undefined;
+  }
 };
 
 /** The page's comments, kept in step with the server. */
 export const createComments = () => {
-  const [comments] = createStore(load, []);
+  const [comments, setComments] = createStore<Comment[]>(load, []);
 
+  onSettled(() => onTabReturn(() => void refresh(comments)));
+
+  // Each change shows the server's answer itself, so it holds even when the
+  // reload after it fails.
   const edit = async (id: CommentId, body: string) => {
-    await commentsApi.update(id, { body });
+    const { editedAt } = await commentsApi.update(id, { body });
+    setComments((list) => {
+      const comment = list.find((item) => item.id === id);
+      if (comment) Object.assign(comment, { body, editedAt });
+    });
     await refresh(comments);
   };
 
   const remove = async (id: CommentId) => {
     await commentsApi.remove(id);
+    setComments((list) => list.filter((comment) => comment.id !== id));
     await refresh(comments);
   };
 
   const add = async (anchor: ServerAnchor, body: string) => {
-    await commentsApi.add({ path: location.pathname, body, anchor });
+    const saved = await commentsApi.add({
+      path: location.pathname,
+      body,
+      anchor,
+    });
+    setComments((list) => {
+      list.push(...placeOnPage(saved));
+    });
     await refresh(comments);
   };
 
