@@ -58,7 +58,7 @@ it("says so when a click can't be pinned, until one can", () => {
 
 it("still turns comment mode on after comments fail to load", async () => {
   vi.mocked(commentsApi.list).mockRejectedValueOnce(new Error("offline"));
-  const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+  const logged = vi.spyOn(console, "warn").mockImplementation(() => {});
   const root = document.body.appendChild(document.createElement("div"));
   dispose = render(() => <OvernoteToolbar />, root);
   await vi.waitFor(() => expect(logged).toHaveBeenCalledOnce());

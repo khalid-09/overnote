@@ -55,7 +55,7 @@ const changeTab = (state: DocumentVisibilityState) => {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   document.body.innerHTML = "<h1></h1>";
 });
 
@@ -88,7 +88,7 @@ it("keeps the comments when a reload fails, and recovers", async () => {
 
   goOffline();
   changeTab("visible");
-  await vi.waitFor(() => expect(console.error).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(console.warn).toHaveBeenCalledOnce());
   expect(bodies()).toEqual(["First"]);
 
   api.list.mockResolvedValue([comment("Second")]);

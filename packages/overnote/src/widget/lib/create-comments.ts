@@ -19,7 +19,7 @@ const load = async (): Promise<Comment[] | undefined> => {
   } catch (error) {
     // Solid stops updating the whole toolbar if this throws. Returning nothing
     // keeps the comments already there.
-    console.error("[Overnote] Failed to load comments:", error);
+    console.warn("[Overnote] Failed to load comments:", error);
     return undefined;
   }
 };
