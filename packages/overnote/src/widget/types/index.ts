@@ -10,5 +10,8 @@ export type ServerAnchor = CreateComment["anchor"];
 
 export type Anchor = { element: Element; x: number; y: number };
 
+/** A comment being written, with its anchor as it will be saved. */
+export type Draft = { anchor: Anchor; saved: ServerAnchor };
+
 /** A saved comment, with its anchor resolved to the element on this page. */
 export type Comment = Omit<ServerComment, "anchor"> & { anchor: Anchor };
