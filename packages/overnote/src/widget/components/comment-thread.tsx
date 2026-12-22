@@ -119,7 +119,7 @@ function CommentThread(props: CommentThreadProps) {
               </div>
               <Switch
                 fallback={
-                  <p class="mbs-2 max-h-60 overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
+                  <p class="mbs-2 max-h-60 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
                     {current().comment.body}
                   </p>
                 }
