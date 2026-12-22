@@ -1,4 +1,8 @@
-import { Toolbar as ToolbarPrimitive } from "@ui-sdk/solid/toolbar";
+import {
+  Toolbar as ToolbarPrimitive,
+  ToolbarButton as ToolbarButtonPrimitive,
+  ToolbarSeparator as ToolbarSeparatorPrimitive,
+} from "@ui-sdk/solid/toolbar";
 import { omit, type ComponentProps } from "solid-js";
 import { cn } from "../../lib/utils";
 
@@ -18,4 +22,21 @@ function Toolbar(props: ToolbarProps) {
   );
 }
 
-export { Toolbar };
+function ToolbarButton(props: ComponentProps<typeof ToolbarButtonPrimitive>) {
+  return <ToolbarButtonPrimitive {...props} />;
+}
+
+function ToolbarSeparator(
+  props: Omit<ComponentProps<typeof ToolbarSeparatorPrimitive>, "class"> & {
+    class?: string;
+  },
+) {
+  return (
+    <ToolbarSeparatorPrimitive
+      class={cn("h-4.5 w-px bg-input", props.class)}
+      {...omit(props, "class")}
+    />
+  );
+}
+
+export { Toolbar, ToolbarButton, ToolbarSeparator };
