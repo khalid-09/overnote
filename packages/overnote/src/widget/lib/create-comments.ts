@@ -1,12 +1,16 @@
-import { createStore, markRaw, onSettled, refresh } from "solid-js";
+import { createStore, flush, markRaw, onSettled, refresh } from "solid-js";
 import type { Comment as ServerComment, CommentId } from "../../domain/comment";
 import { fromServerAnchor } from "./anchor";
 import type { Comment, ServerAnchor } from "../types";
 import { commentsApi } from "./api/comments-api";
+import { onPageChange } from "./on-page-change";
 import { onTabReturn } from "./on-tab-return";
 
 // Comments whose element is gone are left out until the orphan list exists.
 const placeOnPage = ({ anchor, ...rest }: ServerComment): Comment[] => {
+  // The answer can arrive after the site has moved to another page.
+  if (rest.path !== location.pathname) return [];
+
   const resolved = fromServerAnchor(anchor);
   // Raw, so reads of the element and fractions aren't tracked as store state.
   return resolved ? [{ ...rest, anchor: markRaw(resolved) }] : [];
@@ -29,6 +33,14 @@ export const createComments = () => {
   const [comments, setComments] = createStore<Comment[]>(load, []);
 
   onSettled(() => onTabReturn(() => void refresh(comments)));
+  onSettled(() =>
+    onPageChange(() => {
+      setComments(() => []);
+      // Shown on its own, or the old pins would stay until the reload ends.
+      flush();
+      void refresh(comments);
+    }),
+  );
 
   // Each change shows the server's answer itself, so it holds even when the
   // reload after it fails.
