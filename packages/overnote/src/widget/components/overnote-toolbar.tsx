@@ -13,6 +13,7 @@ import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
 import CommentToggle from "./comment-toggle";
 import { Toolbar } from "./ui/toolbar";
+import UnpinnedComments from "./unpinned-comments";
 
 function OvernoteToolbar() {
   const [commenting, setCommenting] = createSignal(false);
@@ -20,7 +21,8 @@ function OvernoteToolbar() {
   const [instant, setInstant] = createSignal(false);
   const [draft, setDraft] = createSignal<Draft>();
   const [refused, setRefused] = createSignal(false);
-  const { comments, add, edit, remove } = createComments();
+  const [toolbar, setToolbar] = createSignal<HTMLElement>();
+  const { comments, reload, add, edit, remove } = createComments();
 
   // At most one is set: a comment's card, or a group's list.
   const [openId, setOpenId] = createSignal<CommentId>();
@@ -54,8 +56,16 @@ function OvernoteToolbar() {
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
     setInstant(fromKeyboard);
     setCommenting(on);
-    if (on) setRefused(false);
-    else showComment(undefined);
+    if (on) {
+      setRefused(false);
+      // Finds the elements that appeared since the comments were loaded.
+      reload();
+    } else showComment(undefined);
+  };
+
+  const deleteComment = async (id: CommentId) => {
+    await remove(id);
+    showComment(undefined);
   };
 
   // What's open belongs to the page being left.
@@ -114,10 +124,7 @@ function OvernoteToolbar() {
             onOpen={showComment}
             onList={showList}
             onEdit={edit}
-            onDelete={async (id) => {
-              await remove(id);
-              showComment(undefined);
-            }}
+            onDelete={deleteComment}
           />
         </Loading>
       </Show>
@@ -139,6 +146,7 @@ function OvernoteToolbar() {
         instant={instant()}
       />
       <Toolbar
+        ref={setToolbar}
         aria-label="Overnote"
         class="fixed inset-x-0 bottom-7 z-2147483647 mx-auto"
       >
@@ -147,6 +155,20 @@ function OvernoteToolbar() {
           instant={instant()}
           onCommentingChange={changeCommenting}
         />
+        <Show when={commenting()}>
+          <Loading>
+            <UnpinnedComments
+              comments={comments}
+              toolbar={toolbar()}
+              openId={openId()}
+              listId={listId()}
+              onOpen={showComment}
+              onList={showList}
+              onEdit={edit}
+              onDelete={deleteComment}
+            />
+          </Loading>
+        </Show>
       </Toolbar>
     </>
   );
