@@ -14,6 +14,7 @@ import CommentMenu from "./comment-menu";
 import GroupNav from "./group-nav";
 import DeleteConfirm from "./delete-confirm";
 import EditForm from "./edit-form";
+import FormerSpot from "./former-spot";
 import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
@@ -112,9 +113,12 @@ function CommentThread(props: CommentThreadProps) {
               </div>
               <Switch
                 fallback={
-                  <p class="mbs-2 max-h-60 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
-                    {current().comment.body}
-                  </p>
+                  <>
+                    <p class="mbs-2 max-h-60 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
+                      {current().comment.body}
+                    </p>
+                    <FormerSpot comment={current().comment} class="mbs-1.5" />
+                  </>
                 }
               >
                 <Match when={mode() === "edit"}>
