@@ -8,7 +8,7 @@ import {
 } from "solid-js";
 import type { CommentId } from "../../domain/comment";
 import { pinBox } from "../lib/comment";
-import type { Anchor, Comment } from "../types";
+import type { Anchor, Comment, ThreadGroup } from "../types";
 import { timeAgo } from "../lib/utils";
 import CommentMenu from "./comment-menu";
 import GroupNav from "./group-nav";
@@ -20,8 +20,8 @@ type CommentThreadProps = {
   comment: Comment | undefined;
   /** Where the card sits: the comment's own pin, or its group's. */
   anchor: Anchor | undefined;
-  /** Set when the comment was opened from a group of pins. */
-  group: Group | undefined;
+  /** Set when the comment was opened from a list. */
+  group: ThreadGroup | undefined;
   onClose: () => void;
   onEdit: (id: CommentId, body: string) => Promise<void>;
   onDelete: (id: CommentId) => Promise<void>;
@@ -30,13 +30,6 @@ type CommentThreadProps = {
 type Shown = { comment: Comment; age: string };
 
 type Mode = "view" | "edit" | "delete";
-
-type Group = {
-  position: number;
-  total: number;
-  onBack: () => void;
-  onStep: (by: 1 | -1) => void;
-};
 
 function CommentThread(props: CommentThreadProps) {
   // Holds on to the last comment so the card keeps its text while animating out.

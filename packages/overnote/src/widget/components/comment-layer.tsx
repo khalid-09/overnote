@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import type { CommentId } from "../../domain/comment";
 import { createPinGroups } from "../lib/create-pin-groups";
+import { threadGroup } from "../lib/thread-group";
 import type { Comment } from "../types";
 import CommentPin from "./comment-pin";
 import CommentThread from "./comment-thread";
@@ -42,24 +43,15 @@ function CommentLayer(props: CommentLayerProps) {
     ),
   );
 
-  const threadGroup = createMemo(() => {
+  const thread = createMemo(() => {
     const group = openGroup();
     const openId = props.openId;
-    if (!group || openId === undefined) return undefined;
-    const ids = newestFirst(group).map(({ id }) => id);
-    const index = ids.indexOf(openId);
-    return {
-      position: index + 1,
-      total: ids.length,
-      onBack: () => {
-        setLastRead(openId);
-        props.onList(group[0].comment.id);
-      },
-      onStep: (by: 1 | -1) => {
-        const next = ids[index + by];
-        if (next !== undefined) props.onOpen(next);
-      },
+    if (!group) return undefined;
+    const backToList = () => {
+      setLastRead(openId);
+      props.onList(group[0].comment.id);
     };
+    return threadGroup(newestFirst(group), openId, backToList, props.onOpen);
   });
 
   return (
@@ -109,7 +101,7 @@ function CommentLayer(props: CommentLayerProps) {
       <CommentThread
         comment={openComment()}
         anchor={openGroup()?.[0].comment.anchor ?? openComment()?.anchor}
-        group={threadGroup()}
+        group={thread()}
         onClose={() => props.onOpen(undefined)}
         onEdit={props.onEdit}
         onDelete={props.onDelete}
