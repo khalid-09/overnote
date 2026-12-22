@@ -1,9 +1,10 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { createEffect, createSignal, Loading, Show } from "solid-js";
+import { createEffect, createSignal, Loading, onSettled, Show } from "solid-js";
 import type { CommentId } from "../../domain/comment";
 import { toServerAnchor } from "../lib/anchor";
 import { anchorAt } from "../lib/comment";
 import { capturePageClicks } from "../lib/capture-page-clicks";
+import { onPageChange } from "../lib/on-page-change";
 import { createComments } from "../lib/create-comments";
 import type { Draft } from "../types";
 import CommentHint from "./comment-hint";
@@ -56,6 +57,14 @@ function OvernoteToolbar() {
     if (on) setRefused(false);
     else showComment(undefined);
   };
+
+  // What's open belongs to the page being left.
+  onSettled(() =>
+    onPageChange(() => {
+      setRefused(false);
+      showComment(undefined);
+    }),
+  );
 
   // UI SDK already ignores keys typed into fields and IME composition.
   useShortcut("c", () => changeCommenting(!commenting(), true), {
