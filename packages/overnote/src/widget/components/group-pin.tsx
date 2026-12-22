@@ -69,7 +69,7 @@ function GroupPin(props: GroupPinProps) {
         side="right"
         align="start"
         sideOffset={8}
-        class="max-h-90 w-85 overflow-y-auto rounded-2xl p-0 shadow-lg"
+        class="w-85 overflow-hidden rounded-2xl p-0 shadow-lg"
       >
         <p
           aria-hidden="true"
@@ -77,7 +77,7 @@ function GroupPin(props: GroupPinProps) {
         >
           {props.comments.length} comments
         </p>
-        <div class="py-1">
+        <div class="max-h-79 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto py-1">
           <For each={props.comments}>
             {(comment) => (
               <GroupListItem
