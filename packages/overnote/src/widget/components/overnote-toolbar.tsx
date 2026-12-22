@@ -1,10 +1,11 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { createEffect, createSignal, Loading, Show } from "solid-js";
 import type { CommentId } from "../../domain/comment";
+import { toServerAnchor } from "../lib/anchor";
 import { anchorAt } from "../lib/comment";
 import { capturePageClicks } from "../lib/capture-page-clicks";
 import { createComments } from "../lib/create-comments";
-import type { Anchor } from "../types";
+import type { Draft } from "../types";
 import CommentHint from "./comment-hint";
 import CommentLayer from "./comment-layer";
 import CommentComposer from "./comment-composer";
@@ -16,14 +17,24 @@ function OvernoteToolbar() {
   const [commenting, setCommenting] = createSignal(false);
   // Keyboard changes skip animation: they're repeated all day.
   const [instant, setInstant] = createSignal(false);
-  const [draft, setDraft] = createSignal<Anchor>();
+  const [draft, setDraft] = createSignal<Draft>();
+  const [refused, setRefused] = createSignal(false);
   const { comments, add, edit, remove } = createComments();
 
   // At most one is set: a comment's card, or a group's list.
   const [openId, setOpenId] = createSignal<CommentId>();
   const [listId, setListId] = createSignal<CommentId>();
 
+  const startDraft = (event: MouseEvent) => {
+    const anchor = anchorAt(event);
+    const saved = anchor && toServerAnchor(anchor);
+    setRefused(!saved);
+    // A refused click leaves an open draft be, so its text isn't lost.
+    if (anchor && saved) setDraft({ anchor, saved });
+  };
+
   const showComment = (id: CommentId | undefined) => {
+    if (id !== undefined) setRefused(false);
     setDraft(undefined);
     setListId(undefined);
     setOpenId(id);
@@ -32,6 +43,7 @@ function OvernoteToolbar() {
   // Closing a list leaves the card be: picking a row opens the card first.
   const showList = (id: CommentId | undefined) => {
     if (id !== undefined) {
+      setRefused(false);
       setDraft(undefined);
       setOpenId(undefined);
     }
@@ -41,9 +53,8 @@ function OvernoteToolbar() {
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
     setInstant(fromKeyboard);
     setCommenting(on);
-    if (!on) {
-      showComment(undefined);
-    }
+    if (on) setRefused(false);
+    else showComment(undefined);
   };
 
   // UI SDK already ignores keys typed into fields and IME composition.
@@ -76,7 +87,7 @@ function OvernoteToolbar() {
       ? capturePageClicks((event) => {
           // The first click away only closes what's open.
           if (openId() || listId()) showComment(undefined);
-          else setDraft(anchorAt(event));
+          else startDraft(event);
         })
       : () => {},
   );
@@ -101,17 +112,23 @@ function OvernoteToolbar() {
           />
         </Loading>
       </Show>
-      <Show when={draft()}>{(anchor) => <CommentPin anchor={anchor()} />}</Show>
+      <Show when={draft()}>
+        {(current) => <CommentPin anchor={current().anchor} />}
+      </Show>
       <CommentComposer
-        anchor={draft()}
+        anchor={draft()?.anchor}
         onSubmit={async (body) => {
-          const anchor = draft();
-          if (anchor) await add(anchor, body);
+          const saved = draft()?.saved;
+          if (saved) await add(saved, body);
           setDraft(undefined);
         }}
         onDiscard={() => setDraft(undefined)}
       />
-      <CommentHint visible={commenting()} instant={instant()} />
+      <CommentHint
+        visible={commenting()}
+        refused={refused()}
+        instant={instant()}
+      />
       <Toolbar
         aria-label="Overnote"
         class="fixed inset-x-0 bottom-7 z-2147483647 mx-auto"

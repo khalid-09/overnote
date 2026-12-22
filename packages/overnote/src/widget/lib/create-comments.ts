@@ -1,7 +1,7 @@
 import { createStore, markRaw, refresh } from "solid-js";
 import type { CommentId } from "../../domain/comment";
-import { fromServerAnchor, toServerAnchor } from "./anchor";
-import type { Anchor, Comment } from "../types";
+import { fromServerAnchor } from "./anchor";
+import type { Comment, ServerAnchor } from "../types";
 import { commentsApi } from "./api/comments-api";
 
 const load = async (): Promise<Comment[]> => {
@@ -28,10 +28,8 @@ export const createComments = () => {
     await refresh(comments);
   };
 
-  const add = async (anchor: Anchor, body: string) => {
-    const saved = toServerAnchor(anchor);
-    if (!saved) return;
-    await commentsApi.add({ path: location.pathname, body, anchor: saved });
+  const add = async (anchor: ServerAnchor, body: string) => {
+    await commentsApi.add({ path: location.pathname, body, anchor });
     await refresh(comments);
   };
 

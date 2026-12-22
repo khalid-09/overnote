@@ -3,6 +3,8 @@ import { Kbd } from "./ui/kbd";
 
 type CommentHintProps = {
   visible: boolean;
+  /** The last click landed where a comment can't be pinned. */
+  refused: boolean;
   instant: boolean;
 };
 
@@ -18,7 +20,11 @@ function CommentHint(props: CommentHintProps) {
         props.instant ? "duration-0" : "duration-150",
       )}
     >
-      Click anywhere to leave a comment
+      <span role="status" class={cn(props.refused && "text-destructive-soft")}>
+        {props.refused
+          ? "Can't comment here. Try another spot."
+          : "Click anywhere to leave a comment"}
+      </span>
       <Kbd aria-hidden="true">Esc</Kbd>
     </div>
   );
