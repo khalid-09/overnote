@@ -2,13 +2,13 @@ import { timeAgo } from "../lib/utils";
 import type { Comment } from "../types";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 
-type GroupListItemProps = {
+type CommentListItemProps = {
   comment: Comment;
   /** The comment last read, marked when coming back to the list. */
   current: boolean;
 };
 
-function GroupListItem(props: GroupListItemProps) {
+function CommentListItem(props: CommentListItemProps) {
   return (
     <DropdownMenuItem
       value={String(props.comment.id)}
@@ -25,4 +25,4 @@ function GroupListItem(props: GroupListItemProps) {
   );
 }
 
-export default GroupListItem;
+export default CommentListItem;
