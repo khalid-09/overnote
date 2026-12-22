@@ -1,5 +1,6 @@
 import { timeAgo } from "../lib/utils";
 import type { Comment } from "../types";
+import FormerSpot from "./former-spot";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 
 type CommentListItemProps = {
@@ -21,6 +22,7 @@ function CommentListItem(props: CommentListItemProps) {
       <span class="line-clamp-2 text-[13px]/5 wrap-break-word">
         {props.comment.body}
       </span>
+      <FormerSpot comment={props.comment} class="mbs-0.5" />
     </DropdownMenuItem>
   );
 }
