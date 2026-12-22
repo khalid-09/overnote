@@ -2,10 +2,11 @@ import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 import OvernoteToolbar from "../src/widget/components/overnote-toolbar";
+import { commentsApi } from "../src/widget/lib/api/comments-api";
 
 // Comments that never arrive.
 vi.mock("../src/widget/lib/api/comments-api", () => ({
-  commentsApi: { list: () => new Promise(() => {}) },
+  commentsApi: { list: vi.fn(() => new Promise(() => {})) },
 }));
 
 let dispose = () => {};
@@ -53,4 +54,20 @@ it("says so when a click can't be pinned, until one can", () => {
   press(usable);
   expect(hint()).toContain("Click anywhere");
   expect(composer()).not.toBeNull();
+});
+
+it("still turns comment mode on after comments fail to load", async () => {
+  vi.mocked(commentsApi.list).mockRejectedValueOnce(new Error("offline"));
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+  const root = document.body.appendChild(document.createElement("div"));
+  dispose = render(() => <OvernoteToolbar />, root);
+  await vi.waitFor(() => expect(logged).toHaveBeenCalledOnce());
+
+  root.querySelector<HTMLElement>('[aria-keyshortcuts="C"]')?.click();
+  flush();
+
+  expect(
+    document.documentElement.hasAttribute("data-overnote-commenting"),
+  ).toBe(true);
+  logged.mockRestore();
 });
