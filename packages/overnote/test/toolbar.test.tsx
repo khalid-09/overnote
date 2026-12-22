@@ -1,6 +1,6 @@
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import OvernoteToolbar from "../src/widget/components/overnote-toolbar";
 
 // Comments that never arrive.
@@ -8,15 +8,49 @@ vi.mock("../src/widget/lib/api/comments-api", () => ({
   commentsApi: { list: () => new Promise(() => {}) },
 }));
 
-it("turns comment mode on while comments are still loading", () => {
-  const root = document.body.appendChild(document.createElement("div"));
-  const dispose = render(() => <OvernoteToolbar />, root);
+let dispose = () => {};
 
+const startCommenting = () => {
+  const root = document.body.appendChild(document.createElement("div"));
+  dispose = render(() => <OvernoteToolbar />, root);
   root.querySelector<HTMLElement>('[aria-keyshortcuts="C"]')?.click();
   flush();
+};
+
+const press = (element: Element) => {
+  element.dispatchEvent(
+    new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }),
+  );
+  flush();
+};
+
+const hint = () => document.querySelector('[role="status"]')?.textContent;
+const composer = () => document.querySelector('[aria-label="New comment"]');
+
+afterEach(() => {
+  dispose();
+  document.body.innerHTML = "";
+});
+
+it("turns comment mode on while comments are still loading", () => {
+  startCommenting();
 
   expect(
     document.documentElement.hasAttribute("data-overnote-commenting"),
   ).toBe(true);
-  dispose();
+});
+
+it("says so when a click can't be pinned, until one can", () => {
+  startCommenting();
+  const unusable = document.body.appendChild(document.createElement("p"));
+  unusable.id = "ba".repeat(1100);
+  const usable = document.body.appendChild(document.createElement("h1"));
+
+  press(unusable);
+  expect(hint()).toContain("Can't comment here");
+  expect(composer()).toBeNull();
+
+  press(usable);
+  expect(hint()).toContain("Click anywhere");
+  expect(composer()).not.toBeNull();
 });
