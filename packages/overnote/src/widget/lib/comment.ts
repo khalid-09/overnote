@@ -19,10 +19,16 @@ export const pinPosition = (at: Point) => ({
   translate: `${at.x - PIN_TIP}px ${at.y - PIN_TIP}px`,
 });
 
+// Selectors can't reach into a shadow root, and one made in there can match
+// another element on the page.
+const outsideShadowRoots = (element: Element): Element => {
+  const root = element.getRootNode();
+  return root instanceof ShadowRoot ? outsideShadowRoots(root.host) : element;
+};
+
 export const anchorAt = (event: MouseEvent): Anchor | undefined => {
-  // composedPath reaches inside open shadow roots, where target stops at the host.
-  const [element] = event.composedPath();
-  if (!(element instanceof Element)) return undefined;
+  if (!(event.target instanceof Element)) return undefined;
+  const element = outsideShadowRoots(event.target);
   const box = element.getBoundingClientRect();
   return {
     element,
