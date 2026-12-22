@@ -17,9 +17,9 @@ vi.mock("../src/widget/lib/api/comments-api", () => ({
 const api = vi.mocked(commentsApi);
 const anchor = { selector: "h1", text: "", x: 0.5, y: 0.5 };
 
-const comment = (body: string): Comment => ({
+const comment = (body: string, path = "/"): Comment => ({
   id: Schema.decodeUnknownSync(CommentId)(crypto.randomUUID()),
-  path: "/",
+  path,
   body,
   anchor,
   createdAt: DateTime.makeUnsafe(0),
@@ -53,7 +53,14 @@ const changeTab = (state: DocumentVisibilityState) => {
   document.dispatchEvent(new Event("visibilitychange"));
 };
 
+const goTo = (path: string) => {
+  history.pushState(null, "", path);
+  navigation.dispatchEvent(new Event("currententrychange"));
+};
+
 beforeEach(() => {
+  history.replaceState(null, "", "/");
+  vi.stubGlobal("navigation", new EventTarget());
   vi.resetAllMocks();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   document.body.innerHTML = "<h1></h1>";
@@ -62,6 +69,8 @@ beforeEach(() => {
 afterEach(() => {
   dispose();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  history.replaceState(null, "", "/");
 });
 
 it("reloads on coming back to the tab, not on leaving it", async () => {
@@ -122,4 +131,42 @@ it("still reports a save that fails", async () => {
 
   await expect(add(anchor, "New")).rejects.toThrow("offline");
   expect(bodies()).toEqual([]);
+});
+
+it("swaps the comments when the site moves to another page", async () => {
+  api.list.mockResolvedValue([comment("Home")]);
+  const { bodies } = await start();
+
+  goTo("/?tab=2");
+  expect(api.list).toHaveBeenCalledOnce();
+
+  api.list.mockResolvedValue([comment("About", "/about")]);
+  goTo("/about");
+  expect(bodies()).toEqual([]);
+  await vi.waitFor(() => expect(bodies()).toEqual(["About"]));
+  expect(api.list).toHaveBeenLastCalledWith("/about");
+});
+
+it("drops an answer for a page that was left", async () => {
+  api.list.mockResolvedValue([]);
+  const { bodies } = await start();
+  api.list.mockImplementationOnce(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return [comment("Home")];
+  });
+  changeTab("visible");
+  await vi.waitFor(() => expect(api.list).toHaveBeenCalledTimes(2));
+
+  api.list.mockResolvedValue([comment("About", "/about")]);
+  goTo("/about");
+
+  const seen = new Set<string>();
+  await vi.waitFor(
+    () => {
+      for (const body of bodies()) seen.add(body);
+      expect(bodies()).toEqual(["About"]);
+    },
+    { interval: 1 },
+  );
+  expect([...seen]).toEqual(["About"]);
 });
