@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
 import { fromServerAnchor, toServerAnchor } from "../src/widget/lib/anchor";
+import { anchorAt } from "../src/widget/lib/comment";
 
 const find = (selector: string) => {
   const element = document.querySelector(selector);
@@ -17,6 +18,25 @@ const anchorOn = (element: Element, x = 0.5, y = 0.5) => {
 afterEach(() => {
   document.head.innerHTML = "";
   document.body.innerHTML = "";
+});
+
+describe("anchorAt", () => {
+  it("anchors a click inside nested shadow roots to the outer host", () => {
+    document.body.innerHTML = "<x-card></x-card><button>Other</button>";
+    const outer = find("x-card").attachShadow({ mode: "open" });
+    const inner = outer
+      .appendChild(document.createElement("x-actions"))
+      .attachShadow({ mode: "open" });
+    const button = inner.appendChild(document.createElement("button"));
+
+    let element: Element | undefined;
+    button.addEventListener("click", (event) => {
+      element = anchorAt(event)?.element;
+    });
+    button.click();
+
+    expect(element).toBe(find("x-card"));
+  });
 });
 
 describe("toServerAnchor", () => {
