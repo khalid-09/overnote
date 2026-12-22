@@ -19,8 +19,10 @@ import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
   comment: Comment | undefined;
-  /** Where the card sits: the comment's own pin, or its group's. */
-  anchor: Anchor | undefined;
+  /** The pin the card sits beside: the comment's own, or its group's. */
+  anchor?: Anchor | undefined;
+  /** What the card sits above when the comment has no pin. */
+  toolbar?: Element | undefined;
   /** Set when the comment was opened from a list. */
   group: ThreadGroup | undefined;
   onClose: () => void;
@@ -74,7 +76,9 @@ function CommentThread(props: CommentThreadProps) {
       }}
     >
       <PopoverContent
-        anchor={pin}
+        anchor={props.toolbar ?? pin}
+        side={props.toolbar ? "top" : "right"}
+        align={props.toolbar ? "center" : "start"}
         // The card itself, so opening it doesn't single out the menu button.
         initialFocus="content"
         aria-label="Comment"
