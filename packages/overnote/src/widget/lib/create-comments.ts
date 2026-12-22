@@ -6,14 +6,19 @@ import { commentsApi } from "./api/comments-api";
 import { onPageChange } from "./on-page-change";
 import { onTabReturn } from "./on-tab-return";
 
-// Comments whose element is gone are left out until the orphan list exists.
 const placeOnPage = ({ anchor, ...rest }: ServerComment): Comment[] => {
   // The answer can arrive after the site has moved to another page.
   if (rest.path !== location.pathname) return [];
 
   const resolved = fromServerAnchor(anchor);
-  // Raw, so reads of the element and fractions aren't tracked as store state.
-  return resolved ? [{ ...rest, anchor: markRaw(resolved) }] : [];
+  return [
+    {
+      ...rest,
+      // Raw, so reads of the element and fractions aren't tracked as store state.
+      anchor: resolved && markRaw(resolved),
+      anchorText: anchor.text,
+    },
+  ];
 };
 
 const load = async (): Promise<Comment[] | undefined> => {
@@ -32,13 +37,15 @@ const load = async (): Promise<Comment[] | undefined> => {
 export const createComments = () => {
   const [comments, setComments] = createStore<Comment[]>(load, []);
 
-  onSettled(() => onTabReturn(() => void refresh(comments)));
+  const reload = () => void refresh(comments);
+
+  onSettled(() => onTabReturn(reload));
   onSettled(() =>
     onPageChange(() => {
       setComments(() => []);
       // Shown on its own, or the old pins would stay until the reload ends.
       flush();
-      void refresh(comments);
+      reload();
     }),
   );
 
@@ -71,5 +78,5 @@ export const createComments = () => {
     await refresh(comments);
   };
 
-  return { comments, add, edit, remove };
+  return { comments, reload, add, edit, remove };
 };

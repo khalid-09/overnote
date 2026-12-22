@@ -1,5 +1,6 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import type { CommentId } from "../../domain/comment";
+import { isPinned } from "../lib/comment";
 import { createPinGroups } from "../lib/create-pin-groups";
 import { threadGroup } from "../lib/thread-group";
 import type { Comment } from "../types";
@@ -26,14 +27,14 @@ const newestFirst = (pins: { comment: Comment }[]): Comment[] => {
 
 // Everything that reads the comments, so it can all wait in one boundary.
 function CommentLayer(props: CommentLayerProps) {
-  const groups = createPinGroups(() => props.comments);
+  const pinned = () => props.comments.filter(isPinned);
+  const groups = createPinGroups(pinned);
   const groupIds = createMemo(() =>
     groups().map(([first]) => first.comment.id),
   );
   const [lastRead, setLastRead] = createSignal<CommentId>();
 
-  const openComment = () =>
-    props.comments.find(({ id }) => id === props.openId);
+  const openComment = () => pinned().find(({ id }) => id === props.openId);
 
   const openGroup = createMemo(() =>
     groups().find(

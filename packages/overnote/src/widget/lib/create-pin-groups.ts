@@ -1,12 +1,12 @@
 import { autoUpdate } from "@floating-ui/dom";
 import { createEffect, createMemo, createSignal } from "solid-js";
 import type { CommentId } from "../../domain/comment";
-import type { Comment } from "../types";
+import type { PinnedComment } from "../types";
 import { anchorPoint, type Point } from "./comment";
 import { groupPins } from "./group-pins";
 
 /** The comments grouped by where their pins are on screen right now. */
-export const createPinGroups = (comments: () => readonly Comment[]) => {
+export const createPinGroups = (comments: () => readonly PinnedComment[]) => {
   const [points, setPoints] = createSignal<ReadonlyMap<CommentId, Point>>(
     new Map(),
   );

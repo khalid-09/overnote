@@ -1,4 +1,4 @@
-import type { Anchor } from "../types";
+import type { Anchor, Comment, PinnedComment } from "../types";
 
 // Sharp top-left corner at (3, 3), where a pointer's tip is, so aiming
 // doesn't shift when the comment cursor appears.
@@ -42,6 +42,9 @@ export const anchorPoint = ({ element, x, y }: Anchor): Point | undefined => {
   const box = element.getBoundingClientRect();
   return { x: box.left + x * box.width, y: box.top + y * box.height };
 };
+
+export const isPinned = (comment: Comment): comment is PinnedComment =>
+  comment.anchor !== undefined;
 
 type Box = { x: number; y: number; width: number; height: number };
 
