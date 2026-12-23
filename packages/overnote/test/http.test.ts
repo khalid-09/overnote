@@ -4,13 +4,17 @@ import { makeWebHandler } from "../src/server/handler";
 
 // These go through the real web handler, so they see the status codes a
 // browser would, which the typed test client in comments.test.ts can't.
-const handler = makeWebHandler(
-  postgresAdapter({ url: process.env["DATABASE_URL"] ?? "" }),
-);
+const secret = "a-secret-only-the-tests-ever-use";
 
-const unreachable = makeWebHandler(
-  postgresAdapter({ url: "postgresql://user:pass@127.0.0.1:1/none" }),
-);
+const handler = makeWebHandler({
+  db: postgresAdapter({ url: process.env["DATABASE_URL"] ?? "" }),
+  secret,
+});
+
+const unreachable = makeWebHandler({
+  db: postgresAdapter({ url: "postgresql://user:pass@127.0.0.1:1/none" }),
+  secret,
+});
 
 const anchor = { selector: "h1", text: "Title", x: 0.5, y: 0.5 };
 const validComment = { path: "/page", body: "A note", anchor };

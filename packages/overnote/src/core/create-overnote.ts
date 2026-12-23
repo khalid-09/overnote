@@ -4,6 +4,8 @@ import type { PostgresAdapter } from "./postgres-adapter";
 export type OvernoteOptions = {
   /** Where comments are saved. */
   db: PostgresAdapter;
+  /** Signs login cookies. At least 32 random characters. */
+  secret: string;
   /** Defaults to on in development and Vercel previews, off everywhere else. */
   enabled?: boolean;
 };
@@ -20,13 +22,15 @@ const isEnabledByDefault = (): boolean =>
 
 const notFound: WebHandler = async () => new Response(null, { status: 404 });
 
-const lazyHandler = (db: PostgresAdapter): WebHandler => {
+const lazyHandler = (
+  options: Pick<OvernoteOptions, "db" | "secret">,
+): WebHandler => {
   let loading: Promise<WebHandler> | undefined;
 
   // Imported on the first request, so importing createOvernote doesn't load Effect.
   return async (request) => {
     loading ??= import("../server/handler").then((server) =>
-      server.makeWebHandler(db),
+      server.makeWebHandler(options),
     );
     return (await loading)(request);
   };
@@ -34,8 +38,9 @@ const lazyHandler = (db: PostgresAdapter): WebHandler => {
 
 export const createOvernote = ({
   db,
+  secret,
   enabled = isEnabledByDefault(),
 }: OvernoteOptions): Overnote => ({
   enabled,
-  handler: enabled ? lazyHandler(db) : notFound,
+  handler: enabled ? lazyHandler({ db, secret }) : notFound,
 });
