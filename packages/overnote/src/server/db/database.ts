@@ -1,8 +1,5 @@
 import { PgClient } from "@effect/sql-pg";
-import {
-  makeWithDefaults,
-  type EffectPgDatabase,
-} from "drizzle-orm/effect-postgres";
+import { makeWithDefaults } from "drizzle-orm/effect-postgres";
 import { readMigrationsFromRecord } from "drizzle-orm/migrator.utils";
 import { migrate } from "drizzle-orm/pg-core/effect/session";
 import { Context, Duration, Effect, Exit, Layer, Redacted } from "effect";
@@ -19,11 +16,13 @@ const clientLayer = ({ url }: PostgresAdapter) => {
   );
 };
 
+type Client = Effect.Success<ReturnType<typeof makeWithDefaults>>;
+
 export class Database extends Context.Service<
   Database,
   {
     /** The Drizzle client, once the tables are up to date. */
-    readonly client: Effect.Effect<EffectPgDatabase>;
+    readonly client: Effect.Effect<Client>;
   }
 >()("overnote/server/db/Database") {
   static readonly layer = (adapter: PostgresAdapter) =>
