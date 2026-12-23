@@ -3,13 +3,13 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build", "^typecheck"],
-      "env": ["DATABASE_URL", "VERCEL_ENV"],
+      "env": ["DATABASE_URL", "OVERNOTE_SECRET", "VERCEL_ENV"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["DATABASE_URL"]
+      "passThroughEnv": ["DATABASE_URL", "OVERNOTE_SECRET"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],
