@@ -30,6 +30,8 @@ import { createOvernote, postgresAdapter } from "overnote";
 
 export const overnote = createOvernote({
   db: postgresAdapter({ url: process.env.DATABASE_URL! }),
+  // Signs login cookies. Make one with: openssl rand -base64 32
+  secret: process.env.OVERNOTE_SECRET!,
 });
 ```
 
@@ -76,7 +78,7 @@ The repo uses pnpm workspaces and Turborepo. The pnpm and Node versions are pinn
 
 ```sh
 pnpm install
-cp apps/demo/.env.example apps/demo/.env.local   # then set DATABASE_URL
+cp apps/demo/.env.example apps/demo/.env.local   # then set both values
 pnpm build
 pnpm dev                                         # demo on http://localhost:3100
 ```
