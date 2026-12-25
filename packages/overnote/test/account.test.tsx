@@ -1,0 +1,319 @@
+import { render } from "@solidjs/web";
+import { flush } from "solid-js";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Author } from "../src/domain/author";
+import { UserId } from "../src/domain/person";
+import { ReviewerId } from "../src/domain/reviewer";
+import OvernoteWidget from "../src/widget/components/overnote-widget";
+import { sessionApi } from "../src/widget/lib/api/session-api";
+
+vi.mock("../src/widget/lib/api/session-api", () => ({
+  sessionApi: {
+    current: vi.fn(),
+    setupStatus: vi.fn(),
+    createFirstAdmin: vi.fn(),
+    logIn: vi.fn(),
+    logOut: vi.fn(),
+  },
+}));
+
+vi.mock("../src/widget/lib/api/comments-api", () => ({
+  commentsApi: { list: vi.fn(async () => []) },
+}));
+
+const api = vi.mocked(sessionApi);
+const id = "0b8f5c9e-1d8a-4f0e-9a57-3a1f0c6f2b11";
+const admin = Author.cases.User.make({
+  id: UserId.make(id),
+  name: "Khalid Ansari",
+  role: "admin",
+});
+const reviewer = Author.cases.Reviewer.make({
+  id: ReviewerId.make(id),
+  name: "Maya Rao",
+});
+const password = "correct horse battery";
+
+let dispose = () => {};
+
+const settle = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  flush();
+};
+
+const open = async (hash = "") => {
+  history.replaceState(null, "", `/page${hash}`);
+  const root = document.body.appendChild(document.createElement("div"));
+  dispose = render(() => <OvernoteWidget />, root);
+  await settle();
+};
+
+const title = () => document.querySelector("h2")?.textContent;
+const toolbar = () => document.querySelector('[role="toolbar"]');
+const field = (name: string) =>
+  document.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+
+// Past the setter UI SDK puts on the element, as a real key press goes.
+const nativeValue = Object.getOwnPropertyDescriptor(
+  HTMLInputElement.prototype,
+  "value",
+);
+
+const fill = (name: string, value: string) => {
+  const input = field(name);
+  if (!input) throw new Error(`No field called ${name}`);
+  nativeValue?.set?.call(input, value);
+  input.dispatchEvent(
+    new InputEvent("input", { bubbles: true, composed: true }),
+  );
+  flush();
+};
+
+const submit = async () => {
+  document
+    .querySelector("form")
+    ?.dispatchEvent(
+      new SubmitEvent("submit", { bubbles: true, cancelable: true }),
+    );
+  await settle();
+};
+
+const press = async (selector: string) => {
+  document.querySelector<HTMLElement>(selector)?.click();
+  await settle();
+};
+
+const entryButton = () => toolbar()?.querySelector("button");
+
+const logOut = async () => {
+  await press('[aria-label^="Account:"]');
+  await press('[role="menuitem"]');
+};
+
+beforeEach(() => {
+  api.current.mockResolvedValue(null);
+  api.setupStatus.mockResolvedValue({ open: false, development: false });
+});
+
+afterEach(() => {
+  dispose();
+  localStorage.clear();
+  vi.resetAllMocks();
+  document.body.innerHTML = "";
+  history.replaceState(null, "", "/");
+});
+
+it("shows strangers nothing", async () => {
+  await open();
+
+  expect(title()).toBeUndefined();
+  expect(toolbar()).toBeNull();
+});
+
+it("shows the toolbar to someone who is logged in, whatever the link", async () => {
+  api.current.mockResolvedValue(admin);
+
+  await open("#overnote");
+
+  expect(toolbar()).not.toBeNull();
+  expect(title()).toBeUndefined();
+});
+
+it("logs in from the link, then takes it out of the address", async () => {
+  await open("#overnote");
+  expect(title()).toBe("Log in to Overnote");
+
+  fill("email", "khalid@example.com");
+  fill("password", password);
+  api.logIn.mockResolvedValue("done");
+  api.current.mockResolvedValue(admin);
+  await submit();
+
+  expect(api.logIn).toHaveBeenCalledWith({
+    email: "khalid@example.com",
+    password,
+  });
+  expect(toolbar()).not.toBeNull();
+  expect(location.hash).toBe("");
+});
+
+it("clears a wrong password and says so, until it's typed again", async () => {
+  await open("#overnote");
+  fill("email", "khalid@example.com");
+  fill("password", "not the password");
+  api.logIn.mockResolvedValue("wrong");
+  await submit();
+
+  expect(document.body.textContent).toContain("don't match");
+  expect(field("password")?.value).toBe("");
+  expect(field("email")?.value).toBe("khalid@example.com");
+
+  fill("password", "c");
+  expect(document.body.textContent).not.toContain("don't match");
+});
+
+it("says so when the login can't be sent, and allows another try", async () => {
+  const logged = vi.spyOn(console, "warn").mockImplementation(() => {});
+  await open("#overnote");
+  api.logIn.mockRejectedValueOnce(new Error("offline"));
+  await submit();
+
+  expect(document.body.textContent).toContain("Couldn't log in. Try again.");
+
+  api.logIn.mockResolvedValue("done");
+  api.current.mockResolvedValue(admin);
+  await submit();
+  expect(toolbar()).not.toBeNull();
+  logged.mockRestore();
+});
+
+it("creates the first account with the link's token and logs in", async () => {
+  await open("#overnote=setup-secret");
+  expect(title()).toBe("Set up Overnote");
+
+  fill("name", " Khalid Ansari ");
+  fill("email", "khalid@example.com");
+  fill("password", password);
+  api.createFirstAdmin.mockResolvedValue(true);
+  api.logIn.mockResolvedValue("done");
+  api.current.mockResolvedValue(admin);
+  await submit();
+
+  expect(api.createFirstAdmin).toHaveBeenCalledWith({
+    name: "Khalid Ansari",
+    email: "khalid@example.com",
+    password,
+    token: "secret",
+  });
+  expect(toolbar()).not.toBeNull();
+  expect(location.hash).toBe("");
+});
+
+it("keeps the setup card up until the new account is logged in", async () => {
+  await open("#overnote=setup-secret");
+  const answers = new EventTarget();
+  api.createFirstAdmin.mockResolvedValue(true);
+  api.logIn.mockReturnValue(
+    new Promise((resolve) => {
+      answers.addEventListener("done", () => resolve("done"));
+    }),
+  );
+  await submit();
+  expect(title()).toBe("Set up Overnote");
+
+  api.current.mockResolvedValue(admin);
+  answers.dispatchEvent(new Event("done"));
+  await settle();
+  expect(toolbar()).not.toBeNull();
+});
+
+it.each([
+  ["is refused", () => api.logIn.mockResolvedValue("too-many")],
+  ["can't be sent", () => api.logIn.mockRejectedValue(new Error("offline"))],
+])("says the account is ready when its first login %s", async (_name, fail) => {
+  const logged = vi.spyOn(console, "warn").mockImplementation(() => {});
+  await open("#overnote=setup-secret");
+  api.createFirstAdmin.mockResolvedValue(true);
+  fail();
+  await submit();
+
+  expect(title()).toBe("Your account is ready");
+  logged.mockRestore();
+});
+
+it("offers a login when the setup link was used already", async () => {
+  await open("#overnote=setup-secret");
+  api.createFirstAdmin.mockResolvedValue(false);
+  await submit();
+  expect(title()).toBe("This link doesn't work anymore");
+
+  await press('[data-variant="outline"]');
+
+  expect(title()).toBe("Log in to Overnote");
+});
+
+it("opens a link followed on a page that's already loaded", async () => {
+  await open();
+
+  location.hash = "#overnote";
+  window.dispatchEvent(new Event("hashchange"));
+  await settle();
+
+  expect(title()).toBe("Log in to Overnote");
+});
+
+it("offers a login after logging out", async () => {
+  api.current.mockResolvedValue(admin);
+  await open();
+
+  api.current.mockResolvedValue(null);
+  await logOut();
+
+  expect(api.logOut).toHaveBeenCalledWith(admin);
+  expect(title()).toBe("Log in to Overnote");
+  expect(toolbar()).toBeNull();
+});
+
+it("shows a reviewer nothing after logging out: they have no password", async () => {
+  api.current.mockResolvedValue(reviewer);
+  await open();
+
+  api.current.mockResolvedValue(null);
+  await logOut();
+
+  expect(api.logOut).toHaveBeenCalledWith(reviewer);
+  expect(title()).toBeUndefined();
+  expect(toolbar()).toBeNull();
+});
+
+it("offers a login on coming back to the tab once the login has ended", async () => {
+  api.current.mockResolvedValue(admin);
+  await open();
+
+  api.current.mockResolvedValue(null);
+  document.dispatchEvent(new Event("visibilitychange"));
+  await settle();
+
+  expect(title()).toBe("Log in to Overnote");
+});
+
+it("leaves a button behind a closed setup card, which keeps the link's token", async () => {
+  await open("#overnote=setup-secret");
+  await press('[aria-label="Close"]');
+  expect(title()).toBeUndefined();
+  expect(entryButton()?.textContent).toBe("Set Up");
+  expect(location.hash).toBe("");
+
+  await press('[role="toolbar"] button');
+  expect(title()).toBe("Set up Overnote");
+  fill("name", "Khalid Ansari");
+  api.createFirstAdmin.mockResolvedValue(false);
+  await submit();
+
+  expect(api.createFirstAdmin).toHaveBeenCalledWith(
+    expect.objectContaining({ token: "secret" }),
+  );
+});
+
+it("shows a login button in development", async () => {
+  api.setupStatus.mockResolvedValue({ open: false, development: true });
+
+  await open();
+  expect(entryButton()?.textContent).toBe("Log In");
+
+  await press('[role="toolbar"] button');
+  expect(title()).toBe("Log in to Overnote");
+});
+
+it("shows a login button on a live site to a browser that has logged in", async () => {
+  api.current.mockResolvedValue(admin);
+  await open();
+  dispose();
+  document.body.innerHTML = "";
+
+  api.current.mockResolvedValue(null);
+  await open();
+
+  expect(title()).toBeUndefined();
+  expect(entryButton()?.textContent).toBe("Log In");
+});
