@@ -10,6 +10,7 @@ import {
   clearOvernoteLink,
   isOvernoteLink,
   onOvernoteLink,
+  reviewToken,
   setupToken,
 } from "./overnote-link";
 
@@ -18,6 +19,7 @@ export const createSession = () => {
   const [author, setAuthor] = createSignal<Author>();
   const [screen, setScreen] = createSignal<AccountScreen>();
   const [entry, setEntry] = createSignal<AccountEntry>();
+  const [welcome, setWelcome] = createSignal(false);
 
   // Kept here because closing the card takes it out of the address.
   let token: string | undefined;
@@ -27,6 +29,20 @@ export const createSession = () => {
     if (current && !isReviewer(current)) rememberLogin();
     setAuthor(current ?? undefined);
     return current;
+  };
+
+  /** Lets a reviewer in with their link, and answers who is logged in then. */
+  const openReviewLink = async (link: string, current: Author | null) => {
+    // A team login comes first on the server too.
+    const isTeam = current && !isReviewer(current);
+    const reviewer = isTeam ? null : await sessionApi.openReviewLink(link);
+    clearOvernoteLink();
+    if (!reviewer) return current;
+
+    setAuthor(reviewer);
+    setScreen(undefined);
+    setWelcome(reviewer.id !== current?.id);
+    return reviewer;
   };
 
   const findEntry = async (): Promise<AccountEntry | undefined> => {
@@ -42,12 +58,16 @@ export const createSession = () => {
 
   const start = async () => {
     try {
-      if (await loadAuthor()) return;
+      const link = reviewToken();
+      let current = await loadAuthor();
+      if (link) current = await openReviewLink(link, current);
+      if (current) return;
 
       token = setupToken() ?? token;
       const found = await findEntry();
       setEntry(found);
-      if (found === "setup" || isOvernoteLink()) setScreen(found);
+      if (link) setScreen("dead-link");
+      else if (found === "setup" || isOvernoteLink()) setScreen(found);
     } catch (error) {
       console.warn("[Overnote] Failed to check who is logged in:", error);
     }
@@ -66,6 +86,7 @@ export const createSession = () => {
 
     const current = await sessionApi.current();
     if (!current) {
+      setWelcome(false);
       // Reviewers have no password. They come back through their own link.
       if (isReviewer(before)) setEntry(await findEntry());
       else showLogin();
@@ -133,6 +154,8 @@ export const createSession = () => {
     author,
     screen,
     entry,
+    welcome,
+    endWelcome: () => setWelcome(false),
     open: () => setScreen(entry()),
     logIn,
     setUp,
