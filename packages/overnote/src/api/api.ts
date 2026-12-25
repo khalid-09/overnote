@@ -5,6 +5,7 @@ import { InvitesApi } from "./invites";
 import { PasswordResetsApi } from "./password-resets";
 import { ReviewerSessionApi } from "./reviewer-session";
 import { ReviewersApi } from "./reviewers";
+import { SessionApi } from "./session";
 import { SetupApi } from "./setup";
 import { SystemApi } from "./system";
 
@@ -16,4 +17,5 @@ export class OvernoteApi extends HttpApi.make("overnote")
   .add(PasswordResetsApi)
   .add(ReviewersApi)
   .add(ReviewerSessionApi)
+  .add(SessionApi)
   .prefix("/api/overnote") {}

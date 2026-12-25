@@ -12,9 +12,12 @@ import { InvitesHandlers } from "./handlers/invites";
 import { PasswordResetsHandlers } from "./handlers/password-resets";
 import { ReviewerSessionHandlers } from "./handlers/reviewer-session";
 import { ReviewersHandlers } from "./handlers/reviewers";
+import { SessionHandlers } from "./handlers/session";
 import { SetupHandlers } from "./handlers/setup";
+import { SignedInLive } from "./handlers/signed-in";
 import { SystemHandlers } from "./handlers/system";
 import { Auth } from "./services/auth";
+import { Authors } from "./services/authors";
 import { Comments } from "./services/comments";
 import { Invites } from "./services/invites";
 import { LinkTokens } from "./services/link-tokens";
@@ -31,8 +34,10 @@ const ApiLive = HttpApiBuilder.layer(OvernoteApi).pipe(
     PasswordResetsHandlers,
     ReviewersHandlers,
     ReviewerSessionHandlers,
+    SessionHandlers,
   ]),
-  Layer.provide(AdminOnlyLive),
+  Layer.provide([AdminOnlyLive, SignedInLive]),
+  Layer.provide(Authors.layer),
   Layer.provide([
     Comments.layer,
     Setup.layer,
