@@ -7,11 +7,16 @@ import { postgresAdapter } from "../src/core/postgres-adapter";
 import { CommentId } from "../src/domain/comment";
 import { CommentNotFound } from "../src/domain/comment-errors";
 import { Database } from "../src/server/db/database";
+import { AdminOnlyLive } from "../src/server/handlers/admin-only";
 import { CommentsHandlers } from "../src/server/handlers/comments";
+import { Auth } from "../src/server/services/auth";
 import { Comments } from "../src/server/services/comments";
 
-const HandlersLayer = CommentsHandlers.pipe(
-  Layer.provide(Comments.layer),
+const HandlersLayer = Layer.merge(CommentsHandlers, AdminOnlyLive).pipe(
+  Layer.provide([
+    Comments.layer,
+    Auth.layer("a-secret-only-the-tests-ever-use"),
+  ]),
   Layer.provide(
     Database.layer(postgresAdapter({ url: process.env["DATABASE_URL"] ?? "" })),
   ),
