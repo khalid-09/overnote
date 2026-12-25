@@ -10,6 +10,16 @@ export type ServerAnchor = CreateComment["anchor"];
 
 export type Anchor = { element: Element; x: number; y: number };
 
+export type Login = { email: string; password: string };
+
+export type LoginResult = "done" | "wrong" | "too-many";
+
+/** What the button opens while nobody is logged in. */
+export type AccountEntry = "setup" | "login";
+
+/** The card that stands in for the toolbar while nobody is logged in. */
+export type AccountScreen = AccountEntry | "created" | "dead-link";
+
 /** A comment being written, with its anchor as it will be saved. */
 export type Draft = { anchor: Anchor; saved: ServerAnchor };
 
