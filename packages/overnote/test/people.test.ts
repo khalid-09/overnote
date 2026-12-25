@@ -501,6 +501,23 @@ describe("reviewers", () => {
     });
   });
 
+  it("counts loading a page as a visit, not only opening the link", async () => {
+    const { id, token } = await addReviewer("Returning");
+    const { cookie } = await openLink(token);
+    await database.query(
+      "update overnote.reviewers set last_seen_at = null where id = $1",
+      [id],
+    );
+
+    await currentAuthor(cookie);
+
+    const [row] = await database.query(
+      "select last_seen_at from overnote.reviewers where id = $1",
+      [id],
+    );
+    expect(row.last_seen_at).not.toBeNull();
+  });
+
   it("keeps the cookie away from page scripts, and clears it", async () => {
     const { token } = await addReviewer("Cookie");
 
