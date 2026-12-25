@@ -10,6 +10,8 @@
     "oxlint": "oxlint --type-aware",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "db:reset": "pnpm --filter overnote db:reset",
+    "db:studio": "pnpm --filter overnote db:studio",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "turbo run build --filter=overnote && changeset publish"
