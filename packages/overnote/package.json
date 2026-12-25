@@ -40,6 +40,7 @@
     "build": "tsdown",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:reset": "node scripts/db-reset.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "tsdown --watch",
     "test": "vitest run",
