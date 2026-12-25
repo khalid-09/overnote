@@ -8,6 +8,9 @@ export const roleLabel = (author: Author): string =>
     Reviewer: () => "Reviewer",
   });
 
+export const firstName = (name: string): string =>
+  name.trim().split(/\s+/)[0] ?? "";
+
 /** The first letters of a person's first and last names. */
 export const initials = (name: string): string => {
   const words = name.trim().split(/\s+/);
