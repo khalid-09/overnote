@@ -59,3 +59,11 @@ export class EmailTaken extends Schema.TaggedError<EmailTaken>()(
 ) {
   override readonly [ErrorReporter.ignore] = true;
 }
+
+export class ReviewerNotFound extends Schema.TaggedError<ReviewerNotFound>()(
+  "ReviewerNotFound",
+  {},
+  { httpApiStatus: 404 },
+) {
+  override readonly [ErrorReporter.ignore] = true;
+}
