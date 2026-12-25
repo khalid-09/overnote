@@ -32,10 +32,12 @@ const call = async (
     }),
   );
   const text = await response.text();
+  const setCookie = response.headers.get("set-cookie") ?? "";
   return {
     status: response.status,
     json: text ? JSON.parse(text) : null,
-    cookie: response.headers.get("set-cookie")?.split(";")[0] ?? "",
+    setCookie,
+    cookie: setCookie.split(";")[0] ?? "",
   };
 };
 
@@ -61,6 +63,15 @@ const resetJon = async () => {
   const body = { userId: jon.id };
   return (await call("POST", "/password-resets", body, admin)).json;
 };
+
+const addReviewer = async (name: string) =>
+  (await call("POST", "/reviewers", { name }, admin)).json;
+
+const openLink = (token: string) =>
+  call("POST", "/reviewer-session", { token });
+
+const whoAmI = (cookie: string) =>
+  call("GET", "/reviewer-session", undefined, cookie);
 
 beforeAll(async () => {
   database = await createTemporaryDatabase();
@@ -215,6 +226,11 @@ describe("admin only", () => {
     ["POST", "/invites", { name: "Eve", role: "admin" }],
     ["DELETE", `/invites/${crypto.randomUUID()}`, undefined],
     ["POST", "/password-resets", { userId: crypto.randomUUID() }],
+    ["GET", "/reviewers", undefined],
+    ["POST", "/reviewers", { name: "Eve" }],
+    ["PATCH", `/reviewers/${crypto.randomUUID()}`, { name: "Eve" }],
+    ["POST", `/reviewers/${crypto.randomUUID()}/new-link`, undefined],
+    ["POST", `/reviewers/${crypto.randomUUID()}/turn-off`, undefined],
   ])("%s %s", async (method, path, body) => {
     const member = (await logIn("jon")).cookie;
 
@@ -304,5 +320,137 @@ describe("password resets", () => {
     const response = await call("POST", "/password-resets", body, admin);
 
     expect(response.status).toBe(404);
+  });
+});
+
+describe("reviewers", () => {
+  it("opens a personal link, then remembers the browser", async () => {
+    const { id, token, lastSeenAt } = await addReviewer("Maya Rao");
+    expect(lastSeenAt).toBeNull();
+
+    const opened = await openLink(token);
+    const back = await whoAmI(opened.cookie);
+    const listed = await call("GET", "/reviewers", undefined, admin);
+
+    expect(opened.json).toEqual({ id, name: "Maya Rao" });
+    expect(back.json).toEqual({ id, name: "Maya Rao" });
+    expect(listed.json).toEqual([
+      { id, name: "Maya Rao", token, lastSeenAt: expect.any(String) },
+    ]);
+  });
+
+  it("keeps the cookie away from page scripts, and clears it", async () => {
+    const { token } = await addReviewer("Cookie");
+
+    const opened = await openLink(token);
+    const ended = await call("DELETE", "/reviewer-session");
+
+    expect(opened.setCookie).toContain("HttpOnly");
+    expect(opened.setCookie).toContain("SameSite=Lax");
+    expect(opened.setCookie).toContain("Path=/api/overnote");
+    expect(ended.status).toBe(204);
+    expect(ended.setCookie).toMatch(
+      /^overnote\.reviewer=;.*(Max-Age=0|Expires=Thu, 01 Jan 1970)/,
+    );
+  });
+
+  it("keeps the same link after a rename", async () => {
+    const { id, token } = await addReviewer("Pria");
+
+    const renamed = await call(
+      "PATCH",
+      `/reviewers/${id}`,
+      { name: "Priya Shah" },
+      admin,
+    );
+
+    expect(renamed.json).toMatchObject({ name: "Priya Shah", token });
+    expect((await openLink(token)).json.name).toBe("Priya Shah");
+  });
+
+  it("ends the old link and its browsers when a new one is made", async () => {
+    const { id, token } = await addReviewer("Renewed");
+    const { cookie } = await openLink(token);
+
+    const renewed = await call(
+      "POST",
+      `/reviewers/${id}/new-link`,
+      undefined,
+      admin,
+    );
+
+    expect((await openLink(token)).status).toBe(404);
+    expect((await whoAmI(cookie)).status).toBe(401);
+    expect((await openLink(renewed.json.token)).status).toBe(200);
+  });
+
+  it("stops everything once turned off, until there is a new link", async () => {
+    const { id, token } = await addReviewer("Off");
+    const { cookie } = await openLink(token);
+
+    const off = await call(
+      "POST",
+      `/reviewers/${id}/turn-off`,
+      undefined,
+      admin,
+    );
+    expect(off.json.token).toBeNull();
+    expect((await openLink(token)).status).toBe(404);
+    expect((await whoAmI(cookie)).status).toBe(401);
+
+    const on = await call(
+      "POST",
+      `/reviewers/${id}/new-link`,
+      undefined,
+      admin,
+    );
+    expect((await openLink(token)).status).toBe(404);
+    expect((await openLink(on.json.token)).status).toBe(200);
+  });
+
+  it("refuses made-up links", async () => {
+    const maya = await addReviewer("Maya");
+    const priya = await addReviewer("Priya");
+    const [, signature] = maya.token.split(".");
+
+    const statuses = await Promise.all(
+      [
+        "wrong",
+        maya.id,
+        `${maya.id}.`,
+        `${priya.id}.${signature}`,
+        `${maya.token}x`,
+        `${crypto.randomUUID()}.${signature}`,
+      ].map(async (token) => (await openLink(token)).status),
+    );
+
+    expect(statuses).toEqual([404, 404, 404, 404, 404, 404]);
+    expect((await whoAmI("")).status).toBe(401);
+    expect((await whoAmI("overnote.reviewer=wrong")).status).toBe(401);
+  });
+
+  it("never stores the link", async () => {
+    const { token } = await addReviewer("Stored");
+
+    const rows = await database.query("select * from overnote.reviewers");
+
+    expect(JSON.stringify(rows)).not.toContain(token.split(".")[1]);
+  });
+
+  it("gives a reviewer no admin access, and 404 for an unknown one", async () => {
+    const { token } = await addReviewer("Curious");
+    const { cookie } = await openLink(token);
+    const id = crypto.randomUUID();
+
+    const asReviewer = await call("GET", "/reviewers", undefined, cookie);
+    const unknown = await call(
+      "PATCH",
+      `/reviewers/${id}`,
+      { name: "Nobody" },
+      admin,
+    );
+
+    expect(asReviewer.status).toBe(401);
+    expect(unknown.status).toBe(404);
   });
 });
