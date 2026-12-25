@@ -18,6 +18,8 @@ const clientLayer = ({ url }: PostgresAdapter) => {
 
 type Client = Effect.Success<ReturnType<typeof makeWithDefaults>>;
 
+export type Transaction = Parameters<Parameters<Client["transaction"]>[0]>[0];
+
 export class Database extends Context.Service<
   Database,
   {
