@@ -1,6 +1,8 @@
 import {
   Menu as MenuPrimitive,
   MenuContent as MenuContentPrimitive,
+  MenuGroup as MenuGroupPrimitive,
+  MenuGroupLabel as MenuGroupLabelPrimitive,
   MenuItem as MenuItemPrimitive,
   MenuSeparator as MenuSeparatorPrimitive,
   MenuTrigger as MenuTriggerPrimitive,
@@ -32,6 +34,23 @@ function DropdownMenuContent(
         "w-44 cursor-default rounded-lg border border-border bg-popover p-1 font-sans shadow-md",
         props.class,
       )}
+      {...omit(props, "class")}
+    />
+  );
+}
+
+function DropdownMenuGroup(props: ComponentProps<typeof MenuGroupPrimitive>) {
+  return <MenuGroupPrimitive {...props} />;
+}
+
+function DropdownMenuLabel(
+  props: Omit<ComponentProps<typeof MenuGroupLabelPrimitive>, "class"> & {
+    class?: string;
+  },
+) {
+  return (
+    <MenuGroupLabelPrimitive
+      class={cn("px-2 pbs-1.5 pbe-2", props.class)}
       {...omit(props, "class")}
     />
   );
@@ -71,7 +90,9 @@ function DropdownMenuSeparator(
 export {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 };
