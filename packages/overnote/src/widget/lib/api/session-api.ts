@@ -37,6 +37,18 @@ export const sessionApi = {
     );
   },
 
+  /** Logs a reviewer in with their link. Answers `null` when it is dead. */
+  openReviewLink: (token: string) => {
+    return runtime.runPromise(
+      ApiClient.use((client) =>
+        client.reviewerSession.start({ payload: { token } }),
+      ).pipe(
+        Effect.map((reviewer) => Author.cases.Reviewer.make(reviewer)),
+        Effect.catchTag("LinkNotFound", () => Effect.succeed(null)),
+      ),
+    );
+  },
+
   logIn: (login: Login): Promise<LoginResult> => {
     return runtime.runPromise(
       postToAuth("/sign-in/email", login).pipe(
