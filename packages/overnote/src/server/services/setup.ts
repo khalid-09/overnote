@@ -12,6 +12,7 @@ export class Setup extends Context.Service<
   {
     /** Whether anyone here can create the first account. */
     readonly isOpen: Effect.Effect<boolean>;
+    readonly isDevelopment: boolean;
     /** Creates the first admin. Works once. */
     create(input: CreateFirstAdmin): Effect.Effect<void, SetupClosed>;
   }
@@ -70,7 +71,7 @@ export class Setup extends Context.Service<
         }),
       );
 
-      return Setup.of({ isOpen, create });
+      return Setup.of({ isOpen, isDevelopment, create });
     }),
   );
 }

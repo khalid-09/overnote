@@ -11,7 +11,9 @@ export const SetupHandlers = HttpApiBuilder.group(
 
     return handlers
       .handle("status", () =>
-        setup.isOpen.pipe(Effect.map((open) => ({ open }))),
+        setup.isOpen.pipe(
+          Effect.map((open) => ({ open, development: setup.isDevelopment })),
+        ),
       )
       .handle("create", ({ payload }) => setup.create(payload));
   }),
