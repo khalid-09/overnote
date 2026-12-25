@@ -1,0 +1,71 @@
+import { Effect } from "effect";
+import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import { Author } from "../../../domain/author";
+import type { CreateFirstAdmin } from "../../../domain/setup";
+import type { Login, LoginResult } from "../../types";
+import { ApiClient } from "./api-client";
+import { runtime } from "./runtime";
+
+// Better Auth serves these two itself, so they aren't part of the typed API.
+const postToAuth = (path: string, body: unknown) =>
+  HttpClientRequest.post(`${location.origin}/api/overnote/auth${path}`).pipe(
+    HttpClientRequest.bodyJsonUnsafe(body),
+    HttpClient.execute,
+  );
+
+export const sessionApi = {
+  /** Who this browser is logged in as, or `null` for a stranger. */
+  current: () => {
+    return runtime.runPromise(
+      ApiClient.use((client) => client.session.current()).pipe(
+        Effect.map(({ author }) => author),
+      ),
+    );
+  },
+
+  setupStatus: () => {
+    return runtime.runPromise(ApiClient.use((client) => client.setup.status()));
+  },
+
+  /** Creates the first admin. Answers false when there's an account already. */
+  createFirstAdmin: (input: CreateFirstAdmin) => {
+    return runtime.runPromise(
+      ApiClient.use((client) => client.setup.create({ payload: input })).pipe(
+        Effect.as(true),
+        Effect.catchTag("SetupClosed", () => Effect.succeed(false)),
+      ),
+    );
+  },
+
+  logIn: (login: Login): Promise<LoginResult> => {
+    return runtime.runPromise(
+      postToAuth("/sign-in/email", login).pipe(
+        Effect.flatMap(
+          HttpClientResponse.matchStatus({
+            // Better Auth answers 400 to an email it wouldn't accept.
+            400: () => Effect.succeed("wrong" as const),
+            401: () => Effect.succeed("wrong" as const),
+            429: () => Effect.succeed("too-many" as const),
+            orElse: (response) =>
+              HttpClientResponse.filterStatusOk(response).pipe(
+                Effect.as("done" as const),
+              ),
+          }),
+        ),
+      ),
+    );
+  },
+
+  logOut: (author: Author) => {
+    return runtime.runPromise(
+      Author.match(author, {
+        User: () =>
+          postToAuth("/sign-out", {}).pipe(
+            Effect.flatMap(HttpClientResponse.filterStatusOk),
+            Effect.asVoid,
+          ),
+        Reviewer: () => ApiClient.use((client) => client.reviewerSession.end()),
+      }),
+    );
+  },
+};
