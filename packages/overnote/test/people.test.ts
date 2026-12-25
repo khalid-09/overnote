@@ -222,6 +222,31 @@ describe("admin only", () => {
     expect((await call(method, path, body, member)).status).toBe(403);
   });
 
+  it("leaves refusals out of the site's logs", async () => {
+    const member = (await logIn("jon")).cookie;
+    const { token } = await invite();
+    const id = crypto.randomUUID();
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+
+    const refusals = [
+      await call("GET", "/invites"),
+      await call("GET", "/invites", undefined, member),
+      await call("POST", "/setup", account("eve")),
+      await call("POST", "/invites/preview", { token: "wrong" }),
+      await call("POST", "/invites/accept", { ...account("jon"), token }),
+      await call("DELETE", `/invites/${id}`, undefined, admin),
+      await call("POST", "/password-resets", { userId: id }, admin),
+      await call("DELETE", `/comments/${id}`),
+    ];
+    const lines = log.mock.calls.flat().map(String);
+    log.mockRestore();
+
+    expect(refusals.map(({ status }) => status)).toEqual([
+      401, 403, 403, 404, 409, 404, 404, 404,
+    ]);
+    expect(lines).toEqual([]);
+  });
+
   it("refuses a removed admin whose cookie is still valid", async () => {
     await database.query(
       "update overnote.users set disabled_at = now() where role = 'admin'",
