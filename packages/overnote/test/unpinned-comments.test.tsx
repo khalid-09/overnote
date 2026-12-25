@@ -36,7 +36,14 @@ let dispose = () => {};
 const startCommenting = () => {
   const root = document.body.appendChild(document.createElement("div"));
   dispose = render(
-    () => <OvernoteToolbar author={maya} onLogOut={async () => {}} />,
+    () => (
+      <OvernoteToolbar
+        author={maya}
+        welcome={false}
+        onWelcomeEnd={() => {}}
+        onLogOut={async () => {}}
+      />
+    ),
     root,
   );
   root.querySelector<HTMLElement>('[aria-keyshortcuts="C"]')?.click();

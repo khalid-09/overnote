@@ -21,7 +21,14 @@ let dispose = () => {};
 const startCommenting = () => {
   const root = document.body.appendChild(document.createElement("div"));
   dispose = render(
-    () => <OvernoteToolbar author={maya} onLogOut={async () => {}} />,
+    () => (
+      <OvernoteToolbar
+        author={maya}
+        welcome={false}
+        onWelcomeEnd={() => {}}
+        onLogOut={async () => {}}
+      />
+    ),
     root,
   );
   root.querySelector<HTMLElement>('[aria-keyshortcuts="C"]')?.click();
@@ -71,7 +78,14 @@ it("still turns comment mode on after comments fail to load", async () => {
   const logged = vi.spyOn(console, "warn").mockImplementation(() => {});
   const root = document.body.appendChild(document.createElement("div"));
   dispose = render(
-    () => <OvernoteToolbar author={maya} onLogOut={async () => {}} />,
+    () => (
+      <OvernoteToolbar
+        author={maya}
+        welcome={false}
+        onWelcomeEnd={() => {}}
+        onLogOut={async () => {}}
+      />
+    ),
     root,
   );
   await vi.waitFor(() => expect(logged).toHaveBeenCalledOnce());

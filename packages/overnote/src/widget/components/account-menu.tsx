@@ -17,12 +17,16 @@ import { ToolbarButton } from "./ui/toolbar";
 
 type AccountMenuProps = {
   author: Author;
+  onOpen: () => void;
   onLogOut: () => Promise<void>;
 };
 
 function AccountMenu(props: AccountMenuProps) {
   return (
     <DropdownMenu
+      onOpenChange={(open) => {
+        if (open) props.onOpen();
+      }}
       onAction={(value) => {
         if (value === "log-out") void props.onLogOut();
       }}

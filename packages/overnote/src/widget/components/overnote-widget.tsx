@@ -13,6 +13,8 @@ function OvernoteWidget() {
     author,
     screen,
     entry,
+    welcome,
+    endWelcome,
     open,
     logIn,
     setUp,
@@ -71,7 +73,14 @@ function OvernoteWidget() {
         </Switch>
       }
     >
-      {(current) => <OvernoteToolbar author={current()} onLogOut={logOut} />}
+      {(current) => (
+        <OvernoteToolbar
+          author={current()}
+          welcome={welcome()}
+          onWelcomeEnd={endWelcome}
+          onLogOut={logOut}
+        />
+      )}
     </Show>
   );
 }

@@ -16,9 +16,13 @@ import CommentPin from "./comment-pin";
 import CommentToggle from "./comment-toggle";
 import { Toolbar, ToolbarSeparator } from "./ui/toolbar";
 import UnpinnedComments from "./unpinned-comments";
+import WelcomeCard from "./welcome-card";
 
 type OvernoteToolbarProps = {
   author: Author;
+  /** Whether to greet a reviewer who just opened their link. */
+  welcome: boolean;
+  onWelcomeEnd: () => void;
   onLogOut: () => Promise<void>;
 };
 
@@ -63,6 +67,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
     setInstant(fromKeyboard);
     setCommenting(on);
+    props.onWelcomeEnd();
     if (on) {
       setRefused(false);
       // Finds the elements that appeared since the comments were loaded.
@@ -152,6 +157,13 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
         refused={refused()}
         instant={instant()}
       />
+      <Show when={props.welcome}>
+        <WelcomeCard
+          name={props.author.name}
+          onStart={() => changeCommenting(true, false)}
+          onClose={props.onWelcomeEnd}
+        />
+      </Show>
       <Toolbar
         ref={setToolbar}
         aria-label="Overnote"
@@ -177,7 +189,11 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
           </Loading>
         </Show>
         <ToolbarSeparator />
-        <AccountMenu author={props.author} onLogOut={props.onLogOut} />
+        <AccountMenu
+          author={props.author}
+          onOpen={props.onWelcomeEnd}
+          onLogOut={props.onLogOut}
+        />
       </Toolbar>
     </>
   );
