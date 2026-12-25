@@ -27,7 +27,9 @@ export class Reviewers extends Context.Service<
     /** Ends the old link. Also turns a turned-off reviewer back on. */
     renewLink(id: ReviewerId): Effect.Effect<Reviewer, ReviewerNotFound>;
     turnOff(id: ReviewerId): Effect.Effect<Reviewer, ReviewerNotFound>;
-    /** Finds who a link belongs to, and records that they were here. */
+    /** Finds who a link belongs to. */
+    find(token: string): Effect.Effect<ReviewerIdentity, LinkNotFound>;
+    /** Like `find`, and records that they were here. */
     visit(token: string): Effect.Effect<ReviewerIdentity, LinkNotFound>;
   }
 >()("overnote/server/services/Reviewers") {
@@ -114,10 +116,10 @@ export class Reviewers extends Context.Service<
         return yield* change(id, { disabledAt: yield* DateTime.nowAsDate });
       });
 
-      const visit = Effect.fn("Reviewers.visit")(
+      const find = Effect.fn("Reviewers.find")(
         function* (token: string) {
-          const db = yield* database.client;
           const id = yield* Effect.fromOption(decodeId(token.split(".")[0]));
+          const db = yield* database.client;
 
           const row = yield* db
             .select()
@@ -131,18 +133,33 @@ export class Reviewers extends Context.Service<
           const current = yield* tokens.reviewer(row.id, row.linkVersion);
           if (!tokens.isSame(token, current)) return yield* new LinkNotFound();
 
-          yield* db
-            .update(reviewers)
-            .set({ lastSeenAt: yield* DateTime.nowAsDate })
-            .where(eq(reviewers.id, id))
-            .pipe(Effect.orDie);
-
           return { id, name: row.name };
         },
         Effect.catchTag("NoSuchElementError", () => new LinkNotFound()),
       );
 
-      return Reviewers.of({ list, create, rename, renewLink, turnOff, visit });
+      const visit = Effect.fn("Reviewers.visit")(function* (token: string) {
+        const db = yield* database.client;
+        const reviewer = yield* find(token);
+
+        yield* db
+          .update(reviewers)
+          .set({ lastSeenAt: yield* DateTime.nowAsDate })
+          .where(eq(reviewers.id, reviewer.id))
+          .pipe(Effect.orDie);
+
+        return reviewer;
+      });
+
+      return Reviewers.of({
+        list,
+        create,
+        rename,
+        renewLink,
+        turnOff,
+        find,
+        visit,
+      });
     }),
   );
 }
