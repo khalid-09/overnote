@@ -29,7 +29,9 @@ export class Reviewers extends Context.Service<
     turnOff(id: ReviewerId): Effect.Effect<Reviewer, ReviewerNotFound>;
     /** Finds who a link belongs to. */
     find(token: string): Effect.Effect<ReviewerIdentity, LinkNotFound>;
-    /** Like `find`, and records that they were here. */
+    /** Records that a reviewer was here. */
+    recordVisit(id: ReviewerId): Effect.Effect<void>;
+    /** Finds who a link belongs to, and records their visit. */
     visit(token: string): Effect.Effect<ReviewerIdentity, LinkNotFound>;
   }
 >()("overnote/server/services/Reviewers") {
@@ -138,18 +140,21 @@ export class Reviewers extends Context.Service<
         Effect.catchTag("NoSuchElementError", () => new LinkNotFound()),
       );
 
-      const visit = Effect.fn("Reviewers.visit")(function* (token: string) {
+      const recordVisit = Effect.fn("Reviewers.recordVisit")(function* (
+        id: ReviewerId,
+      ) {
         const db = yield* database.client;
-        const reviewer = yield* find(token);
 
         yield* db
           .update(reviewers)
           .set({ lastSeenAt: yield* DateTime.nowAsDate })
-          .where(eq(reviewers.id, reviewer.id))
+          .where(eq(reviewers.id, id))
           .pipe(Effect.orDie);
-
-        return reviewer;
       });
+
+      const visit = Effect.fn("Reviewers.visit")((token: string) =>
+        find(token).pipe(Effect.tap(({ id }) => recordVisit(id))),
+      );
 
       return Reviewers.of({
         list,
@@ -158,6 +163,7 @@ export class Reviewers extends Context.Service<
         renewLink,
         turnOff,
         find,
+        recordVisit,
         visit,
       });
     }),
