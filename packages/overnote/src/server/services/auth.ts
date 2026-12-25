@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import type { PgRemoteDatabase } from "drizzle-orm/pg-proxy";
 import { Context, Effect, Layer, Option } from "effect";
 import { MAX_PASSWORD, MIN_PASSWORD } from "../../domain/limits";
-import { UserId, type User } from "../../domain/person";
+import { Role, UserId, type User } from "../../domain/person";
 import { SecretMissing } from "../auth-errors";
 import { Database } from "../db/database";
 import { makePromiseClient } from "../db/promise-client";
@@ -49,7 +49,7 @@ const makeBetterAuth = (db: PgRemoteDatabase, secret: string) =>
     user: {
       additionalFields: {
         role: {
-          type: ["admin", "member"],
+          type: [...Role.literals],
           input: false,
           defaultValue: "member",
         },
