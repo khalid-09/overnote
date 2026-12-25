@@ -10,6 +10,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { Role } from "../../domain/person";
 
 // Its own schema, so the tables never collide with the app's.
 export const overnoteSchema = pgSchema("overnote");
@@ -23,9 +24,7 @@ export const users = overnoteSchema.table("users", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
-  role: text("role", { enum: ["admin", "member"] })
-    .notNull()
-    .default("member"),
+  role: text("role", { enum: Role.literals }).notNull().default("member"),
   // Removed people keep their row, so their comments keep a name.
   disabledAt: timestamptz("disabled_at"),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
@@ -90,7 +89,7 @@ export const verifications = overnoteSchema.table(
 export const invites = overnoteSchema.table("invites", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
-  role: text("role", { enum: ["admin", "member"] }).notNull(),
+  role: text("role", { enum: Role.literals }).notNull(),
   invitedBy: uuid("invited_by")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
