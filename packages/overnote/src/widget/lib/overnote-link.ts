@@ -1,15 +1,22 @@
 const LOGIN = "#overnote";
 const SETUP = "#overnote=setup-";
+const REVIEW = "#overnote=review-";
 
-/** Whether the address asks to log in or set up, like `yoursite.com/#overnote`. */
+/** Whether the address is one of Overnote's links, like `yoursite.com/#overnote`. */
 export const isOvernoteLink = (): boolean =>
-  location.hash === LOGIN || location.hash.startsWith(SETUP);
+  location.hash === LOGIN ||
+  [SETUP, REVIEW].some((prefix) => location.hash.startsWith(prefix));
+
+const tokenAfter = (prefix: string): string | undefined =>
+  location.hash.startsWith(prefix)
+    ? location.hash.slice(prefix.length)
+    : undefined;
 
 /** The secret in a setup link, `#overnote=setup-<token>`. */
-export const setupToken = (): string | undefined =>
-  location.hash.startsWith(SETUP)
-    ? location.hash.slice(SETUP.length)
-    : undefined;
+export const setupToken = () => tokenAfter(SETUP);
+
+/** The secret in a reviewer's own link, `#overnote=review-<token>`. */
+export const reviewToken = () => tokenAfter(REVIEW);
 
 /** Takes the link out of the address, so its secret isn't copied or shared. */
 export const clearOvernoteLink = () => {
