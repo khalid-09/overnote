@@ -1,18 +1,41 @@
 import { assert, layer } from "@effect/vitest";
+import { eq } from "drizzle-orm";
 import { Effect, Layer } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiTest } from "effect/http-api";
 import { OvernoteApi } from "../src/api/api";
+import { CurrentAuthor, SignedIn } from "../src/api/signed-in";
 import { postgresAdapter } from "../src/core/postgres-adapter";
+import { Author } from "../src/domain/author";
 import { CommentId } from "../src/domain/comment";
 import { CommentNotFound } from "../src/domain/comment-errors";
+import { ReviewerId } from "../src/domain/reviewer";
 import { Database } from "../src/server/db/database";
+import { reviewers } from "../src/server/db/schema";
 import { AdminOnlyLive } from "../src/server/handlers/admin-only";
 import { CommentsHandlers } from "../src/server/handlers/comments";
 import { Auth } from "../src/server/services/auth";
 import { Comments } from "../src/server/services/comments";
 
+// Every request comes from one reviewer. Who may do what is in people.test.ts.
+const SignedInTest = Layer.effect(
+  SignedIn,
+  Effect.gen(function* () {
+    const db = yield* (yield* Database).client;
+    const id = ReviewerId.make(crypto.randomUUID());
+    const author = Author.cases.Reviewer.make({ id, name: "Maya" });
+
+    yield* Effect.acquireRelease(
+      db.insert(reviewers).values({ id, name: author.name }),
+      () => db.delete(reviewers).where(eq(reviewers.id, id)).pipe(Effect.orDie),
+    );
+
+    return SignedIn.of(Effect.provideService(CurrentAuthor, author));
+  }),
+);
+
 const HandlersLayer = Layer.merge(CommentsHandlers, AdminOnlyLive).pipe(
+  Layer.provideMerge(SignedInTest),
   Layer.provide([
     Comments.layer,
     Auth.layer("a-secret-only-the-tests-ever-use"),

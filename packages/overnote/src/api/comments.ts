@@ -7,6 +7,7 @@ import {
   UpdateComment,
 } from "../domain/comment";
 import { CommentNotFound } from "../domain/comment-errors";
+import { SignedIn } from "./signed-in";
 
 export class CommentsApi extends HttpApiGroup.make("comments")
   .add(
@@ -32,4 +33,5 @@ export class CommentsApi extends HttpApiGroup.make("comments")
       error: CommentNotFound,
     }),
   )
+  .middleware(SignedIn)
   .prefix("/comments") {}

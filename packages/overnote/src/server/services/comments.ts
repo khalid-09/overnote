@@ -1,5 +1,6 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
+import { Author, isAdmin } from "../../domain/author";
 import {
   CommentId,
   type Comment,
@@ -19,17 +20,32 @@ const toComment = (row: typeof comments.$inferSelect): Comment => ({
   editedAt: row.editedAt ? DateTime.fromDateUnsafe(row.editedAt) : null,
 });
 
+const authorColumns = (author: Author) =>
+  Author.match(author, {
+    User: ({ id }) => ({ userId: id }),
+    Reviewer: ({ id }) => ({ reviewerId: id }),
+  });
+
+const writtenBy = (author: Author) =>
+  Author.match(author, {
+    User: ({ id }) => eq(comments.userId, id),
+    Reviewer: ({ id }) => eq(comments.reviewerId, id),
+  });
+
 export class Comments extends Context.Service<
   Comments,
   {
     /** The comments on a page, oldest first. */
     list(path: string): Effect.Effect<ReadonlyArray<Comment>>;
-    create(input: CreateComment): Effect.Effect<Comment>;
+    create(author: Author, input: CreateComment): Effect.Effect<Comment>;
+    /** Changes the author's own comment. */
     update(
+      author: Author,
       id: CommentId,
       input: UpdateComment,
     ): Effect.Effect<Comment, CommentNotFound>;
-    remove(id: CommentId): Effect.Effect<void, CommentNotFound>;
+    /** Deletes the author's own comment, or anyone's for an admin. */
+    remove(author: Author, id: CommentId): Effect.Effect<void, CommentNotFound>;
   }
 >()("overnote/server/services/Comments") {
   static readonly layer = Layer.effect(
@@ -51,13 +67,14 @@ export class Comments extends Context.Service<
       });
 
       const create = Effect.fn("Comments.create")(function* (
+        author: Author,
         input: CreateComment,
       ) {
         const db = yield* database.client;
 
         const row = yield* db
           .insert(comments)
-          .values(input)
+          .values({ ...input, ...authorColumns(author) })
           .returning()
           .pipe(
             Effect.flatMap((rows) => Effect.fromNullishOr(rows[0])),
@@ -68,6 +85,7 @@ export class Comments extends Context.Service<
       });
 
       const update = Effect.fn("Comments.update")(function* (
+        author: Author,
         id: CommentId,
         input: UpdateComment,
       ) {
@@ -77,7 +95,7 @@ export class Comments extends Context.Service<
         const [row] = yield* db
           .update(comments)
           .set({ body: input.body, editedAt })
-          .where(eq(comments.id, id))
+          .where(and(eq(comments.id, id), writtenBy(author)))
           .returning()
           .pipe(Effect.orDie);
 
@@ -85,12 +103,16 @@ export class Comments extends Context.Service<
         return toComment(row);
       });
 
-      const remove = Effect.fn("Comments.remove")(function* (id: CommentId) {
+      const remove = Effect.fn("Comments.remove")(function* (
+        author: Author,
+        id: CommentId,
+      ) {
         const db = yield* database.client;
+        const allowed = isAdmin(author) ? undefined : writtenBy(author);
 
         const [row] = yield* db
           .delete(comments)
-          .where(eq(comments.id, id))
+          .where(and(eq(comments.id, id), allowed))
           .returning({ id: comments.id })
           .pipe(Effect.orDie);
 

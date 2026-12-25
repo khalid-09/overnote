@@ -1,5 +1,6 @@
 import { ErrorReporter, Schema } from "effect";
 
+/** The comment is gone, or it is someone else's. */
 export class CommentNotFound extends Schema.TaggedError<CommentNotFound>()(
   "CommentNotFound",
   {},

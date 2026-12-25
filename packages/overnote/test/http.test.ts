@@ -1,14 +1,48 @@
-import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { Effect, Layer, ManagedRuntime } from "effect";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { postgresAdapter } from "../src/core/postgres-adapter";
+import { Database } from "../src/server/db/database";
+import { reviewers } from "../src/server/db/schema";
 import { makeWebHandler } from "../src/server/handler";
+import { LinkTokens } from "../src/server/services/link-tokens";
+import { Reviewers } from "../src/server/services/reviewers";
 
 // These go through the real web handler, so they see the status codes a
 // browser would, which the typed test client in comments.test.ts can't.
 const secret = "a-secret-only-the-tests-ever-use";
 
-const handler = makeWebHandler({
-  db: postgresAdapter({ url: process.env["DATABASE_URL"] ?? "" }),
-  secret,
+const db = postgresAdapter({ url: process.env["DATABASE_URL"] ?? "" });
+
+const handler = makeWebHandler({ db, secret });
+
+const runtime = ManagedRuntime.make(
+  Reviewers.layer.pipe(
+    Layer.provideMerge(
+      Layer.merge(Database.layer(db), LinkTokens.layer(secret)),
+    ),
+  ),
+);
+
+let reviewer: Awaited<ReturnType<typeof createReviewer>>;
+
+const createReviewer = () =>
+  runtime.runPromise(
+    Reviewers.use((service) => service.create({ name: "Maya" })),
+  );
+
+beforeAll(async () => {
+  reviewer = await createReviewer();
+});
+
+afterAll(async () => {
+  await runtime.runPromise(
+    Effect.gen(function* () {
+      const client = yield* (yield* Database).client;
+      yield* client.delete(reviewers).where(eq(reviewers.id, reviewer.id));
+    }),
+  );
+  await runtime.dispose();
 });
 
 const unreachable = makeWebHandler({
@@ -22,7 +56,10 @@ const validComment = { path: "/page", body: "A note", anchor };
 const send = (method: string, path: string, body: string | null = null) =>
   new Request(`http://localhost/api/overnote${path}`, {
     method,
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      cookie: `overnote.reviewer=${reviewer.token}`,
+    },
     body,
   });
 
