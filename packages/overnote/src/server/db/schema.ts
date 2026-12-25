@@ -91,6 +91,9 @@ export const invites = overnoteSchema.table("invites", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   role: text("role", { enum: ["admin", "member"] }).notNull(),
+  invitedBy: uuid("invited_by")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull().unique(),
   expiresAt: timestamptz("expires_at").notNull(),
   createdAt: timestamptz("created_at").notNull().defaultNow(),

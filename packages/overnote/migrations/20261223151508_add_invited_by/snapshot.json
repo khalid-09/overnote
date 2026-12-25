@@ -1,0 +1,72 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "61035d28-63b9-436d-9d98-3e4171bc76e6",
+  "prevIds": ["1ac52c09-bbc7-465a-847a-0f16c9ff84ed"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "overnote", "invites", "invited_by"],
+      "writes": [
+        "s|col|overnote.invites.invited_by",
+        "n|col|overnote.invites.invited_by",
+        "e|col|overnote.invites.invited_by"
+      ],
+      "reads": ["n|tbl|overnote.invites", "n|sch|overnote"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "overnote", "invites"],
+      "writes": [
+        "s|fk|overnote.invites.invites_invited_by_users_id_fkey",
+        "n|fk|overnote.invites.invites_invited_by_users_id_fkey",
+        "e|fk|overnote.invites.invites_invited_by_users_id_fkey",
+        "n|con|overnote.invites.invites_invited_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|overnote.invites",
+        "n|sch|overnote",
+        "n|tbl|overnote.users",
+        "n|sch|overnote",
+        "n|col|overnote.invites.invited_by",
+        "n|col|overnote.users.id",
+        "e|uniqueness|overnote.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "invites",
+        "name": "invited_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "invites",
+        "name": "invites_invited_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": ["invited_by"],
+        "schemaTo": "overnote",
+        "tableTo": "users",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

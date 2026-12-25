@@ -1,0 +1,2 @@
+ALTER TABLE "overnote"."invites" ADD COLUMN "invited_by" uuid NOT NULL;--> statement-breakpoint
+ALTER TABLE "overnote"."invites" ADD CONSTRAINT "invites_invited_by_users_id_fkey" FOREIGN KEY ("invited_by") REFERENCES "overnote"."users"("id") ON DELETE CASCADE;
