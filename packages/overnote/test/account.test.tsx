@@ -1,6 +1,6 @@
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Author } from "../src/domain/author";
 import { UserId } from "../src/domain/person";
 import { ReviewerId } from "../src/domain/reviewer";
@@ -12,6 +12,7 @@ vi.mock("../src/widget/lib/api/session-api", () => ({
     current: vi.fn(),
     setupStatus: vi.fn(),
     createFirstAdmin: vi.fn(),
+    openReviewLink: vi.fn(),
     logIn: vi.fn(),
     logOut: vi.fn(),
   },
@@ -84,6 +85,9 @@ const press = async (selector: string) => {
 };
 
 const entryButton = () => toolbar()?.querySelector("button");
+
+const isCommenting = () =>
+  document.documentElement.hasAttribute("data-overnote-commenting");
 
 const logOut = async () => {
   await press('[aria-label^="Account:"]');
@@ -316,4 +320,92 @@ it("shows a login button on a live site to a browser that has logged in", async 
 
   expect(title()).toBeUndefined();
   expect(entryButton()?.textContent).toBe("Log In");
+});
+
+describe("a reviewer's link", () => {
+  const link = "#overnote=review-secret";
+  const welcome = "Hi Maya, tell us what you think";
+
+  it("lets them in, greets them and hides the secret", async () => {
+    api.openReviewLink.mockResolvedValue(reviewer);
+
+    await open(link);
+
+    expect(api.openReviewLink).toHaveBeenCalledWith("secret");
+    expect(title()).toBe(welcome);
+    expect(document.body.textContent).toContain("show as Maya Rao.");
+    expect(toolbar()).not.toBeNull();
+    expect(location.hash).toBe("");
+  });
+
+  it.each([
+    ["Start Commenting", '[role="dialog"] button'],
+    ["Comment", '[aria-keyshortcuts="C"]'],
+  ])("ends the greeting and starts commenting from %s", async (_name, at) => {
+    api.openReviewLink.mockResolvedValue(reviewer);
+    await open(link);
+
+    await press(at);
+
+    expect(title()).toBeUndefined();
+    expect(isCommenting()).toBe(true);
+  });
+
+  it("ends the greeting when the account menu opens in its place", async () => {
+    api.openReviewLink.mockResolvedValue(reviewer);
+    await open(link);
+
+    await press('[aria-label^="Account:"]');
+
+    expect(title()).toBeUndefined();
+    expect(isCommenting()).toBe(false);
+  });
+
+  it("doesn't greet the same reviewer again", async () => {
+    api.current.mockResolvedValue(reviewer);
+    api.openReviewLink.mockResolvedValue(reviewer);
+
+    await open(link);
+
+    expect(toolbar()).not.toBeNull();
+    expect(title()).toBeUndefined();
+    expect(location.hash).toBe("");
+  });
+
+  it("says when it's dead, and shows a stranger nothing after that", async () => {
+    api.openReviewLink.mockResolvedValue(null);
+    await open(link);
+    expect(title()).toBe("This link doesn't work anymore");
+
+    await press('[aria-label="Close"]');
+
+    expect(title()).toBeUndefined();
+    expect(toolbar()).toBeNull();
+  });
+
+  it("leaves a team login alone", async () => {
+    api.current.mockResolvedValue(admin);
+
+    await open(link);
+
+    expect(api.openReviewLink).not.toHaveBeenCalled();
+    expect(toolbar()).not.toBeNull();
+    expect(title()).toBeUndefined();
+    expect(location.hash).toBe("");
+  });
+
+  it("keeps the greeting for the reviewer, not whoever logs in next", async () => {
+    api.openReviewLink.mockResolvedValue(reviewer);
+    api.setupStatus.mockResolvedValue({ open: false, development: true });
+    await open(link);
+    await logOut();
+    await press('[role="toolbar"] button');
+
+    api.logIn.mockResolvedValue("done");
+    api.current.mockResolvedValue(admin);
+    await submit();
+
+    expect(toolbar()).not.toBeNull();
+    expect(title()).toBeUndefined();
+  });
 });
