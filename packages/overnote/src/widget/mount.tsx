@@ -1,4 +1,4 @@
-import OvernoteToolbar from "./components/overnote-toolbar";
+import OvernoteWidget from "./components/overnote-widget";
 import { render } from "@solidjs/web";
 import { COMMENT_CURSOR_CSS } from "./comment-cursor";
 import { HOST_ID, PRESS_EVENTS } from "./lib/constants";
@@ -34,7 +34,7 @@ export const mountOvernote = (): (() => void) => {
 
   document.head.append(pageStyle);
   document.body.append(host);
-  const dispose = render(() => <OvernoteToolbar />, shadow);
+  const dispose = render(() => <OvernoteWidget />, shadow);
 
   return () => {
     dispose();

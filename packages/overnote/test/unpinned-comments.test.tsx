@@ -3,6 +3,8 @@ import { DateTime, Schema } from "effect";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CommentId, type Comment } from "../src/domain/comment";
+import { Author } from "../src/domain/author";
+import { ReviewerId } from "../src/domain/reviewer";
 import OvernoteToolbar from "../src/widget/components/overnote-toolbar";
 import { commentsApi } from "../src/widget/lib/api/comments-api";
 
@@ -24,11 +26,19 @@ const comment = (body: string, minute: number, text: string): Comment => ({
 const older = comment("Shorter, please", 0, "");
 const newer = comment("Say what happens next", 1, "Start Free Trial");
 
+const maya = Author.cases.Reviewer.make({
+  id: ReviewerId.make("0b8f5c9e-1d8a-4f0e-9a57-3a1f0c6f2b11"),
+  name: "Maya Rao",
+});
+
 let dispose = () => {};
 
 const startCommenting = () => {
   const root = document.body.appendChild(document.createElement("div"));
-  dispose = render(() => <OvernoteToolbar />, root);
+  dispose = render(
+    () => <OvernoteToolbar author={maya} onLogOut={async () => {}} />,
+    root,
+  );
   root.querySelector<HTMLElement>('[aria-keyshortcuts="C"]')?.click();
   flush();
 };

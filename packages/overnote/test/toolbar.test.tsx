@@ -1,6 +1,8 @@
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
+import { Author } from "../src/domain/author";
+import { ReviewerId } from "../src/domain/reviewer";
 import OvernoteToolbar from "../src/widget/components/overnote-toolbar";
 import { commentsApi } from "../src/widget/lib/api/comments-api";
 
@@ -9,11 +11,19 @@ vi.mock("../src/widget/lib/api/comments-api", () => ({
   commentsApi: { list: vi.fn(() => new Promise(() => {})) },
 }));
 
+const maya = Author.cases.Reviewer.make({
+  id: ReviewerId.make("0b8f5c9e-1d8a-4f0e-9a57-3a1f0c6f2b11"),
+  name: "Maya Rao",
+});
+
 let dispose = () => {};
 
 const startCommenting = () => {
   const root = document.body.appendChild(document.createElement("div"));
-  dispose = render(() => <OvernoteToolbar />, root);
+  dispose = render(
+    () => <OvernoteToolbar author={maya} onLogOut={async () => {}} />,
+    root,
+  );
   root.querySelector<HTMLElement>('[aria-keyshortcuts="C"]')?.click();
   flush();
 };
@@ -60,7 +70,10 @@ it("still turns comment mode on after comments fail to load", async () => {
   vi.mocked(commentsApi.list).mockRejectedValueOnce(new Error("offline"));
   const logged = vi.spyOn(console, "warn").mockImplementation(() => {});
   const root = document.body.appendChild(document.createElement("div"));
-  dispose = render(() => <OvernoteToolbar />, root);
+  dispose = render(
+    () => <OvernoteToolbar author={maya} onLogOut={async () => {}} />,
+    root,
+  );
   await vi.waitFor(() => expect(logged).toHaveBeenCalledOnce());
 
   root.querySelector<HTMLElement>('[aria-keyshortcuts="C"]')?.click();

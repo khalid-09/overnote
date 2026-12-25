@@ -1,5 +1,6 @@
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { createEffect, createSignal, Loading, onSettled, Show } from "solid-js";
+import type { Author } from "../../domain/author";
 import type { CommentId } from "../../domain/comment";
 import { toServerAnchor } from "../lib/anchor";
 import { anchorAt } from "../lib/comment";
@@ -7,15 +8,21 @@ import { capturePageClicks } from "../lib/capture-page-clicks";
 import { onPageChange } from "../lib/on-page-change";
 import { createComments } from "../lib/create-comments";
 import type { Draft } from "../types";
+import AccountMenu from "./account-menu";
 import CommentHint from "./comment-hint";
 import CommentLayer from "./comment-layer";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
 import CommentToggle from "./comment-toggle";
-import { Toolbar } from "./ui/toolbar";
+import { Toolbar, ToolbarSeparator } from "./ui/toolbar";
 import UnpinnedComments from "./unpinned-comments";
 
-function OvernoteToolbar() {
+type OvernoteToolbarProps = {
+  author: Author;
+  onLogOut: () => Promise<void>;
+};
+
+function OvernoteToolbar(props: OvernoteToolbarProps) {
   const [commenting, setCommenting] = createSignal(false);
   // Keyboard changes skip animation: they're repeated all day.
   const [instant, setInstant] = createSignal(false);
@@ -169,6 +176,8 @@ function OvernoteToolbar() {
             />
           </Loading>
         </Show>
+        <ToolbarSeparator />
+        <AccountMenu author={props.author} onLogOut={props.onLogOut} />
       </Toolbar>
     </>
   );
