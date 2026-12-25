@@ -19,7 +19,12 @@ export class LinkTokens extends Context.Service<
     hash(token: string): Effect.Effect<string>;
     /** The setup link's token. It comes from the secret, so nothing is stored. */
     readonly setup: string;
-    isSetup(token: string): boolean;
+    /**
+     * A reviewer's link token. It is worked out from the row, so the link can be
+     * copied again without being stored.
+     */
+    reviewer(id: string, linkVersion: number): Effect.Effect<string>;
+    isSame(token: string, expected: string): boolean;
   }
 >()("overnote/server/services/LinkTokens") {
   static readonly layer = (secret: string) =>
@@ -42,14 +47,24 @@ export class LinkTokens extends Context.Service<
         });
 
         const key = yield* Mac.key(Mac.hmacSha256, encoder.encode(secret));
-        const setup = yield* mac
-          .sign(key, encoder.encode("overnote:setup"))
-          .pipe(Effect.map(Base64Url.encode));
+        const sign = (text: string) =>
+          mac
+            .sign(key, encoder.encode(text))
+            .pipe(Effect.map(Base64Url.encode), Effect.orDie);
 
-        const isSetup = (token: string) =>
-          Mac.timingSafeEqual(encoder.encode(token), encoder.encode(setup));
+        const setup = yield* sign("overnote:setup");
 
-        return LinkTokens.of({ create, hash, setup, isSetup });
+        const reviewer = Effect.fn("LinkTokens.reviewer")(
+          (id: string, linkVersion: number) =>
+            sign(`overnote:reviewer:${id}:${linkVersion}`).pipe(
+              Effect.map((signature) => `${id}.${signature}`),
+            ),
+        );
+
+        const isSame = (token: string, expected: string) =>
+          Mac.timingSafeEqual(encoder.encode(token), encoder.encode(expected));
+
+        return LinkTokens.of({ create, hash, setup, reviewer, isSame });
       }),
     ).pipe(Layer.provide(CryptoLive), Layer.orDie);
 }

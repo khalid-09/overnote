@@ -42,7 +42,7 @@ export class Setup extends Context.Service<
 
       const create = Effect.fn("Setup.create")(
         function* ({ token = "", ...account }: CreateFirstAdmin) {
-          if (!isDevelopment && !tokens.isSetup(token)) {
+          if (!isDevelopment && !tokens.isSame(token, tokens.setup)) {
             return yield* new SetupClosed();
           }
 
