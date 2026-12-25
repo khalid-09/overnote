@@ -5,18 +5,19 @@ Figma-style comments on your live website, installed into your own Next.js app.
 Press `C`, click anywhere on the page and leave a note. It stays pinned to that spot, and it's saved in your own Postgres database.
 
 > [!WARNING]
-> Overnote is in early development and not on npm yet. There is **no login**: while it is on, anyone who can open the site can read, add, edit and delete comments. That includes Vercel preview deployments, where it is on by default.
+> Overnote is in early development and not on npm yet. You can create the first admin and log in, but there are no screens for inviting anyone else yet.
 
 ## Features
 
 - Comment on any element or blank space
 - Pins that overlap group into one, with a list and previous/next navigation
 - Edit and delete, with a message when saving fails
+- Only people who are logged in can see or write comments
 - Keyboard shortcuts: `C` to comment, `Esc` to go back
 - Runs in a shadow root, so its styles and your site's don't collide
 - Self-hosted: the API is a route in your app and the data stays in your database
 
-Planned: login and invites, author names, replies and resolving.
+Planned: screens for invites, author names, replies and resolving.
 
 ## Usage
 
@@ -67,6 +68,12 @@ export default RootLayout;
 ```
 
 The tables are created on the first request, under an `overnote` schema.
+
+### First login
+
+In development, open your site and create the first admin. On a deployed site, open it once, then follow the setup link printed in the server log.
+
+On a deployed site the **Log In** button only shows in browsers that have logged in before. Anywhere else, add `#overnote` to the address to log in.
 
 ### When it's on
 
