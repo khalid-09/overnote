@@ -73,6 +73,18 @@ const openLink = (token: string) =>
 const whoAmI = (cookie: string) =>
   call("GET", "/reviewer-session", undefined, cookie);
 
+const currentAuthor = async (cookie: string) =>
+  (await call("GET", "/session", undefined, cookie)).json.author;
+
+const editComment = (id: string, cookie: string) =>
+  call("PATCH", `/comments/${id}`, { body: "Edited" }, cookie);
+
+const removeComment = (id: string, cookie: string) =>
+  call("DELETE", `/comments/${id}`, undefined, cookie);
+
+const reviewerCookie = async (name: string) =>
+  (await openLink((await addReviewer(name)).token)).cookie;
+
 beforeAll(async () => {
   database = await createTemporaryDatabase();
   handler = makeWebHandler({ db: postgresAdapter(database), secret });
@@ -89,7 +101,7 @@ describe("first admin", () => {
     const lines = log.mock.calls.flat().map(String);
     log.mockRestore();
 
-    expect(first.json).toEqual({ open: false });
+    expect(first.json).toEqual({ open: false, development: false });
     expect(lines.filter((line) => line.includes("#overnote="))).toHaveLength(1);
 
     const token = lines.join("\n").match(/setup-([\w-]+)/)?.[1];
@@ -132,9 +144,9 @@ describe("first admin", () => {
     handler = live;
     await empty.drop();
 
-    expect(before.json).toEqual({ open: true });
+    expect(before.json).toEqual({ open: true, development: true });
     expect(created.status).toBe(204);
-    expect(after.json).toEqual({ open: false });
+    expect(after.json).toEqual({ open: false, development: true });
     expect(again.status).toBe(403);
   });
 });
@@ -192,7 +204,7 @@ describe("invites", () => {
   it("stops working once expired or removed", async () => {
     const expired = await invite();
     await database.query(
-      "update overnote.invites set expires_at = now() where id = $1",
+      "update overnote.invites set expires_at = now() - interval '1 minute' where id = $1",
       [expired.id],
     );
     const removed = await invite();
@@ -252,7 +264,7 @@ describe("admin only", () => {
       await call("POST", "/invites/accept", { ...account("jon"), token }),
       await call("DELETE", `/invites/${id}`, undefined, admin),
       await call("POST", "/password-resets", { userId: id }, admin),
-      await call("DELETE", `/comments/${id}`),
+      await call("DELETE", `/comments/${id}`, undefined, admin),
     ];
     const lines = log.mock.calls.flat().map(String);
     log.mockRestore();
@@ -273,6 +285,153 @@ describe("admin only", () => {
     );
 
     expect(refused.status).toBe(401);
+  });
+});
+
+describe("comments", () => {
+  type Person = "admin" | "member" | "reviewer" | "other reviewer";
+
+  const people: Person[] = ["admin", "member", "reviewer", "other reviewer"];
+  const pairs = people.flatMap((author) =>
+    people.map((person) => ({ author, person })),
+  );
+  const path = "/rules";
+  const input = {
+    path,
+    body: "A note",
+    anchor: { selector: "h1", text: "Title", x: 0.5, y: 0.5 },
+  };
+
+  let cookies: Record<Person, string>;
+
+  const write = (cookie: string) => call("POST", "/comments", input, cookie);
+
+  const list = (cookie: string) =>
+    call("GET", `/comments?path=${path}`, undefined, cookie);
+
+  beforeAll(async () => {
+    cookies = {
+      admin,
+      member: (await logIn("jon")).cookie,
+      reviewer: await reviewerCookie("Rules Maya"),
+      "other reviewer": await reviewerCookie("Rules Priya"),
+    };
+  });
+
+  it("shows strangers nothing", async () => {
+    const id = crypto.randomUUID();
+
+    const responses = await Promise.all([
+      list(""),
+      write(""),
+      editComment(id, ""),
+      removeComment(id, ""),
+      list("overnote.reviewer=wrong"),
+    ]);
+
+    expect(responses.map(({ status }) => status)).toEqual([
+      401, 401, 401, 401, 401,
+    ]);
+  });
+
+  it.each(pairs)(
+    "$person on a comment by $author",
+    async ({ author, person }) => {
+      const isOwn = person === author;
+      const { id } = (await write(cookies[author])).json;
+
+      const listed = await list(cookies[person]);
+      const edited = await editComment(id, cookies[person]);
+      const removed = await removeComment(id, cookies[person]);
+      const [kept] = await database.query(
+        "select body from overnote.comments where id = $1",
+        [id],
+      );
+
+      const canRemove = isOwn || person === "admin";
+      expect(listed.json.map((row: { id: string }) => row.id)).toContain(id);
+      expect(edited.status).toBe(isOwn ? 200 : 404);
+      expect(removed.status).toBe(canRemove ? 204 : 404);
+      expect(kept?.body).toBe(canRemove ? undefined : "A note");
+    },
+  );
+
+  it("takes the author from the login, not from the request", async () => {
+    const [{ id: adminId }] = await database.query(
+      "select id from overnote.users where role = 'admin'",
+    );
+
+    const created = await call(
+      "POST",
+      "/comments",
+      { ...input, userId: adminId, author: "Admin" },
+      cookies.member,
+    );
+    const [row] = await database.query(
+      "select u.email from overnote.comments c join overnote.users u on u.id = c.user_id where c.id = $1",
+      [created.json.id],
+    );
+
+    expect(row.email).toBe("jon@example.com");
+  });
+
+  it("says who is logged in, without an error for strangers", async () => {
+    const stranger = await call("GET", "/session");
+
+    expect([stranger.status, stranger.json]).toEqual([200, { author: null }]);
+    expect(await currentAuthor("overnote.reviewer=wrong")).toBeNull();
+    expect(await currentAuthor(cookies.admin)).toEqual({
+      _tag: "User",
+      id: expect.any(String),
+      name: "Admin",
+      role: "admin",
+    });
+    expect(await currentAuthor(cookies.reviewer)).toEqual({
+      _tag: "Reviewer",
+      id: expect.any(String),
+      name: "Rules Maya",
+    });
+  });
+
+  it("uses the team login when the browser also has a reviewer link", async () => {
+    const both = `${cookies.member}; ${cookies.reviewer}`;
+
+    const { id } = (await write(both)).json;
+
+    expect((await editComment(id, cookies.reviewer)).status).toBe(404);
+    expect((await editComment(id, cookies.member)).status).toBe(200);
+  });
+
+  it("lets only an admin delete a comment from before login", async () => {
+    const [{ id }] = await database.query(
+      "insert into overnote.comments (path, body, anchor) values ($1, 'Old', '{}') returning id",
+      ["/before-login"],
+    );
+
+    expect((await editComment(id, cookies.admin)).status).toBe(404);
+    expect((await removeComment(id, cookies.member)).status).toBe(404);
+    expect((await removeComment(id, cookies.reviewer)).status).toBe(404);
+    expect((await removeComment(id, cookies.admin)).status).toBe(204);
+  });
+
+  it("shuts out removed members and turned-off reviewers at once", async () => {
+    const maya = await addReviewer("Rules Off");
+    const { cookie } = await openLink(maya.token);
+    expect((await list(cookie)).status).toBe(200);
+
+    await call("POST", `/reviewers/${maya.id}/turn-off`, undefined, admin);
+    await database.query(
+      "update overnote.users set disabled_at = now() where email = 'jon@example.com'",
+    );
+    const [reviewer, member] = await Promise.all([
+      write(cookie),
+      write(cookies.member),
+    ]);
+    await database.query(
+      "update overnote.users set disabled_at = null where email = 'jon@example.com'",
+    );
+
+    expect([reviewer.status, member.status]).toEqual([401, 401]);
   });
 });
 
@@ -334,9 +493,12 @@ describe("reviewers", () => {
 
     expect(opened.json).toEqual({ id, name: "Maya Rao" });
     expect(back.json).toEqual({ id, name: "Maya Rao" });
-    expect(listed.json).toEqual([
-      { id, name: "Maya Rao", token, lastSeenAt: expect.any(String) },
-    ]);
+    expect(listed.json).toContainEqual({
+      id,
+      name: "Maya Rao",
+      token,
+      lastSeenAt: expect.any(String),
+    });
   });
 
   it("keeps the cookie away from page scripts, and clears it", async () => {
