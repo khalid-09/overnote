@@ -27,6 +27,18 @@ export const commentsApi = {
     );
   },
 
+  resolve: (id: CommentId) => {
+    return runtime.runPromise(
+      ApiClient.use((client) => client.comments.resolve({ params: { id } })),
+    );
+  },
+
+  reopen: (id: CommentId) => {
+    return runtime.runPromise(
+      ApiClient.use((client) => client.comments.reopen({ params: { id } })),
+    );
+  },
+
   remove: (id: CommentId) => {
     return runtime.runPromise(
       ApiClient.use((client) => client.comments.remove({ params: { id } })),
