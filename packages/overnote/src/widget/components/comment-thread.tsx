@@ -6,8 +6,9 @@ import {
   Show,
   Switch,
 } from "solid-js";
+import type { Author } from "../../domain/author";
 import type { CommentId } from "../../domain/comment";
-import { authorName, pinBox } from "../lib/comment";
+import { authorName, canDelete, canEdit, pinBox } from "../lib/comment";
 import type { Anchor, Comment, ThreadGroup } from "../types";
 import { timeAgo } from "../lib/utils";
 import CommentMenu from "./comment-menu";
@@ -19,6 +20,8 @@ import PersonAvatar from "./person-avatar";
 import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
+  /** Who is reading, which decides what they can do. */
+  you: Author;
   comment: Comment | undefined;
   /** The pin the card sits beside: the comment's own, or its group's. */
   anchor?: Anchor | undefined;
@@ -116,9 +119,14 @@ function CommentThread(props: CommentThreadProps) {
                 <p class="shrink-0 text-xs/5 text-muted-foreground">
                   {time(current())}
                 </p>
-                <Show when={mode() === "view"}>
+                <Show
+                  when={
+                    mode() === "view" && canDelete(props.you, current().comment)
+                  }
+                >
                   <div class="ms-auto -me-1.5">
                     <CommentMenu
+                      canEdit={canEdit(props.you, current().comment)}
                       onEdit={() => setMode("edit")}
                       onDelete={() => setMode("delete")}
                     />

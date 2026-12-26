@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import type { Author } from "../../domain/author";
 import type { CommentId } from "../../domain/comment";
 import { isPinned } from "../lib/comment";
 import { threadGroup } from "../lib/thread-group";
@@ -12,6 +13,7 @@ import { DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { ToolbarButton, ToolbarSeparator } from "./ui/toolbar";
 
 type UnpinnedCommentsProps = {
+  you: Author;
   comments: readonly Comment[];
   /** What the list and the card open above. */
   toolbar: Element | undefined;
@@ -84,6 +86,7 @@ function UnpinnedComments(props: UnpinnedCommentsProps) {
         </DropdownMenuTrigger>
       </CommentList>
       <CommentThread
+        you={props.you}
         comment={reading()}
         toolbar={props.toolbar}
         group={threadGroup(comments(), props.openId, backToList, props.onOpen)}

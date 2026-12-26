@@ -1,3 +1,4 @@
+import { Show } from "solid-js";
 import EllipsisIcon from "./icons/ellipsis-icon";
 import PencilIcon from "./icons/pencil-icon";
 import TrashIcon from "./icons/trash-icon";
@@ -11,6 +12,8 @@ import {
 import { buttonVariants } from "./ui/button";
 
 type CommentMenuProps = {
+  /** Only the writer can. Whoever sees the menu can delete. */
+  canEdit: boolean;
   onEdit: () => void;
   onDelete: () => void;
 };
@@ -30,11 +33,13 @@ function CommentMenu(props: CommentMenuProps) {
         <EllipsisIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent aria-label="Comment options">
-        <DropdownMenuItem value="edit">
-          <PencilIcon />
-          Edit
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        <Show when={props.canEdit}>
+          <DropdownMenuItem value="edit">
+            <PencilIcon />
+            Edit
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+        </Show>
         <DropdownMenuItem value="delete" variant="destructive">
           <TrashIcon />
           Delete

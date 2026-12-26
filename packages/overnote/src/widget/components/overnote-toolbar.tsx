@@ -133,6 +133,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
       <Show when={commenting()}>
         <Loading>
           <CommentLayer
+            you={props.author}
             comments={comments}
             openId={openId()}
             listId={listId()}
@@ -186,6 +187,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
         <Show when={commenting()}>
           <Loading>
             <UnpinnedComments
+              you={props.author}
               comments={comments}
               toolbar={toolbar()}
               openId={openId()}

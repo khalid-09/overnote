@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
+import type { Author } from "../../domain/author";
 import type { CommentId } from "../../domain/comment";
 import { isPinned } from "../lib/comment";
 import { createPinGroups } from "../lib/create-pin-groups";
@@ -9,6 +10,7 @@ import CommentThread from "./comment-thread";
 import GroupPin from "./group-pin";
 
 type CommentLayerProps = {
+  you: Author;
   comments: readonly Comment[];
   openId: CommentId | undefined;
   /** The group whose list is open, named by its oldest comment. */
@@ -100,6 +102,7 @@ function CommentLayer(props: CommentLayerProps) {
         }}
       </For>
       <CommentThread
+        you={props.you}
         comment={openComment()}
         anchor={openGroup()?.[0].comment.anchor ?? openComment()?.anchor}
         group={thread()}
