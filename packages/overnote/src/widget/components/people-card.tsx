@@ -1,10 +1,11 @@
 import { createEffect, createSignal, Match, Switch } from "solid-js";
 import type { CreatedInvite, InviteId } from "../../domain/invite";
+import type { CreatedPasswordReset } from "../../domain/password-reset";
 import type { UserId } from "../../domain/person";
 import type { ReviewerId } from "../../domain/reviewer";
 import { firstName } from "../lib/author";
 import { createPeople } from "../lib/create-people";
-import { inviteLink, reviewLink } from "../lib/overnote-link";
+import { inviteLink, resetLink, reviewLink } from "../lib/overnote-link";
 import type { JoinsAs, PeopleView } from "../types";
 import ConfirmView from "./confirm-view";
 import FailureMessage from "./failure-message";
@@ -28,8 +29,9 @@ function PeopleCard(props: PeopleCardProps) {
   const [pickedId, setPickedId] = createSignal<
     UserId | ReviewerId | InviteId
   >();
-  // The only copy of its link: the server keeps a hash.
+  // The only copies of their links: the server keeps hashes.
   const [created, setCreated] = createSignal<CreatedInvite>();
+  const [reset, setReset] = createSignal<CreatedPasswordReset>();
   const [content, setContent] = createSignal<HTMLElement>();
 
   const showList = () => setView("list");
@@ -43,8 +45,8 @@ function PeopleCard(props: PeopleCardProps) {
   const pickedFor = (name: PeopleView) =>
     view() === name && people.reviewers().find(({ id }) => id === pickedId());
 
-  const pickedMember = () =>
-    view() === "remove" && people.team().find(({ id }) => id === pickedId());
+  const pickedMember = (name: PeopleView) =>
+    view() === name && people.team().find(({ id }) => id === pickedId());
 
   const pickedInvite = () =>
     view() === "cancel-invite" &&
@@ -57,6 +59,16 @@ function PeopleCard(props: PeopleCardProps) {
     }
     setCreated(await people.invite({ name, role: joinsAs }));
     setView("invite-link");
+  };
+
+  const createReset = async (id: UserId) => {
+    const saved = await people.createReset(id);
+    if (!saved) {
+      showList();
+      return;
+    }
+    setReset(saved);
+    setView("reset-link");
   };
 
   const renewLink = async (id: ReviewerId) => {
@@ -136,7 +148,27 @@ function PeopleCard(props: PeopleCardProps) {
               />
             )}
           </Match>
-          <Match when={pickedMember()}>
+          <Match when={pickedMember("reset")}>
+            {(user) => (
+              <ConfirmView
+                title={`Make a reset link for ${firstName(user().name)}?`}
+                description={`${firstName(user().name)} can choose a new password with it. The current one works until then, and any earlier reset link stops working.`}
+                action="Make Reset Link"
+                onCancel={showList}
+                onConfirm={() => createReset(user().id)}
+              />
+            )}
+          </Match>
+          <Match when={pickedMember("reset-link")}>
+            {(user) => (
+              <LinkReady
+                title={`${firstName(user().name)}'s reset link is ready`}
+                description={`Anyone who opens it can log in as ${firstName(user().name)}, so send it only to them. It works once, for 1 day, and won't be shown again.`}
+                link={resetLink(reset()?.token ?? "")}
+              />
+            )}
+          </Match>
+          <Match when={pickedMember("remove")}>
             {(user) => (
               <ConfirmView
                 title={`Remove ${firstName(user().name)}?`}

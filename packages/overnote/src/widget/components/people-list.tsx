@@ -28,7 +28,7 @@ function PeopleList(props: PeopleListProps) {
               <MemberRow
                 user={user}
                 isYou={user.id === props.youId}
-                onRemove={() => props.onPick(user.id, "remove")}
+                onPick={(view) => props.onPick(user.id, view)}
               />
             )}
           </For>

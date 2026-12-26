@@ -16,6 +16,7 @@ vi.mock("../src/widget/lib/api/people-api", () => ({
   peopleApi: {
     team: vi.fn(),
     removeMember: vi.fn(),
+    createReset: vi.fn(),
     invites: vi.fn(),
     invite: vi.fn(),
     cancelInvite: vi.fn(),
@@ -357,4 +358,39 @@ it("says so when someone can't be removed, and keeps them", async () => {
 
   await press("Cancel");
   expect(text()).toContain("Ada King");
+});
+
+it("makes a reset link only after asking, and shows it once", async () => {
+  api.team.mockResolvedValue([you, ada]);
+  api.createReset.mockResolvedValue({
+    token,
+    expiresAt: DateTime.nowUnsafe(),
+  });
+  await show();
+
+  await press("More options for Ada King");
+  await press("Reset Link");
+  expect(text()).toContain("Make a reset link for Ada?");
+  expect(api.createReset).not.toHaveBeenCalled();
+  await press("Make Reset Link");
+
+  expect(api.createReset).toHaveBeenCalledWith(ada.id);
+  expect(text()).toContain("Ada's reset link is ready");
+  await press("Copy Link");
+  expect(writeText).toHaveBeenCalledWith(
+    `${location.origin}${location.pathname}#overnote=reset-${token}`,
+  );
+});
+
+it("goes back to the list when they were removed before the reset", async () => {
+  api.team.mockResolvedValueOnce([you, ada]);
+  api.createReset.mockResolvedValue(null);
+  await show();
+
+  await press("More options for Ada King");
+  await press("Reset Link");
+  await press("Make Reset Link");
+
+  expect(text()).toContain("Khalid Ansari (you)");
+  expect(text()).not.toContain("Ada King");
 });

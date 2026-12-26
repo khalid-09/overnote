@@ -2,13 +2,14 @@ import { Show } from "solid-js";
 import type { User } from "../../domain/person";
 import { roleName } from "../lib/author";
 import { cn } from "../lib/utils";
+import type { PeopleView } from "../types";
 import MemberMenu from "./member-menu";
 import PersonRow from "./person-row";
 
 type MemberRowProps = {
   user: User;
   isYou: boolean;
-  onRemove: () => void;
+  onPick: (view: PeopleView) => void;
 };
 
 function MemberRow(props: MemberRowProps) {
@@ -25,7 +26,7 @@ function MemberRow(props: MemberRowProps) {
         {roleName(props.user.role)}
       </span>
       <Show when={!props.isYou}>
-        <MemberMenu name={props.user.name} onRemove={props.onRemove} />
+        <MemberMenu name={props.user.name} onPick={props.onPick} />
       </Show>
     </PersonRow>
   );
