@@ -54,7 +54,7 @@ function CommentReply(props: CommentReplyProps) {
         </div>
         <Switch
           fallback={
-            <p class="text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
+            <p class="text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground in-data-resolved:text-muted-foreground">
               {props.reply.body}
             </p>
           }

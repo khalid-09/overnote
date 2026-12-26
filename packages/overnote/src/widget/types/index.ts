@@ -65,6 +65,15 @@ export type ThreadGroup = {
   onStep: (by: 1 | -1) => void;
 };
 
+/**
+ * The list a comment was opened from. It keeps its order and length while
+ * reading, so resolving a comment doesn't take it out from under the reader.
+ */
+export type Trail = {
+  ids: readonly CommentId[];
+  onBack: (from: CommentId) => void;
+};
+
 export type ReplyActions = {
   add: (to: CommentId, body: string) => Promise<void>;
   edit: (to: CommentId, id: ReplyId, body: string) => Promise<void>;

@@ -1,10 +1,11 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import type { Author } from "../../domain/author";
 import type { CommentId } from "../../domain/comment";
-import { isPinned } from "../lib/comment";
+import { hasPin, isPinned } from "../lib/comment";
 import { createPinGroups } from "../lib/create-pin-groups";
+import { revealAnchor } from "../lib/reveal-anchor";
 import { threadGroup } from "../lib/thread-group";
-import type { Comment, ReplyActions } from "../types";
+import type { Comment, ReplyActions, Trail } from "../types";
 import CommentPin from "./comment-pin";
 import CommentThread from "./comment-thread";
 import GroupPin from "./group-pin";
@@ -15,9 +16,11 @@ type CommentLayerProps = {
   openId: CommentId | undefined;
   /** The group whose list is open, named by its oldest comment. */
   listId: CommentId | undefined;
-  onOpen: (id: CommentId | undefined) => void;
+  trail: Trail | undefined;
+  onOpen: (id: CommentId | undefined, trail?: Trail) => void;
   onList: (id: CommentId | undefined) => void;
   onEdit: (id: CommentId, body: string) => Promise<void>;
+  onResolve: (id: CommentId, resolved: boolean) => Promise<void>;
   onDelete: (id: CommentId) => Promise<void>;
   replies: ReplyActions;
 };
@@ -30,14 +33,29 @@ const newestFirst = (pins: { comment: Comment }[]): Comment[] => {
 
 // Everything that reads the comments, so it can all wait in one boundary.
 function CommentLayer(props: CommentLayerProps) {
-  const pinned = () => props.comments.filter(isPinned);
+  const pinned = () =>
+    props.comments.filter(isPinned).filter(({ resolvedAt }) => !resolvedAt);
   const groups = createPinGroups(pinned);
   const groupIds = createMemo(() =>
     groups().map(([first]) => first.comment.id),
   );
   const [lastRead, setLastRead] = createSignal<CommentId>();
 
-  const openComment = () => pinned().find(({ id }) => id === props.openId);
+  const openComment = createMemo(() =>
+    props.comments.filter(hasPin).find(({ id }) => id === props.openId),
+  );
+
+  // The one resolved comment on the page: the others are only in the inbox.
+  const openResolved = () => {
+    const comment = openComment();
+    return comment?.resolvedAt ? comment : undefined;
+  };
+
+  const shownId = createMemo(() => openComment()?.id);
+  createEffect(shownId, () => {
+    const comment = openComment();
+    if (comment) revealAnchor(comment.anchor);
+  });
 
   const openGroup = createMemo(() =>
     groups().find(
@@ -47,16 +65,21 @@ function CommentLayer(props: CommentLayerProps) {
     ),
   );
 
-  const thread = createMemo(() => {
-    const group = openGroup();
-    const openId = props.openId;
-    if (!group) return undefined;
-    const backToList = () => {
-      setLastRead(openId);
-      props.onList(group[0].comment.id);
-    };
-    return threadGroup(newestFirst(group), openId, backToList, props.onOpen);
-  });
+  const openFromGroup = (comments: Comment[], picked: CommentId) => {
+    const ids = comments.map(({ id }) => id);
+    props.onOpen(picked, {
+      ids,
+      onBack: (from) => {
+        setLastRead(from);
+        // Found again, since resolving can take away the one that names it.
+        const group = groups().find((pins) =>
+          pins.some(({ comment }) => ids.includes(comment.id)),
+        );
+        props.onOpen(undefined);
+        if (group && group.length > 1) props.onList(group[0].comment.id);
+      },
+    });
+  };
 
   return (
     <>
@@ -94,7 +117,9 @@ function CommentLayer(props: CommentLayerProps) {
                       if (!open) setLastRead(undefined);
                       props.onList(open ? id : undefined);
                     }}
-                    onSelect={(picked) => props.onOpen(picked)}
+                    onSelect={(picked) =>
+                      openFromGroup(newestFirst(pins()), picked)
+                    }
                   />
                 </Show>
               )}
@@ -102,13 +127,29 @@ function CommentLayer(props: CommentLayerProps) {
           );
         }}
       </For>
+      <Show when={openResolved()}>
+        {(comment) => (
+          <CommentPin
+            anchor={comment().anchor}
+            comment={comment()}
+            open
+            onToggle={() => props.onOpen(undefined)}
+          />
+        )}
+      </Show>
       <CommentThread
         you={props.you}
         comment={openComment()}
         anchor={openGroup()?.[0].comment.anchor ?? openComment()?.anchor}
-        group={thread()}
+        group={threadGroup(
+          props.comments,
+          props.trail,
+          props.openId,
+          props.onOpen,
+        )}
         onClose={() => props.onOpen(undefined)}
         onEdit={props.onEdit}
+        onResolve={props.onResolve}
         onDelete={props.onDelete}
         replies={props.replies}
       />

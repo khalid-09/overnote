@@ -7,16 +7,16 @@ import { anchorAt } from "../lib/comment";
 import { capturePageClicks } from "../lib/capture-page-clicks";
 import { onPageChange } from "../lib/on-page-change";
 import { createComments } from "../lib/create-comments";
-import type { Draft } from "../types";
+import type { Draft, Trail } from "../types";
 import AccountMenu from "./account-menu";
 import CommentHint from "./comment-hint";
 import CommentLayer from "./comment-layer";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
 import CommentToggle from "./comment-toggle";
+import Inbox from "./inbox";
 import PeopleCard from "./people-card";
 import { Toolbar, ToolbarSeparator } from "./ui/toolbar";
-import UnpinnedComments from "./unpinned-comments";
 import WelcomeCard from "./welcome-card";
 
 type OvernoteToolbarProps = {
@@ -34,11 +34,14 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
   const [refused, setRefused] = createSignal(false);
   const [managing, setManaging] = createSignal(false);
   const [toolbar, setToolbar] = createSignal<HTMLElement>();
-  const { comments, reload, add, edit, remove, replies } = createComments();
+  const { comments, reload, add, edit, resolve, remove, replies } =
+    createComments();
 
-  // At most one is set: a comment's card, or a group's list.
+  // At most one is set: a comment's card, a group's list, or the inbox.
   const [openId, setOpenId] = createSignal<CommentId>();
   const [listId, setListId] = createSignal<CommentId>();
+  const [inboxOpen, setInboxOpen] = createSignal(false);
+  const [trail, setTrail] = createSignal<Trail>();
 
   const startDraft = (event: MouseEvent) => {
     const anchor = anchorAt(event);
@@ -48,10 +51,12 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
     if (anchor && saved) setDraft({ anchor, saved });
   };
 
-  const showComment = (id: CommentId | undefined) => {
+  const showComment = (id: CommentId | undefined, from?: Trail) => {
     if (id !== undefined) setRefused(false);
     setDraft(undefined);
     setListId(undefined);
+    setInboxOpen(false);
+    setTrail(from);
     setOpenId(id);
   };
 
@@ -59,10 +64,17 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
   const showList = (id: CommentId | undefined) => {
     if (id !== undefined) {
       setRefused(false);
-      setDraft(undefined);
-      setOpenId(undefined);
+      showComment(undefined);
     }
     setListId(id);
+  };
+
+  const showInbox = (open: boolean) => {
+    if (open) {
+      setRefused(false);
+      showComment(undefined);
+    }
+    setInboxOpen(open);
   };
 
   const changeCommenting = (on: boolean, fromKeyboard: boolean) => {
@@ -100,6 +112,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
     () => {
       if (openId()) setOpenId(undefined);
       else if (listId()) setListId(undefined);
+      else if (inboxOpen()) setInboxOpen(false);
       else if (draft()) setDraft(undefined);
       else changeCommenting(false, true);
     },
@@ -119,7 +132,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
     on
       ? capturePageClicks((event) => {
           // The first click away only closes what's open.
-          if (openId() || listId()) showComment(undefined);
+          if (openId() || listId() || inboxOpen()) showComment(undefined);
           else startDraft(event);
         })
       : () => {},
@@ -136,9 +149,11 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
             comments={comments}
             openId={openId()}
             listId={listId()}
+            trail={trail()}
             onOpen={showComment}
             onList={showList}
             onEdit={edit}
+            onResolve={resolve}
             onDelete={deleteComment}
             replies={replies}
           />
@@ -186,15 +201,17 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
         />
         <Show when={commenting()}>
           <Loading>
-            <UnpinnedComments
+            <Inbox
               you={props.author}
               comments={comments}
               toolbar={toolbar()}
+              open={inboxOpen()}
               openId={openId()}
-              listId={listId()}
+              trail={trail()}
+              onOpenChange={showInbox}
               onOpen={showComment}
-              onList={showList}
               onEdit={edit}
+              onResolve={resolve}
               onDelete={deleteComment}
               replies={replies}
             />
@@ -206,6 +223,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
           onOpen={() => {
             props.onWelcomeEnd();
             setManaging(false);
+            setInboxOpen(false);
           }}
           onPeople={() => {
             changeCommenting(false, false);

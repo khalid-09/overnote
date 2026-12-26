@@ -10,7 +10,13 @@ import {
 } from "solid-js";
 import type { Author } from "../../domain/author";
 import type { CommentId, ReplyId } from "../../domain/comment";
-import { authorName, canDelete, canEdit, pinBox } from "../lib/comment";
+import {
+  authorName,
+  canDelete,
+  canEdit,
+  canResolve,
+  pinBox,
+} from "../lib/comment";
 import { createPinSide } from "../lib/create-pin-side";
 import type { Anchor, Comment, ReplyActions, ThreadGroup } from "../types";
 import { cn, timeAgo } from "../lib/utils";
@@ -19,9 +25,12 @@ import CommentReply from "./comment-reply";
 import GroupNav from "./group-nav";
 import DeleteConfirm from "./delete-confirm";
 import EditForm from "./edit-form";
+import FailureMessage from "./failure-message";
 import FormerSpot from "./former-spot";
 import MessageForm from "./message-form";
 import PersonAvatar from "./person-avatar";
+import ResolveButton from "./resolve-button";
+import ResolvedLabel from "./resolved-label";
 import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
@@ -35,6 +44,7 @@ type CommentThreadProps = {
   group: ThreadGroup | undefined;
   onClose: () => void;
   onEdit: (id: CommentId, body: string) => Promise<void>;
+  onResolve: (id: CommentId, resolved: boolean) => Promise<void>;
   onDelete: (id: CommentId) => Promise<void>;
   replies: ReplyActions;
 };
@@ -54,6 +64,8 @@ function CommentThread(props: CommentThreadProps) {
   });
 
   const [task, setTask] = createSignal<Task>();
+  /** The comment that couldn't be resolved or reopened. */
+  const [failedId, setFailedId] = createSignal<CommentId>();
   const [card, setCard] = createSignal<HTMLElement>();
   const [scroller, setScroller] = createSignal<HTMLElement>();
 
@@ -67,12 +79,24 @@ function CommentThread(props: CommentThreadProps) {
     scroller()?.scrollTo({ top: scroller()?.scrollHeight ?? 0 });
   };
 
+  const resolve = (id: CommentId, resolved: boolean) => {
+    setFailedId(undefined);
+    return props.onResolve(id, resolved).catch((error: unknown) => {
+      setFailedId(id);
+      // Rethrown, so the button still records it and it shows in the console.
+      throw error;
+    });
+  };
+
+  const isResolved = () => shown()?.comment.resolvedAt != null;
+
   // A memo, or a reload of the same comment would count as a change.
   const openId = createMemo(() => props.comment?.id);
 
   // Every comment opens on its text, whatever the last one was left doing.
   createEffect(openId, () => {
     setTask(undefined);
+    setFailedId(undefined);
   });
 
   const time = ({ comment, age }: Shown): string => {
@@ -124,6 +148,7 @@ function CommentThread(props: CommentThreadProps) {
       >
         <div
           ref={setScroller}
+          data-resolved={isResolved() ? "" : undefined}
           class="min-h-0 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto"
         >
           <div class="px-4 py-3.5">
@@ -148,33 +173,71 @@ function CommentThread(props: CommentThreadProps) {
                     <p class="truncate text-[13px]/5 font-semibold text-white">
                       {authorName(current().comment)}
                     </p>
-                    <p class="shrink-0 text-xs/5 text-muted-foreground">
-                      {time(current())}
-                    </p>
                     <Show
-                      when={!task() && canDelete(props.you, current().comment)}
+                      when={
+                        isResolved() && !isDoing("edit", current().comment.id)
+                      }
+                      fallback={
+                        <p class="shrink-0 text-xs/5 text-muted-foreground">
+                          {time(current())}
+                        </p>
+                      }
                     >
-                      <div class="ms-auto -me-1.5">
-                        <CommentMenu
-                          label="Comment options"
-                          canEdit={canEdit(props.you, current().comment)}
-                          onEdit={() =>
-                            setTask({ kind: "edit", id: current().comment.id })
+                      <ResolvedLabel />
+                    </Show>
+                    <Show when={!task()}>
+                      <div class="ms-auto -me-1.5 flex gap-2">
+                        {/* Keyed, so one comment's spinner isn't on the next. */}
+                        <Show
+                          when={
+                            canResolve(props.you, current().comment) &&
+                            current().comment.id
                           }
-                          onDelete={() =>
-                            setTask({
-                              kind: "delete",
-                              id: current().comment.id,
-                            })
+                          keyed
+                        >
+                          {(id) => (
+                            <ResolveButton
+                              resolved={isResolved()}
+                              onResolve={(resolved) => resolve(id, resolved)}
+                            />
+                          )}
+                        </Show>
+                        <Show
+                          when={
+                            !isResolved() &&
+                            canDelete(props.you, current().comment)
                           }
-                        />
+                        >
+                          <CommentMenu
+                            label="Comment options"
+                            canEdit={canEdit(props.you, current().comment)}
+                            onEdit={() =>
+                              setTask({
+                                kind: "edit",
+                                id: current().comment.id,
+                              })
+                            }
+                            onDelete={() =>
+                              setTask({
+                                kind: "delete",
+                                id: current().comment.id,
+                              })
+                            }
+                          />
+                        </Show>
                       </div>
                     </Show>
                   </div>
+                  <FailureMessage
+                    visible={failedId() === current().comment.id}
+                    class="mbs-2"
+                  >
+                    Couldn't save. Try again.
+                  </FailureMessage>
                   <Switch
                     fallback={
                       <>
-                        <p class="mbs-2 max-h-60 min-h-5 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
+                        <p class="mbs-2 max-h-60 min-h-5 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground in-data-resolved:text-muted-foreground">
                           {current().comment.body}
                         </p>
                         <FormerSpot
@@ -222,7 +285,7 @@ function CommentThread(props: CommentThreadProps) {
                   <CommentReply
                     you={props.you}
                     reply={reply()}
-                    menu={!task()}
+                    menu={!task() && !isResolved()}
                     editing={isDoing("edit", reply().id)}
                     deleting={isDoing("delete", reply().id)}
                     onEdit={() => setTask({ kind: "edit", id: reply().id })}
@@ -249,7 +312,10 @@ function CommentThread(props: CommentThreadProps) {
         <Show when={shown()?.comment.id} keyed>
           {(id) => (
             <div
-              class={cn("border-bs border-separator p-2", task() && "hidden")}
+              class={cn(
+                "border-bs border-separator p-2",
+                (task() || isResolved()) && "hidden",
+              )}
             >
               <MessageForm
                 label="Reply"

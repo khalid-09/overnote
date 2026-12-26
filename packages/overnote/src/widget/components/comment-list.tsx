@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For } from "solid-js";
 import type { CommentId } from "../../domain/comment";
 import { createPinSide } from "../lib/create-pin-side";
 import type { Comment } from "../types";
@@ -11,9 +11,6 @@ type CommentListProps = {
   comments: Comment[];
   label: string;
   title: string;
-  description?: string;
-  /** What the list sits above. Without it, it sits beside its button. */
-  toolbar?: Element | undefined;
   open: boolean;
   /** The comment last read, marked when coming back to the list. */
   current: CommentId | undefined;
@@ -44,9 +41,8 @@ function CommentList(props: CommentListProps) {
       <DropdownMenuContent
         ref={setList}
         aria-label={props.label}
-        anchor={props.toolbar ?? null}
-        side={props.toolbar ? "top" : pinSide()}
-        align={props.toolbar ? "center" : "start"}
+        side={pinSide()}
+        align="start"
         sideOffset={8}
         class="flex max-h-(--available-height) w-85 max-w-[calc(100%-16px)] flex-col overflow-hidden rounded-2xl p-0 shadow-lg"
       >
@@ -54,12 +50,7 @@ function CommentList(props: CommentListProps) {
           aria-hidden="true"
           class="shrink-0 border-be border-separator px-4 py-3 text-[13px]/5 font-semibold text-white"
         >
-          <p>{props.title}</p>
-          <Show when={props.description}>
-            <p class="text-xs/4.5 font-normal text-muted-foreground">
-              {props.description}
-            </p>
-          </Show>
+          {props.title}
         </div>
         <div class="max-h-79 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto py-1">
           <For each={props.comments}>
