@@ -138,7 +138,7 @@ function CommentThread(props: CommentThreadProps) {
               <Switch
                 fallback={
                   <>
-                    <p class="mbs-2 max-h-60 min-h-10 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
+                    <p class="mbs-2 max-h-60 min-h-5 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
                       {current().comment.body}
                     </p>
                     <FormerSpot comment={current().comment} class="mbs-1.5" />
