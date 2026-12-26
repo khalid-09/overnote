@@ -1,8 +1,9 @@
 import { Effect } from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { Author } from "../../../domain/author";
+import type { AcceptInvite } from "../../../domain/invite";
 import type { CreateFirstAdmin } from "../../../domain/setup";
-import type { Login, LoginResult } from "../../types";
+import type { AccountResult, Login, LoginResult } from "../../types";
 import { ApiClient } from "./api-client";
 import { runtime } from "./runtime";
 
@@ -33,6 +34,27 @@ export const sessionApi = {
       ApiClient.use((client) => client.setup.create({ payload: input })).pipe(
         Effect.as(true),
         Effect.catchTag("SetupClosed", () => Effect.succeed(false)),
+      ),
+    );
+  },
+
+  /** Who sent an invite, and what for. Answers `null` when it is dead. */
+  previewInvite: (token: string) => {
+    return runtime.runPromise(
+      ApiClient.use((client) =>
+        client.invites.preview({ payload: { token } }),
+      ).pipe(Effect.catchTag("LinkNotFound", () => Effect.succeed(null))),
+    );
+  },
+
+  acceptInvite: (input: AcceptInvite): Promise<AccountResult> => {
+    return runtime.runPromise(
+      ApiClient.use((client) => client.invites.accept({ payload: input })).pipe(
+        Effect.as("done" as const),
+        Effect.catchTags({
+          EmailTaken: () => Effect.succeed("email-taken" as const),
+          LinkNotFound: () => Effect.succeed("closed" as const),
+        }),
       ),
     );
   },
