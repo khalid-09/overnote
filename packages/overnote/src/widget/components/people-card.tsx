@@ -60,15 +60,11 @@ function PeopleCard(props: PeopleCardProps) {
     show(id, "link");
   };
 
-  // The button that changed the view is gone, and focus with it. A frame late,
-  // after a closing menu has put focus back itself.
+  // The button that changed the view is gone, and focus with it.
   createEffect(view, () => {
-    const frame = requestAnimationFrame(() => {
-      const input = content()?.querySelector("input");
-      if (input) input.select();
-      else content()?.focus();
-    });
-    return () => cancelAnimationFrame(frame);
+    const input = content()?.querySelector("input");
+    if (input) input.select();
+    else content()?.focus();
   });
 
   return (
