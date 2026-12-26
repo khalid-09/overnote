@@ -1,5 +1,6 @@
-import { firstName, initials } from "../lib/author";
-import { Avatar, AvatarFallback } from "./ui/avatar";
+import type { Author } from "../../domain/author";
+import { firstName } from "../lib/author";
+import PersonAvatar from "./person-avatar";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -9,7 +10,7 @@ import {
 } from "./ui/dialog";
 
 type WelcomeCardProps = {
-  name: string;
+  author: Author;
   onStart: () => void;
   onClose: () => void;
 };
@@ -31,16 +32,14 @@ function WelcomeCard(props: WelcomeCardProps) {
         class="fixed inset-x-0 bottom-21.5 mx-auto w-85 max-w-[calc(100vw-32px)] p-4"
       >
         <div class="flex gap-2.5">
-          <Avatar aria-hidden="true">
-            <AvatarFallback>{initials(props.name)}</AvatarFallback>
-          </Avatar>
+          <PersonAvatar id={props.author.id} name={props.author.name} />
           <div class="min-w-0 pbs-0.5 wrap-anywhere">
             <DialogTitle>
-              Hi {firstName(props.name)}, tell us what you think
+              Hi {firstName(props.author.name)}, tell us what you think
             </DialogTitle>
             <DialogDescription class="mbs-0.5">
               Click Comment, then click anything on the page. Your comments show
-              as {props.name}.
+              as {props.author.name}.
             </DialogDescription>
           </div>
         </div>

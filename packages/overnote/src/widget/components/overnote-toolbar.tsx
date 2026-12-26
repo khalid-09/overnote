@@ -162,7 +162,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
       />
       <Show when={props.welcome}>
         <WelcomeCard
-          name={props.author.name}
+          author={props.author}
           onStart={() => changeCommenting(true, false)}
           onClose={props.onWelcomeEnd}
         />
