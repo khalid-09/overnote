@@ -10,10 +10,12 @@ import { LinkTokens } from "./link-tokens";
 export class Setup extends Context.Service<
   Setup,
   {
-    /** Whether anyone here can create the first account. */
+    /**
+     * Whether anyone here can create the first account. On a live site without
+     * one, checking also prints the setup link to the server's log.
+     */
     readonly isOpen: Effect.Effect<boolean>;
     readonly isDevelopment: boolean;
-    /** Creates the first admin. Works once. */
     create(input: CreateFirstAdmin): Effect.Effect<void, SetupClosed>;
   }
 >()("overnote/server/services/Setup") {
