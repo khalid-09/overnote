@@ -61,6 +61,9 @@ export const canEdit = (you: Author, { author }: Written): boolean =>
 export const canDelete = (you: Author, written: Written): boolean =>
   isAdmin(you) || canEdit(you, written);
 
+export const replyCount = ({ replies }: Comment): string =>
+  replies.length === 1 ? "1 reply" : `${replies.length} replies`;
+
 type Box = { x: number; y: number; width: number; height: number };
 
 // The pin's box, for lining things up with it. It keeps the last box while the

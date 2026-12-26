@@ -4,6 +4,7 @@ import {
   authorName,
   pinBox,
   pinPosition,
+  replyCount,
   type Point,
 } from "../lib/comment";
 import { createPinSide } from "../lib/create-pin-side";
@@ -58,7 +59,12 @@ function CommentPin(props: CommentPinProps) {
               onOpenChange={setPreviewing}
             >
               <TooltipTrigger
-                aria-label={`Comment by ${authorName(comment())}: ${comment().body}`}
+                aria-label={[
+                  `Comment by ${authorName(comment())}: ${comment().body}`,
+                  ...(comment().replies.length > 0
+                    ? [replyCount(comment())]
+                    : []),
+                ].join(", ")}
                 aria-expanded={props.open ? "true" : "false"}
                 onClick={() => props.onToggle?.()}
                 // UI SDK checks document.activeElement for focus, which stops at
@@ -72,6 +78,18 @@ function CommentPin(props: CommentPinProps) {
                 style={pinPosition(at())}
               >
                 <PinIcon sent open={props.open ?? false} />
+                <Show when={comment().replies.length > 0}>
+                  <span
+                    aria-hidden="true"
+                    class="pointer-events-none absolute -top-1 h-4 min-w-4 rounded-full bg-white px-1 text-center font-sans text-[10px]/4 font-semibold text-blue-700 ring ring-black/8"
+                    // Physical, like the pin: its round side is always the right.
+                    style={{ left: "18px" }}
+                  >
+                    {comment().replies.length > 99
+                      ? "99+"
+                      : comment().replies.length}
+                  </span>
+                </Show>
               </TooltipTrigger>
               <TooltipContent
                 anchor={box}
