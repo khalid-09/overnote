@@ -4,12 +4,17 @@ import {
   PopoverContent as PopoverContentPrimitive,
   PopoverDescription as PopoverDescriptionPrimitive,
   PopoverTitle as PopoverTitlePrimitive,
+  PopoverTrigger as PopoverTriggerPrimitive,
 } from "@ui-sdk/solid/popover";
 import { omit, type ComponentProps } from "solid-js";
 import { cn } from "../../lib/utils";
 
 function Popover(props: ComponentProps<typeof PopoverPrimitive>) {
   return <PopoverPrimitive {...props} />;
+}
+
+function PopoverTrigger(props: ComponentProps<typeof PopoverTriggerPrimitive>) {
+  return <PopoverTriggerPrimitive {...props} />;
 }
 
 function PopoverContent(
@@ -75,4 +80,5 @@ export {
   PopoverDescription,
   PopoverFooter,
   PopoverTitle,
+  PopoverTrigger,
 };
