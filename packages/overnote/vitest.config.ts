@@ -25,7 +25,9 @@ export default defineConfig({
       // Components need Solid compiled and resolved for the browser.
       {
         extends: true,
-        plugins: [solid({ dev: false, hot: false, ssr: false })],
+        plugins: [
+          solid({ dev: false, refresh: { disabled: true }, ssr: false }),
+        ],
         resolve: { conditions: ["browser"] },
         test: {
           name: "widget",

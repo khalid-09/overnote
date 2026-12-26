@@ -58,6 +58,6 @@ export default defineConfig([
     },
     // Without a list here, the Solid plugin adds one that leaves Solid out.
     inputOptions: { external: [] },
-    plugins: [solid({ dev: false, hot: false, ssr: false }), inlineTailwind()],
+    plugins: [solid({ dev: false, ssr: false }), inlineTailwind()],
   },
 ]);
