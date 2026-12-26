@@ -9,6 +9,7 @@ import {
 } from "./ui/password-input";
 
 type PasswordFieldProps = {
+  label?: string;
   isNew?: boolean;
   /** Why the server refused it. */
   error?: string | undefined;
@@ -24,7 +25,7 @@ function PasswordField(props: PasswordFieldProps) {
 
   return (
     <Field name="password" {...(props.error ? { invalid: true } : {})}>
-      <FieldLabel>Password</FieldLabel>
+      <FieldLabel>{props.label ?? "Password"}</FieldLabel>
       <PasswordInput
         required
         autoComplete={props.isNew ? "new-password" : "current-password"}
