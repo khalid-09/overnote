@@ -84,9 +84,7 @@ const makeBetterAuth = (db: PgRemoteDatabase, secret: string) =>
 export class Auth extends Context.Service<
   Auth,
   {
-    /** Better Auth's own request handler. */
     readonly handler: (request: Request) => Promise<Response>;
-    /** Who the request's cookie belongs to. */
     currentUser(headers: Headers): Effect.Effect<Option.Option<User>>;
   }
 >()("overnote/server/services/Auth") {
@@ -107,6 +105,7 @@ export class Auth extends Context.Service<
           headers: Headers,
         ) {
           const session = yield* Effect.promise(() =>
+            // A refresh sends a new cookie, and there's no response here to put it on.
             api.getSession({ headers, query: { disableRefresh: true } }),
           );
           if (!session || session.user.disabledAt) return Option.none();
