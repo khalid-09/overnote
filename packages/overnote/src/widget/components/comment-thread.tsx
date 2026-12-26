@@ -7,7 +7,7 @@ import {
   Switch,
 } from "solid-js";
 import type { CommentId } from "../../domain/comment";
-import { pinBox } from "../lib/comment";
+import { authorName, pinBox } from "../lib/comment";
 import type { Anchor, Comment, ThreadGroup } from "../types";
 import { timeAgo } from "../lib/utils";
 import CommentMenu from "./comment-menu";
@@ -15,6 +15,7 @@ import GroupNav from "./group-nav";
 import DeleteConfirm from "./delete-confirm";
 import EditForm from "./edit-form";
 import FormerSpot from "./former-spot";
+import PersonAvatar from "./person-avatar";
 import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
@@ -104,10 +105,19 @@ function CommentThread(props: CommentThreadProps) {
         <Show when={shown()}>
           {(current) => (
             <>
-              <div class="flex h-7 items-center justify-between gap-2">
-                <p class="text-xs/5 text-muted-foreground">{time(current())}</p>
+              <div class="flex h-7 items-center gap-2">
+                <PersonAvatar
+                  id={current().comment.author?.id}
+                  name={authorName(current().comment)}
+                />
+                <p class="truncate text-[13px]/5 font-semibold text-white">
+                  {authorName(current().comment)}
+                </p>
+                <p class="shrink-0 text-xs/5 text-muted-foreground">
+                  {time(current())}
+                </p>
                 <Show when={mode() === "view"}>
-                  <div class="-me-1.5">
+                  <div class="ms-auto -me-1.5">
                     <CommentMenu
                       onEdit={() => setMode("edit")}
                       onDelete={() => setMode("delete")}
