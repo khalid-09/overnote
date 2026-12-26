@@ -1,7 +1,9 @@
-import type { Author } from "../../domain/author";
+import { Show } from "solid-js";
+import { isAdmin, type Author } from "../../domain/author";
 import { initials, roleLabel } from "../lib/author";
 import { cn } from "../lib/utils";
 import LogOutIcon from "./icons/log-out-icon";
+import PeopleIcon from "./icons/people-icon";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import { buttonVariants } from "./ui/button";
 import {
@@ -18,6 +20,7 @@ import { ToolbarButton } from "./ui/toolbar";
 type AccountMenuProps = {
   author: Author;
   onOpen: () => void;
+  onPeople: () => void;
   onLogOut: () => Promise<void>;
 };
 
@@ -28,6 +31,7 @@ function AccountMenu(props: AccountMenuProps) {
         if (open) props.onOpen();
       }}
       onAction={(value) => {
+        if (value === "people") props.onPeople();
         if (value === "log-out") void props.onLogOut();
       }}
     >
@@ -61,6 +65,12 @@ function AccountMenu(props: AccountMenuProps) {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <Show when={isAdmin(props.author)}>
+            <DropdownMenuItem value="people">
+              <PeopleIcon />
+              People
+            </DropdownMenuItem>
+          </Show>
           <DropdownMenuItem value="log-out">
             <LogOutIcon />
             Log Out

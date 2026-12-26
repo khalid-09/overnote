@@ -14,6 +14,7 @@ import CommentLayer from "./comment-layer";
 import CommentComposer from "./comment-composer";
 import CommentPin from "./comment-pin";
 import CommentToggle from "./comment-toggle";
+import PeopleCard from "./people-card";
 import { Toolbar, ToolbarSeparator } from "./ui/toolbar";
 import UnpinnedComments from "./unpinned-comments";
 import WelcomeCard from "./welcome-card";
@@ -32,6 +33,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
   const [instant, setInstant] = createSignal(false);
   const [draft, setDraft] = createSignal<Draft>();
   const [refused, setRefused] = createSignal(false);
+  const [managing, setManaging] = createSignal(false);
   const [toolbar, setToolbar] = createSignal<HTMLElement>();
   const { comments, reload, add, edit, remove } = createComments();
 
@@ -69,6 +71,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
     setCommenting(on);
     props.onWelcomeEnd();
     if (on) {
+      setManaging(false);
       setRefused(false);
       // Finds the elements that appeared since the comments were loaded.
       reload();
@@ -164,6 +167,12 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
           onClose={props.onWelcomeEnd}
         />
       </Show>
+      <Show when={managing()}>
+        <PeopleCard
+          youId={props.author.id}
+          onClose={() => setManaging(false)}
+        />
+      </Show>
       <Toolbar
         ref={setToolbar}
         aria-label="Overnote"
@@ -191,7 +200,14 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
         <ToolbarSeparator />
         <AccountMenu
           author={props.author}
-          onOpen={props.onWelcomeEnd}
+          onOpen={() => {
+            props.onWelcomeEnd();
+            setManaging(false);
+          }}
+          onPeople={() => {
+            changeCommenting(false, false);
+            setManaging(true);
+          }}
           onLogOut={props.onLogOut}
         />
       </Toolbar>
