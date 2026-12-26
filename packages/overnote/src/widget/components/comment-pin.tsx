@@ -64,6 +64,7 @@ function CommentPin(props: CommentPinProps) {
                   ...(comment().replies.length > 0
                     ? [replyCount(comment())]
                     : []),
+                  ...(comment().resolvedAt ? ["resolved"] : []),
                 ].join(", ")}
                 aria-expanded={props.open ? "true" : "false"}
                 onClick={() => props.onToggle?.()}
@@ -77,7 +78,11 @@ function CommentPin(props: CommentPinProps) {
                 class={PIN_BUTTON_CLASS}
                 style={pinPosition(at())}
               >
-                <PinIcon sent open={props.open ?? false} />
+                <PinIcon
+                  sent
+                  open={props.open ?? false}
+                  resolved={comment().resolvedAt !== null}
+                />
                 <Show when={comment().replies.length > 0}>
                   <span
                     aria-hidden="true"

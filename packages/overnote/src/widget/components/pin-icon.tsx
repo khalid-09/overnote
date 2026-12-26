@@ -5,6 +5,7 @@ import { COMMENT_PIN_PATH, PIN_SIZE, PIN_VIEW_BOX } from "../lib/comment";
 type PinIconProps = {
   sent?: boolean;
   open?: boolean;
+  resolved?: boolean;
 };
 
 function PinIcon(props: PinIconProps) {
@@ -24,6 +25,8 @@ function PinIcon(props: PinIconProps) {
             props.open
               ? "stroke-brand/35"
               : "stroke-brand/20 opacity-0 group-hover:opacity-100",
+            props.resolved &&
+              (props.open ? "stroke-neutral-500/35" : "stroke-neutral-500/20"),
           )}
           stroke-width={props.open ? "11" : "8"}
           stroke-linejoin="round"
@@ -41,6 +44,7 @@ function PinIcon(props: PinIconProps) {
         class={cn(
           "stroke-white",
           props.sent ? "fill-brand" : "fill-neutral-950",
+          props.resolved && "fill-neutral-500",
         )}
         stroke-width="1.5"
         stroke-linejoin="round"
