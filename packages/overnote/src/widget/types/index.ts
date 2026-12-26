@@ -20,6 +20,15 @@ export type AccountEntry = "setup" | "login";
 /** The card that stands in for the toolbar while nobody is logged in. */
 export type AccountScreen = AccountEntry | "created" | "dead-link";
 
+/** What the People card shows. */
+export type PeopleView =
+  | "list"
+  | "invite"
+  | "link"
+  | "rename"
+  | "new-link"
+  | "turn-off";
+
 /** A comment being written, with its anchor as it will be saved. */
 export type Draft = { anchor: Anchor; saved: ServerAnchor };
 
