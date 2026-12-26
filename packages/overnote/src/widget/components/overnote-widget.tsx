@@ -1,9 +1,11 @@
 import { Match, Show, Switch } from "solid-js";
+import { isReviewer } from "../lib/author";
 import { createSession } from "../lib/create-session";
 import AccountCard from "./account-card";
 import AccountForm from "./account-form";
 import EntryButton from "./entry-button";
 import LoginForm from "./login-form";
+import NewPasswordForm from "./new-password-form";
 import OvernoteToolbar from "./overnote-toolbar";
 import { Button } from "./ui/button";
 
@@ -13,16 +15,23 @@ function OvernoteWidget() {
     screen,
     entry,
     invite,
+    resetEmail,
     welcome,
     endWelcome,
     open,
     logIn,
     setUp,
     join,
+    resetPassword,
     logOut,
     close,
     showLogin,
   } = createSession();
+
+  const isOnTeam = () => {
+    const current = author();
+    return current !== undefined && !isReviewer(current);
+  };
 
   return (
     <Show
@@ -69,6 +78,26 @@ function OvernoteWidget() {
               <LoginForm onSubmit={logIn} />
             </AccountCard>
           </Match>
+          <Match when={screen() === "reset" && resetEmail()}>
+            {(email) => (
+              <AccountCard
+                title="Choose a new password"
+                description={`For ${email()}. You'll be logged out everywhere else.`}
+                onClose={close}
+              >
+                <NewPasswordForm email={email()} onSubmit={resetPassword} />
+              </AccountCard>
+            )}
+          </Match>
+          <Match when={screen() === "password-changed"}>
+            <AccountCard
+              title="Your password is changed"
+              description="Log in with the new one to keep commenting."
+              onClose={close}
+            >
+              <LoginForm onSubmit={logIn} />
+            </AccountCard>
+          </Match>
           <Match when={screen() === "login"}>
             <AccountCard title="Log in to Overnote" onClose={close}>
               <LoginForm onSubmit={logIn} />
@@ -80,11 +109,13 @@ function OvernoteWidget() {
               description="It was used, turned off or has expired. Ask the person who sent it for a new one."
               onClose={close}
             >
-              <div class="flex justify-end">
-                <Button variant="outline" onClick={showLogin}>
-                  Log In
-                </Button>
-              </div>
+              <Show when={!isOnTeam()}>
+                <div class="flex justify-end">
+                  <Button variant="outline" onClick={showLogin}>
+                    Log In
+                  </Button>
+                </div>
+              </Show>
             </AccountCard>
           </Match>
         </Switch>

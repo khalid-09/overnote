@@ -19,11 +19,11 @@ function AccountCard(props: AccountCardProps) {
       }}
     >
       <DialogContent
-        initialFocus="input"
+        initialFocus="input:not([hidden])"
         class="fixed inset-x-0 bottom-7 mx-auto max-h-[calc(100dvh-56px)] w-85 max-w-[calc(100vw-32px)] scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto"
       >
         <CardHeader title={props.title} description={props.description} />
-        <div class="px-4 pbs-3.5 pbe-4">{props.children}</div>
+        <div class="px-4 pbs-3.5 pbe-4 empty:pbs-0">{props.children}</div>
       </DialogContent>
     </Dialog>
   );

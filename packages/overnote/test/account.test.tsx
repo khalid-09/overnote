@@ -15,6 +15,8 @@ vi.mock("../src/widget/lib/api/session-api", () => ({
     openReviewLink: vi.fn(),
     previewInvite: vi.fn(),
     acceptInvite: vi.fn(),
+    previewReset: vi.fn(),
+    resetPassword: vi.fn(),
     logIn: vi.fn(),
     logOut: vi.fn(),
   },
@@ -526,5 +528,106 @@ describe("a teammate's invite", () => {
     expect(api.previewInvite).not.toHaveBeenCalled();
     expect(title()).toBeUndefined();
     expect(location.hash).toBe("");
+  });
+});
+
+describe("a reset link", () => {
+  const link = "#overnote=reset-secret";
+
+  beforeEach(() => {
+    api.previewReset.mockResolvedValue({ email: "jon@example.com" });
+  });
+
+  it("changes the password and logs them in", async () => {
+    await open(link);
+    expect(api.previewReset).toHaveBeenCalledWith("secret");
+    expect(title()).toBe("Choose a new password");
+    expect(document.body.textContent).toContain("For jon@example.com.");
+    expect(document.activeElement).toBe(field("password"));
+
+    fill("password", password);
+    api.resetPassword.mockResolvedValue(true);
+    api.logIn.mockResolvedValue("done");
+    api.current.mockResolvedValue(admin);
+    await submit();
+
+    expect(api.resetPassword).toHaveBeenCalledWith({
+      token: "secret",
+      password,
+    });
+    expect(api.logIn).toHaveBeenCalledWith({
+      email: "jon@example.com",
+      password,
+    });
+    expect(toolbar()).not.toBeNull();
+    expect(title()).toBeUndefined();
+    expect(location.hash).toBe("");
+  });
+
+  it.each([
+    ["when it's opened", () => api.previewReset.mockResolvedValue(null)],
+    ["by the time they save", () => {}],
+  ])("offers a login when it's dead %s", async (_name, kill) => {
+    api.resetPassword.mockResolvedValue(false);
+    kill();
+    await open(link);
+    if (title() === "Choose a new password") {
+      fill("password", password);
+      await submit();
+    }
+    expect(title()).toBe("This link doesn't work anymore");
+
+    await press('[data-variant="outline"]');
+    expect(title()).toBe("Log in to Overnote");
+  });
+
+  it("keeps the card when saving fails, so they can try again", async () => {
+    const logged = vi.spyOn(console, "warn").mockImplementation(() => {});
+    api.resetPassword.mockRejectedValueOnce(new Error("offline"));
+    await open(link);
+    fill("password", password);
+    await submit();
+    expect(document.body.textContent).toContain(
+      "Couldn't save the password. Try again.",
+    );
+
+    api.resetPassword.mockResolvedValue(true);
+    api.logIn.mockResolvedValue("done");
+    api.current.mockResolvedValue(admin);
+    await submit();
+    expect(title()).toBeUndefined();
+    logged.mockRestore();
+  });
+
+  it("asks them to log in when that fails after the change", async () => {
+    api.current.mockResolvedValue(admin);
+    api.resetPassword.mockResolvedValue(true);
+    api.logIn.mockResolvedValue("too-many");
+    await open(link);
+    fill("password", password);
+    await submit();
+    expect(title()).toBe("Your password is changed");
+
+    await press('[aria-label="Close"]');
+    expect(entryButton()?.textContent).toBe("Log In");
+  });
+
+  it("goes back to the toolbar when someone logged in closes it", async () => {
+    api.current.mockResolvedValue(admin);
+    await open(link);
+    expect(title()).toBe("Choose a new password");
+
+    await press('[aria-label="Close"]');
+    expect(toolbar()).not.toBeNull();
+    expect(location.hash).toBe("");
+  });
+
+  it("doesn't offer a login to someone who has one when it's dead", async () => {
+    api.current.mockResolvedValue(admin);
+    api.previewReset.mockResolvedValue(null);
+    await open(link);
+
+    expect(title()).toBe("This link doesn't work anymore");
+    expect(document.querySelector('[data-variant="outline"]')).toBeNull();
   });
 });
