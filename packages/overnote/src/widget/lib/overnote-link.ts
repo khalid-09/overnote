@@ -2,10 +2,13 @@ const LOGIN = "#overnote";
 const SETUP = "#overnote=setup-";
 const REVIEW = "#overnote=review-";
 const INVITE = "#overnote=invite-";
+const RESET = "#overnote=reset-";
 
 export const isOvernoteLink = (): boolean =>
   location.hash === LOGIN ||
-  [SETUP, REVIEW, INVITE].some((prefix) => location.hash.startsWith(prefix));
+  [SETUP, REVIEW, INVITE, RESET].some((prefix) =>
+    location.hash.startsWith(prefix),
+  );
 
 const tokenAfter = (prefix: string): string | undefined =>
   location.hash.startsWith(prefix)
@@ -18,6 +21,8 @@ export const reviewToken = () => tokenAfter(REVIEW);
 
 export const inviteToken = () => tokenAfter(INVITE);
 
+export const resetToken = () => tokenAfter(RESET);
+
 // Links open on the page the admin is on.
 const linkTo = (prefix: string, token: string): string =>
   location.origin + location.pathname + prefix + token;
@@ -25,6 +30,8 @@ const linkTo = (prefix: string, token: string): string =>
 export const reviewLink = (token: string) => linkTo(REVIEW, token);
 
 export const inviteLink = (token: string) => linkTo(INVITE, token);
+
+export const resetLink = (token: string) => linkTo(RESET, token);
 
 /** Takes the link out of the address, so its secret isn't copied or shared. */
 export const clearOvernoteLink = () => {
