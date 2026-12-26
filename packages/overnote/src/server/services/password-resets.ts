@@ -8,7 +8,7 @@ import type {
 } from "../../domain/password-reset";
 import { LinkNotFound, UserNotFound } from "../../domain/people-errors";
 import type { UserId } from "../../domain/person";
-import { Database } from "../db/database";
+import { Database, type Transaction } from "../db/database";
 import { accounts, sessions, users, verifications } from "../db/schema";
 import { LinkTokens } from "./link-tokens";
 
@@ -16,6 +16,16 @@ const LIFETIME = { days: 1 };
 
 // Better Auth shares this table, so our rows are marked.
 const PREFIX = "overnote-reset:";
+
+export const deleteResets = (tx: Transaction, userId: UserId) =>
+  tx
+    .delete(verifications)
+    .where(
+      and(
+        eq(verifications.value, userId),
+        like(verifications.identifier, `${PREFIX}%`),
+      ),
+    );
 
 export class PasswordResets extends Context.Service<
   PasswordResets,
@@ -50,14 +60,7 @@ export class PasswordResets extends Context.Service<
                 .for("update")
                 .pipe(Effect.flatMap((rows) => Effect.fromNullishOr(rows[0])));
 
-              yield* tx
-                .delete(verifications)
-                .where(
-                  and(
-                    eq(verifications.value, userId),
-                    like(verifications.identifier, `${PREFIX}%`),
-                  ),
-                );
+              yield* deleteResets(tx, userId);
 
               yield* tx.insert(verifications).values({
                 identifier: PREFIX + hash,
