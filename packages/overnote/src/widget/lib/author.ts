@@ -1,10 +1,14 @@
 import { Author } from "../../domain/author";
+import type { Role } from "../../domain/person";
 
 export const isReviewer = Author.guards.Reviewer;
 
+export const roleName = (role: Role): string =>
+  role === "admin" ? "Admin" : "Member";
+
 export const roleLabel = (author: Author): string =>
   Author.match(author, {
-    User: ({ role }) => (role === "admin" ? "Admin" : "Member"),
+    User: ({ role }) => roleName(role),
     Reviewer: () => "Reviewer",
   });
 
