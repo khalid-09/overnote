@@ -1,10 +1,10 @@
 import { Show } from "solid-js";
 import { isAdmin, type Author } from "../../domain/author";
-import { initials, roleLabel } from "../lib/author";
+import { roleLabel } from "../lib/author";
 import { cn } from "../lib/utils";
 import LogOutIcon from "./icons/log-out-icon";
 import PeopleIcon from "./icons/people-icon";
-import { Avatar, AvatarFallback } from "./ui/avatar";
+import PersonAvatar from "./person-avatar";
 import { buttonVariants } from "./ui/button";
 import {
   DropdownMenu,
@@ -40,9 +40,7 @@ function AccountMenu(props: AccountMenuProps) {
         aria-label={`Account: ${props.author.name}`}
         class={cn(buttonVariants({ variant: "ghost", size: "icon" }), "size-9")}
       >
-        <Avatar aria-hidden="true">
-          <AvatarFallback>{initials(props.author.name)}</AvatarFallback>
-        </Avatar>
+        <PersonAvatar id={props.author.id} name={props.author.name} />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side="top"
@@ -52,9 +50,7 @@ function AccountMenu(props: AccountMenuProps) {
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel class="flex items-center gap-2">
-            <Avatar aria-hidden="true">
-              <AvatarFallback>{initials(props.author.name)}</AvatarFallback>
-            </Avatar>
+            <PersonAvatar id={props.author.id} name={props.author.name} />
             <div class="min-w-0">
               <p class="truncate text-[13px]/4.5 font-semibold text-white">
                 {props.author.name}
