@@ -6,6 +6,7 @@ import {
   pinPosition,
   type Point,
 } from "../lib/comment";
+import { createPinSide } from "../lib/create-pin-side";
 import { PIN_BUTTON_CLASS } from "../lib/constants";
 import type { Anchor, Comment } from "../types";
 import { autoUpdate } from "@floating-ui/dom";
@@ -33,6 +34,7 @@ function CommentPin(props: CommentPinProps) {
 
   // The unscaled box, so the preview doesn't shift as the hovered pin grows.
   const box = pinBox(() => props.anchor);
+  const pinSide = createPinSide();
 
   return (
     <Show when={point()}>
@@ -73,7 +75,7 @@ function CommentPin(props: CommentPinProps) {
               </TooltipTrigger>
               <TooltipContent
                 anchor={box}
-                side="right"
+                side={pinSide()}
                 sideOffset={10}
                 class="gap-2 ps-1.5"
               >
