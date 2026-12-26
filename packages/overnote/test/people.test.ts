@@ -318,6 +318,27 @@ describe("comments", () => {
     };
   });
 
+  it("lists the team for an admin, without removed people", async () => {
+    const removed =
+      "update overnote.users set disabled_at = $1 where name = 'jon'";
+    const names = async () =>
+      (await call("GET", "/team", undefined, admin)).json.map(
+        (user: { name: string }) => user.name,
+      );
+    const before = await names();
+
+    await database.query(removed, [new Date()]);
+    const after = await names();
+    await database.query(removed, [null]);
+
+    expect(before).toContain("jon");
+    expect(after).not.toContain("jon");
+    expect((await call("GET", "/team", undefined, cookies.member)).status).toBe(
+      403,
+    );
+    expect((await call("GET", "/team")).status).toBe(401);
+  });
+
   it("shows strangers nothing", async () => {
     const id = crypto.randomUUID();
 
