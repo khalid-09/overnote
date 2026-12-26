@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { postgresAdapter } from "../src/core/postgres-adapter";
 import { makeWebHandler, type WebHandler } from "../src/server/handler";
+import { makeResetToken } from "../src/server/make-reset-token";
 import { createTemporaryDatabase } from "./temporary-database";
 
 const HOST = "site.example";
@@ -566,6 +567,18 @@ describe("staying logged in", () => {
 });
 
 describe("password resets", () => {
+  it("gives the site's owner a link without anyone logged in", async () => {
+    const { id } = await join("quinn", "admin");
+
+    const token = await makeResetToken(database, " Quinn@Example.com ");
+    const preview = await call("POST", "/password-resets/preview", { token });
+    expect(preview.json).toEqual({ email: "quinn@example.com" });
+
+    await removePerson(id);
+    expect(await makeResetToken(database, "quinn@example.com")).toBeNull();
+    expect(await makeResetToken(database, "nobody@example.com")).toBeNull();
+  });
+
   it("changes the password once and logs out everywhere", async () => {
     const old = (await logIn("jon")).cookie;
     const { token } = await resetJon();
