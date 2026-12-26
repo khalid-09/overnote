@@ -17,6 +17,7 @@ import {
   inviteToken,
   isOvernoteLink,
   onOvernoteLink,
+  resetToken,
   reviewToken,
   setupToken,
 } from "./overnote-link";
@@ -26,11 +27,13 @@ export const createSession = () => {
   const [screen, setScreen] = createSignal<AccountScreen>();
   const [entry, setEntry] = createSignal<AccountEntry>();
   const [invite, setInvite] = createSignal<InvitePreview>();
+  const [resetEmail, setResetEmail] = createSignal<string>();
   const [welcome, setWelcome] = createSignal(false);
 
   // Kept here because closing the card takes them out of the address.
   let token: string | undefined;
   let joinToken: string | undefined;
+  let passwordToken: string | undefined;
 
   const loadAuthor = async () => {
     const current = await sessionApi.current();
@@ -77,10 +80,23 @@ export const createSession = () => {
     return true;
   };
 
+  /** Shows whose password a link changes, and answers whether it still works. */
+  const openReset = async (link: string) => {
+    const preview = await sessionApi.previewReset(link);
+    if (!preview) return false;
+
+    passwordToken = link;
+    setResetEmail(preview.email);
+    setWelcome(false);
+    setScreen("reset");
+    return true;
+  };
+
   const start = async () => {
     try {
       const link = reviewToken();
       const invited = inviteToken();
+      const reset = resetToken();
       let current = await loadAuthor();
       if (link) current = await openReviewLink(link, current);
 
@@ -90,11 +106,14 @@ export const createSession = () => {
         if (await openInvite(invited)) return;
         setScreen("dead-link");
       }
+      // Being logged in doesn't mean they know the password.
+      if (reset && !(await openReset(reset))) setScreen("dead-link");
       if (current) return;
 
       token = setupToken() ?? token;
       const found = await findEntry();
       setEntry(found);
+      if (reset) return;
       if (link || invited) setScreen("dead-link");
       else if (found === "setup" || isOvernoteLink()) setScreen(found);
     } catch (error) {
@@ -137,16 +156,16 @@ export const createSession = () => {
     return result;
   };
 
-  /** Logs in to an account that was just created. */
-  const enter = async (account: NewAccount) => {
+  /** Logs in with a new password, or shows a screen to do it by hand. */
+  const enter = async (login: Login, fallback: AccountScreen) => {
     setEntry("login");
     // The card stays up until this ends.
     try {
-      if ((await logIn(account)) === "done") return;
+      if ((await logIn(login)) === "done") return;
     } catch (error) {
-      console.warn("[Overnote] Failed to log in to the new account:", error);
+      console.warn("[Overnote] Failed to log in with the new password:", error);
     }
-    setScreen("created");
+    setScreen(fallback);
   };
 
   const setUp = async (account: NewAccount): Promise<AccountResult> => {
@@ -156,7 +175,7 @@ export const createSession = () => {
     // Either way there's an account now, so what's left is to log in.
     token = undefined;
     if (isCreated) {
-      await enter(account);
+      await enter(account, "created");
       return "done";
     }
 
@@ -174,12 +193,30 @@ export const createSession = () => {
     if (result === "email-taken") return result;
 
     joinToken = undefined;
-    if (result === "done") await enter(account);
+    if (result === "done") await enter(account, "created");
     else {
       setEntry("login");
       setScreen("dead-link");
     }
     return result;
+  };
+
+  const resetPassword = async (password: string) => {
+    const email = resetEmail();
+    if (!email || !passwordToken) return;
+    const isChanged = await sessionApi.resetPassword({
+      token: passwordToken,
+      password,
+    });
+
+    passwordToken = undefined;
+    if (!isChanged) {
+      setScreen("dead-link");
+      return;
+    }
+    // The server ended every login they had, this browser's too.
+    setAuthor(undefined);
+    await enter({ email, password }, "password-changed");
   };
 
   const logOut = async () => {
@@ -208,12 +245,14 @@ export const createSession = () => {
     screen,
     entry,
     invite,
+    resetEmail,
     welcome,
     endWelcome: () => setWelcome(false),
     open: () => setScreen(entry()),
     logIn,
     setUp,
     join,
+    resetPassword,
     logOut,
     close,
     showLogin,

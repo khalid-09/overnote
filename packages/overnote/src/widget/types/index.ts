@@ -21,7 +21,12 @@ export type AccountResult = "done" | "email-taken" | "closed";
 /** What the button opens while nobody is logged in. */
 export type AccountEntry = "setup" | "join" | "login";
 
-export type AccountScreen = AccountEntry | "created" | "dead-link";
+export type AccountScreen =
+  | AccountEntry
+  | "created"
+  | "reset"
+  | "password-changed"
+  | "dead-link";
 
 export type JoinsAs = Role | "reviewer";
 
@@ -31,6 +36,8 @@ export type PeopleView =
   | "link"
   | "invite-link"
   | "cancel-invite"
+  | "reset"
+  | "reset-link"
   | "remove"
   | "rename"
   | "new-link"

@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { Author } from "../../../domain/author";
 import type { AcceptInvite } from "../../../domain/invite";
+import type { UsePasswordReset } from "../../../domain/password-reset";
 import type { CreateFirstAdmin } from "../../../domain/setup";
 import type { AccountResult, Login, LoginResult } from "../../types";
 import { ApiClient } from "./api-client";
@@ -54,6 +55,27 @@ export const sessionApi = {
           EmailTaken: () => Effect.succeed("email-taken" as const),
           LinkNotFound: () => Effect.succeed("closed" as const),
         }),
+      ),
+    );
+  },
+
+  /** Whose password a reset link changes. Answers `null` when it is dead. */
+  previewReset: (token: string) => {
+    return runtime.runPromise(
+      ApiClient.use((client) =>
+        client.passwordResets.preview({ payload: { token } }),
+      ).pipe(Effect.catchTag("LinkNotFound", () => Effect.succeed(null))),
+    );
+  },
+
+  /** Answers false when the link is dead. */
+  resetPassword: (input: UsePasswordReset) => {
+    return runtime.runPromise(
+      ApiClient.use((client) =>
+        client.passwordResets.use({ payload: input }),
+      ).pipe(
+        Effect.as(true),
+        Effect.catchTag("LinkNotFound", () => Effect.succeed(false)),
       ),
     );
   },
