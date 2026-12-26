@@ -362,6 +362,7 @@ describe("comments", () => {
       const { id } = (await write(cookies[author])).json;
 
       const listed = await list(cookies[person]);
+      const writer = await currentAuthor(cookies[author]);
       const edited = await editComment(id, cookies[person]);
       const removed = await removeComment(id, cookies[person]);
       const [kept] = await database.query(
@@ -371,6 +372,9 @@ describe("comments", () => {
 
       const canRemove = isOwn || person === "admin";
       expect(listed.json.map((row: { id: string }) => row.id)).toContain(id);
+      expect(
+        listed.json.find((row: { id: string }) => row.id === id).author,
+      ).toEqual({ id: writer.id, name: writer.name });
       expect(edited.status).toBe(isOwn ? 200 : 404);
       expect(removed.status).toBe(canRemove ? 204 : 404);
       expect(kept?.body).toBe(canRemove ? undefined : "A note");
@@ -394,6 +398,35 @@ describe("comments", () => {
     );
 
     expect(row.email).toBe("jon@example.com");
+  });
+
+  it("lists a renamed reviewer's new name, and no writer from before login", async () => {
+    const page = "/writers";
+    const maya = await addReviewer("Rules Before");
+    const { cookie } = await openLink(maya.token);
+    await call("POST", "/comments", { ...input, path: page }, cookie);
+    await database.query(
+      "insert into overnote.comments (path, body, anchor) values ($1, 'Old', $2)",
+      [page, JSON.stringify(input.anchor)],
+    );
+    await call(
+      "PATCH",
+      `/reviewers/${maya.id}`,
+      { name: "Rules After" },
+      admin,
+    );
+
+    const { json } = await call(
+      "GET",
+      `/comments?path=${page}`,
+      undefined,
+      cookies.member,
+    );
+
+    expect(json.map((row: { author: unknown }) => row.author)).toEqual([
+      { id: maya.id, name: "Rules After" },
+      null,
+    ]);
   });
 
   it("says who is logged in, without an error for strangers", async () => {
