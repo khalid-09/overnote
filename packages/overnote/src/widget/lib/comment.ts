@@ -1,4 +1,4 @@
-import { isAdmin, type Author } from "../../domain/author";
+import { isAdmin, isOnTeam, type Author } from "../../domain/author";
 import type { CommentAuthor } from "../../domain/comment";
 import type { Anchor, Comment, PinnedComment } from "../types";
 
@@ -48,6 +48,10 @@ export const anchorPoint = ({ element, x, y }: Anchor): Point | undefined => {
 export const isPinned = (comment: Comment): comment is PinnedComment =>
   comment.anchor !== undefined;
 
+/** Pinned, and not inside something hidden, like a closed menu. */
+export const hasPin = (comment: Comment): comment is PinnedComment =>
+  comment.anchor !== undefined && anchorPoint(comment.anchor) !== undefined;
+
 /** A comment or a reply. */
 type Written = { author: CommentAuthor | null };
 
@@ -60,6 +64,9 @@ export const canEdit = (you: Author, { author }: Written): boolean =>
 
 export const canDelete = (you: Author, written: Written): boolean =>
   isAdmin(you) || canEdit(you, written);
+
+export const canResolve = (you: Author, comment: Comment): boolean =>
+  isOnTeam(you) || canEdit(you, comment);
 
 export const replyCount = ({ replies }: Comment): string =>
   replies.length === 1 ? "1 reply" : `${replies.length} replies`;
