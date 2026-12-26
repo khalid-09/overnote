@@ -5,6 +5,9 @@
   "homepage": "https://overnote.khalidansari.me",
   "license": "MIT",
   "author": "Khalid Ansari",
+  "bin": {
+    "overnote": "./dist/cli.js"
+  },
   "files": [
     "dist"
   ],
