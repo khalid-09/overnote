@@ -22,6 +22,7 @@ const comment = (body: string, path = "/"): Comment => ({
   path,
   body,
   anchor,
+  author: null,
   createdAt: DateTime.makeUnsafe(0),
   editedAt: null,
 });

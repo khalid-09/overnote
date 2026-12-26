@@ -4,18 +4,23 @@ import { Author, isAdmin } from "../../domain/author";
 import {
   CommentId,
   type Comment,
+  type CommentAuthor,
   type CreateComment,
   type UpdateComment,
 } from "../../domain/comment";
 import { CommentNotFound } from "../../domain/comment-errors";
 import { Database } from "../db/database";
-import { comments } from "../db/schema";
+import { comments, reviewers, users } from "../db/schema";
 
-const toComment = (row: typeof comments.$inferSelect): Comment => ({
+const toComment = (
+  row: typeof comments.$inferSelect,
+  author: CommentAuthor | null,
+): Comment => ({
   id: CommentId.make(row.id),
   path: row.path,
   body: row.body,
   anchor: row.anchor,
+  author: author && { id: author.id, name: author.name },
   createdAt: DateTime.fromDateUnsafe(row.createdAt),
   editedAt: row.editedAt ? DateTime.fromDateUnsafe(row.editedAt) : null,
 });
@@ -57,13 +62,21 @@ export class Comments extends Context.Service<
         const db = yield* database.client;
 
         const rows = yield* db
-          .select()
+          .select({
+            comment: comments,
+            user: { id: users.id, name: users.name },
+            reviewer: { id: reviewers.id, name: reviewers.name },
+          })
           .from(comments)
+          .leftJoin(users, eq(users.id, comments.userId))
+          .leftJoin(reviewers, eq(reviewers.id, comments.reviewerId))
           .where(eq(comments.path, path))
           .orderBy(asc(comments.createdAt))
           .pipe(Effect.orDie);
 
-        return rows.map(toComment);
+        return rows.map(({ comment, user, reviewer }) =>
+          toComment(comment, user ?? reviewer),
+        );
       });
 
       const create = Effect.fn("Comments.create")(function* (
@@ -81,7 +94,7 @@ export class Comments extends Context.Service<
             Effect.orDie,
           );
 
-        return toComment(row);
+        return toComment(row, author);
       });
 
       const update = Effect.fn("Comments.update")(function* (
@@ -100,7 +113,7 @@ export class Comments extends Context.Service<
           .pipe(Effect.orDie);
 
         if (!row) return yield* new CommentNotFound();
-        return toComment(row);
+        return toComment(row, author);
       });
 
       const remove = Effect.fn("Comments.remove")(function* (

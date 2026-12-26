@@ -19,6 +19,7 @@ const comment = (body: string, minute: number, text: string): Comment => ({
   path: "/",
   body,
   anchor: { selector: "#gone", text, x: 0.5, y: 0.5 },
+  author: null,
   createdAt: DateTime.makeUnsafe(minute * 60_000),
   editedAt: null,
 });
