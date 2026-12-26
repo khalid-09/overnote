@@ -1,8 +1,9 @@
 import { createStore, flush, markRaw, onSettled, refresh } from "solid-js";
 import type { Comment as ServerComment, CommentId } from "../../domain/comment";
 import { fromServerAnchor } from "./anchor";
-import type { Comment, ServerAnchor } from "../types";
+import type { Comment, ReplyActions, ServerAnchor } from "../types";
 import { commentsApi } from "./api/comments-api";
+import { repliesApi } from "./api/replies-api";
 import { onPageChange } from "./on-page-change";
 import { onTabReturn } from "./on-tab-return";
 
@@ -48,14 +49,21 @@ export const createComments = () => {
     }),
   );
 
+  const change = (
+    id: CommentId,
+    changes: (comment: Comment) => Partial<Comment>,
+  ) => {
+    setComments((list) => {
+      const comment = list.find((item) => item.id === id);
+      if (comment) Object.assign(comment, changes(comment));
+    });
+  };
+
   // Each change shows the server's answer itself, so it holds even when the
   // reload after it fails.
   const edit = async (id: CommentId, body: string) => {
     const { editedAt } = await commentsApi.update(id, { body });
-    setComments((list) => {
-      const comment = list.find((item) => item.id === id);
-      if (comment) Object.assign(comment, { body, editedAt });
-    });
+    change(id, () => ({ body, editedAt }));
     await refresh(comments);
   };
 
@@ -77,5 +85,31 @@ export const createComments = () => {
     await refresh(comments);
   };
 
-  return { comments, reload, add, edit, remove };
+  const replies: ReplyActions = {
+    add: async (to, body) => {
+      const saved = await repliesApi.add({ commentId: to, body });
+      change(to, (comment) => ({ replies: [...comment.replies, saved] }));
+      await refresh(comments);
+    },
+
+    edit: async (to, id, body) => {
+      const saved = await repliesApi.update(id, { body });
+      change(to, (comment) => ({
+        replies: comment.replies.map((reply) =>
+          reply.id === id ? saved : reply,
+        ),
+      }));
+      await refresh(comments);
+    },
+
+    remove: async (to, id) => {
+      await repliesApi.remove(id);
+      change(to, (comment) => ({
+        replies: comment.replies.filter((reply) => reply.id !== id),
+      }));
+      await refresh(comments);
+    },
+  };
+
+  return { comments, reload, add, edit, remove, replies };
 };

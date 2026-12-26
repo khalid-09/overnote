@@ -12,6 +12,7 @@ import {
 import { buttonVariants } from "./ui/button";
 
 type CommentMenuProps = {
+  label: string;
   /** Only the writer can. Whoever sees the menu can delete. */
   canEdit: boolean;
   onEdit: () => void;
@@ -32,7 +33,7 @@ function CommentMenu(props: CommentMenuProps) {
       >
         <EllipsisIcon />
       </DropdownMenuTrigger>
-      <DropdownMenuContent aria-label="Comment options">
+      <DropdownMenuContent aria-label={props.label}>
         <Show when={props.canEdit}>
           <DropdownMenuItem value="edit">
             <PencilIcon />

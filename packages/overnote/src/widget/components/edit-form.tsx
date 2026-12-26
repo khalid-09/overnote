@@ -8,6 +8,7 @@ import { PopoverFooter } from "./ui/popover";
 import { Textarea } from "./ui/textarea";
 
 type EditFormProps = {
+  label: string;
   body: string;
   onCancel: () => void;
   onSave: (body: string) => Promise<void>;
@@ -50,7 +51,7 @@ function EditForm(props: EditFormProps) {
         ref={setField}
         value={body()}
         onValueChange={setBody}
-        aria-label="Edit comment"
+        aria-label={props.label}
         onKeyDown={(event) => {
           // Shift+Enter adds a line; Enter while composing picks an IME candidate.
           if (event.key !== "Enter" || event.shiftKey || event.isComposing) {

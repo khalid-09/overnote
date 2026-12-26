@@ -34,7 +34,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
   const [refused, setRefused] = createSignal(false);
   const [managing, setManaging] = createSignal(false);
   const [toolbar, setToolbar] = createSignal<HTMLElement>();
-  const { comments, reload, add, edit, remove } = createComments();
+  const { comments, reload, add, edit, remove, replies } = createComments();
 
   // At most one is set: a comment's card, or a group's list.
   const [openId, setOpenId] = createSignal<CommentId>();
@@ -140,6 +140,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
             onList={showList}
             onEdit={edit}
             onDelete={deleteComment}
+            replies={replies}
           />
         </Loading>
       </Show>
@@ -195,6 +196,7 @@ function OvernoteToolbar(props: OvernoteToolbarProps) {
               onList={showList}
               onEdit={edit}
               onDelete={deleteComment}
+              replies={replies}
             />
           </Loading>
         </Show>

@@ -1,4 +1,5 @@
 import { isAdmin, type Author } from "../../domain/author";
+import type { CommentAuthor } from "../../domain/comment";
 import type { Anchor, Comment, PinnedComment } from "../types";
 
 // Sharp top-left corner at (3, 3), where a pointer's tip is, so aiming
@@ -47,15 +48,18 @@ export const anchorPoint = ({ element, x, y }: Anchor): Point | undefined => {
 export const isPinned = (comment: Comment): comment is PinnedComment =>
   comment.anchor !== undefined;
 
-export const authorName = ({ author }: Comment): string =>
+/** A comment or a reply. */
+type Written = { author: CommentAuthor | null };
+
+export const authorName = ({ author }: Written): string =>
   author?.name ?? "Unknown";
 
 // The server decides. These only keep out buttons that would fail.
-export const canEdit = (you: Author, { author }: Comment): boolean =>
+export const canEdit = (you: Author, { author }: Written): boolean =>
   author?.id === you.id;
 
-export const canDelete = (you: Author, comment: Comment): boolean =>
-  isAdmin(you) || canEdit(you, comment);
+export const canDelete = (you: Author, written: Written): boolean =>
+  isAdmin(you) || canEdit(you, written);
 
 type Box = { x: number; y: number; width: number; height: number };
 

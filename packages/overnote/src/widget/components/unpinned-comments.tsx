@@ -4,7 +4,7 @@ import type { CommentId } from "../../domain/comment";
 import { isPinned } from "../lib/comment";
 import { threadGroup } from "../lib/thread-group";
 import { cn } from "../lib/utils";
-import type { Comment } from "../types";
+import type { Comment, ReplyActions } from "../types";
 import CommentList from "./comment-list";
 import CommentThread from "./comment-thread";
 import UnpinnedIcon from "./icons/unpinned-icon";
@@ -24,6 +24,7 @@ type UnpinnedCommentsProps = {
   onList: (id: CommentId | undefined) => void;
   onEdit: (id: CommentId, body: string) => Promise<void>;
   onDelete: (id: CommentId) => Promise<void>;
+  replies: ReplyActions;
 };
 
 const newestFirst = (comments: readonly Comment[]): Comment[] => {
@@ -93,6 +94,7 @@ function UnpinnedComments(props: UnpinnedCommentsProps) {
         onClose={() => props.onOpen(undefined)}
         onEdit={props.onEdit}
         onDelete={props.onDelete}
+        replies={props.replies}
       />
     </Show>
   );

@@ -7,6 +7,8 @@ import { Button } from "./ui/button";
 import { PopoverDescription, PopoverFooter, PopoverTitle } from "./ui/popover";
 
 type DeleteConfirmProps = {
+  title: string;
+  description: string;
   onCancel: () => void;
   onConfirm: () => Promise<void>;
 };
@@ -19,8 +21,8 @@ function DeleteConfirm(props: DeleteConfirmProps) {
 
   return (
     <div class="mbs-2.5">
-      <PopoverTitle>Delete this comment?</PopoverTitle>
-      <PopoverDescription>This can't be undone.</PopoverDescription>
+      <PopoverTitle>{props.title}</PopoverTitle>
+      <PopoverDescription>{props.description}</PopoverDescription>
       <FailureMessage visible={failed()} class="mbs-2">
         Couldn't delete. Try again.
       </FailureMessage>

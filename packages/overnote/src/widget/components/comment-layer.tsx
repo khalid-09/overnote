@@ -4,7 +4,7 @@ import type { CommentId } from "../../domain/comment";
 import { isPinned } from "../lib/comment";
 import { createPinGroups } from "../lib/create-pin-groups";
 import { threadGroup } from "../lib/thread-group";
-import type { Comment } from "../types";
+import type { Comment, ReplyActions } from "../types";
 import CommentPin from "./comment-pin";
 import CommentThread from "./comment-thread";
 import GroupPin from "./group-pin";
@@ -19,6 +19,7 @@ type CommentLayerProps = {
   onList: (id: CommentId | undefined) => void;
   onEdit: (id: CommentId, body: string) => Promise<void>;
   onDelete: (id: CommentId) => Promise<void>;
+  replies: ReplyActions;
 };
 
 const newestFirst = (pins: { comment: Comment }[]): Comment[] => {
@@ -109,6 +110,7 @@ function CommentLayer(props: CommentLayerProps) {
         onClose={() => props.onOpen(undefined)}
         onEdit={props.onEdit}
         onDelete={props.onDelete}
+        replies={props.replies}
       />
     </>
   );

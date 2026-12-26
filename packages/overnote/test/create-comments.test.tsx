@@ -1,8 +1,14 @@
 import { DateTime, Schema } from "effect";
 import { createRoot, flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { CommentId, type Comment } from "../src/domain/comment";
+import {
+  CommentId,
+  ReplyId,
+  type Comment,
+  type Reply,
+} from "../src/domain/comment";
 import { commentsApi } from "../src/widget/lib/api/comments-api";
+import { repliesApi } from "../src/widget/lib/api/replies-api";
 import { createComments } from "../src/widget/lib/create-comments";
 
 vi.mock("../src/widget/lib/api/comments-api", () => ({
@@ -14,7 +20,12 @@ vi.mock("../src/widget/lib/api/comments-api", () => ({
   },
 }));
 
+vi.mock("../src/widget/lib/api/replies-api", () => ({
+  repliesApi: { add: vi.fn(), update: vi.fn(), remove: vi.fn() },
+}));
+
 const api = vi.mocked(commentsApi);
+const repliesMock = vi.mocked(repliesApi);
 const anchor = { selector: "h1", text: "", x: 0.5, y: 0.5 };
 
 const comment = (body: string, path = "/"): Comment => ({
@@ -27,6 +38,14 @@ const comment = (body: string, path = "/"): Comment => ({
   editedAt: null,
   resolvedAt: null,
   replies: [],
+});
+
+const reply = (body: string): Reply => ({
+  id: Schema.decodeUnknownSync(ReplyId)(crypto.randomUUID()),
+  body,
+  author: null,
+  createdAt: DateTime.makeUnsafe(0),
+  editedAt: null,
 });
 
 const goOffline = () => api.list.mockRejectedValue(new Error("offline"));
@@ -125,6 +144,33 @@ it("shows saved changes even when the reload after them fails", async () => {
   api.remove.mockResolvedValue(undefined);
   await remove(saved.id);
   expect(bodies()).toEqual([]);
+});
+
+it("shows changed replies even when the reload after them fails", async () => {
+  const first = comment("First");
+  const second = comment("Second");
+  api.list.mockResolvedValue([first, second]);
+  const { comments, replies } = await start();
+  const shown = () => {
+    flush();
+    return comments.map((item) => item.replies.map(({ body }) => body));
+  };
+  const one = reply("One");
+  goOffline();
+
+  repliesMock.add.mockResolvedValueOnce(one);
+  await replies.add(second.id, "One");
+  repliesMock.add.mockResolvedValueOnce(reply("Two"));
+  await replies.add(second.id, "Two");
+  expect(shown()).toEqual([[], ["One", "Two"]]);
+
+  repliesMock.update.mockResolvedValue({ ...one, body: "Edited" });
+  await replies.edit(second.id, one.id, "Edited");
+  expect(shown()).toEqual([[], ["Edited", "Two"]]);
+
+  repliesMock.remove.mockResolvedValue(undefined);
+  await replies.remove(second.id, one.id);
+  expect(shown()).toEqual([[], ["Two"]]);
 });
 
 it("keeps a comment whose element is gone, until the element is back", async () => {

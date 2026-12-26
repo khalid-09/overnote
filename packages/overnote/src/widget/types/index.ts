@@ -1,7 +1,9 @@
 import type { JSX } from "@solidjs/web";
 import type {
   Comment as ServerComment,
+  CommentId,
   CreateComment,
+  ReplyId,
 } from "../../domain/comment";
 import type { Role } from "../../domain/person";
 
@@ -61,4 +63,10 @@ export type ThreadGroup = {
   total: number;
   onBack: () => void;
   onStep: (by: 1 | -1) => void;
+};
+
+export type ReplyActions = {
+  add: (to: CommentId, body: string) => Promise<void>;
+  edit: (to: CommentId, id: ReplyId, body: string) => Promise<void>;
+  remove: (to: CommentId, id: ReplyId) => Promise<void>;
 };
