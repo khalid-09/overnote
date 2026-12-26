@@ -11,6 +11,7 @@
     "builtin": true
   },
   "rules": {
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
     "react/react-in-jsx-scope": "off",
     "typescript/no-deprecated": "error"
   },
