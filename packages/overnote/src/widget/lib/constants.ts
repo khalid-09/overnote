@@ -1,4 +1,3 @@
-/** The id of the element on the host page that holds the whole toolbar. */
 export const HOST_ID = "overnote-root";
 
 export const MINUTE = 60_000;

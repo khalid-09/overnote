@@ -2,7 +2,6 @@ import { createSignal, onCleanup } from "solid-js";
 
 const SHOWN_FOR = 2000;
 
-/** Copies text, and says so for a moment. */
 export const createCopy = () => {
   const [copied, setCopied] = createSignal(false);
   let timer: ReturnType<typeof setTimeout> | undefined;

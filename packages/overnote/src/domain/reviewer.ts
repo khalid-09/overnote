@@ -14,10 +14,8 @@ export const Reviewer = Schema.Struct({
   lastSeenAt: Schema.NullOr(Schema.DateTimeUtc),
 });
 
-/** What an admin fills in to add or rename a reviewer. */
 export const ReviewerInput = Schema.Struct({ name: Name });
 
-/** Who a reviewer's link belongs to. */
 export const ReviewerIdentity = Schema.Struct({ id: ReviewerId, name: Name });
 
 export type ReviewerId = typeof ReviewerId.Type;

@@ -47,7 +47,6 @@ export const anchorPoint = ({ element, x, y }: Anchor): Point | undefined => {
 export const isPinned = (comment: Comment): comment is PinnedComment =>
   comment.anchor !== undefined;
 
-/** The writer's name. Comments from before login have no writer. */
 export const authorName = ({ author }: Comment): string =>
   author?.name ?? "Unknown";
 

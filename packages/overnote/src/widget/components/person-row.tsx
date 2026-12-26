@@ -8,7 +8,6 @@ type PersonRowProps = {
   name: string;
   isYou?: boolean;
   detail: string;
-  /** What can be done with them, or their role. */
   children: JSX.Element;
 };
 

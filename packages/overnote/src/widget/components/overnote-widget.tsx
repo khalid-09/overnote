@@ -7,7 +7,6 @@ import LoginForm from "./login-form";
 import OvernoteToolbar from "./overnote-toolbar";
 import { Button } from "./ui/button";
 
-/** The toolbar for people who are logged in, or a card to get there. */
 function OvernoteWidget() {
   const {
     author,

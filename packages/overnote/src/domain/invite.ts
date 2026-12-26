@@ -21,7 +21,6 @@ export const CreatedInvite = Schema.Struct({
   token: LinkToken,
 });
 
-/** What the person opening the link sees before joining. */
 export const InvitePreview = Schema.Struct({
   name: Name,
   role: Role,

@@ -15,7 +15,6 @@ const postToAuth = (path: string, body: unknown) =>
   );
 
 export const sessionApi = {
-  /** Who this browser is logged in as, or `null` for a stranger. */
   current: () => {
     return runtime.runPromise(
       ApiClient.use((client) => client.session.current()).pipe(

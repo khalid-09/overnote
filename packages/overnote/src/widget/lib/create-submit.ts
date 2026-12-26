@@ -1,6 +1,5 @@
 import { createSignal } from "solid-js";
 
-/** Runs a form's action, and tracks whether it's running or has failed. */
 export const createSubmit = (action: (data: FormData) => Promise<void>) => {
   const [pending, setPending] = createSignal(false);
   const [failed, setFailed] = createSignal(false);

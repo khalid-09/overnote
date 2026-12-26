@@ -17,12 +17,10 @@ import { Button } from "./ui/button";
 import { Dialog, DialogContent } from "./ui/dialog";
 
 type PeopleCardProps = {
-  /** The admin who opened it. */
   youId: string;
   onClose: () => void;
 };
 
-/** Who can comment, and the links that let them in. */
 function PeopleCard(props: PeopleCardProps) {
   const people = createPeople();
   const [view, setView] = createSignal<PeopleView>("list");

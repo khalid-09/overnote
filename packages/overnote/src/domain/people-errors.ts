@@ -1,6 +1,5 @@
 import { ErrorReporter, Schema } from "effect";
 
-/** Nobody is logged in. */
 export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
   "Unauthorized",
   {},
@@ -9,7 +8,6 @@ export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
   override readonly [ErrorReporter.ignore] = true;
 }
 
-/** Logged in, but not allowed to do this. */
 export class Forbidden extends Schema.TaggedError<Forbidden>()(
   "Forbidden",
   {},

@@ -33,7 +33,6 @@ const load = async (): Promise<Comment[] | undefined> => {
   }
 };
 
-/** The page's comments, kept in step with the server. */
 export const createComments = () => {
   const [comments, setComments] = createStore<Comment[]>(load, []);
 

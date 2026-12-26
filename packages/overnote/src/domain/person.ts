@@ -33,7 +33,6 @@ export const User = Schema.Struct({
   role: Role,
 });
 
-/** What someone fills in to get an account. */
 export const NewAccount = Schema.Struct({
   name: Name,
   email: Email,

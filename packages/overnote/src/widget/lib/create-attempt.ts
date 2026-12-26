@@ -1,6 +1,5 @@
 import { createSignal } from "solid-js";
 
-/** Tracks whether the last run of an action failed, so it can be said. */
 export const createAttempt = () => {
   const [failed, setFailed] = createSignal(false);
 

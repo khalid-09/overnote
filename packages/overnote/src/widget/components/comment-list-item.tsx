@@ -7,7 +7,6 @@ import { DropdownMenuItem } from "./ui/dropdown-menu";
 
 type CommentListItemProps = {
   comment: Comment;
-  /** The comment last read, marked when coming back to the list. */
   current: boolean;
 };
 

@@ -1,7 +1,6 @@
 import type { CommentId } from "../../domain/comment";
 import type { Comment, ThreadGroup } from "../types";
 
-/** Where the open comment sits in its list, for moving through it. */
 export const threadGroup = (
   comments: readonly Comment[],
   openId: CommentId | undefined,

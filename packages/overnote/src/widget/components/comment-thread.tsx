@@ -21,7 +21,6 @@ import PersonAvatar from "./person-avatar";
 import { Popover, PopoverContent } from "./ui/popover";
 
 type CommentThreadProps = {
-  /** Who is reading, which decides what they can do. */
   you: Author;
   comment: Comment | undefined;
   /** The pin the card sits beside: the comment's own, or its group's. */

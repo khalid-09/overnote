@@ -4,7 +4,6 @@ import type { User } from "../../domain/person";
 import type { Reviewer, ReviewerId } from "../../domain/reviewer";
 import { peopleApi } from "./api/people-api";
 
-/** Everyone who can comment, kept in step with the server. */
 export const createPeople = () => {
   const [status, setStatus] = createSignal<"loading" | "ready" | "failed">(
     "loading",

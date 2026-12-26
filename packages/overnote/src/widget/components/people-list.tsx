@@ -9,10 +9,8 @@ import PersonRow from "./person-row";
 import ReviewerRow from "./reviewer-row";
 
 type PeopleListProps = {
-  /** The admin who is looking. */
   youId: string;
   team: readonly User[];
-  /** Teammates who haven't joined yet. */
   invites: readonly Invite[];
   reviewers: readonly Reviewer[];
   onPick: (id: ReviewerId | InviteId, view: PeopleView) => void;

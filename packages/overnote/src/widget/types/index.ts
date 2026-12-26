@@ -21,13 +21,10 @@ export type AccountResult = "done" | "email-taken" | "closed";
 /** What the button opens while nobody is logged in. */
 export type AccountEntry = "setup" | "join" | "login";
 
-/** The card that stands in for the toolbar while nobody is logged in. */
 export type AccountScreen = AccountEntry | "created" | "dead-link";
 
-/** What an admin invites someone as. */
 export type JoinsAs = Role | "reviewer";
 
-/** What the People card shows. */
 export type PeopleView =
   | "list"
   | "invite"

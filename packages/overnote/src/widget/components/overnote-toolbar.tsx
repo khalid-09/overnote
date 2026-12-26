@@ -21,7 +21,6 @@ import WelcomeCard from "./welcome-card";
 
 type OvernoteToolbarProps = {
   author: Author;
-  /** Whether to greet a reviewer who just opened their link. */
   welcome: boolean;
   onWelcomeEnd: () => void;
   onLogOut: () => Promise<void>;

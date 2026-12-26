@@ -24,7 +24,6 @@ const AVATAR_COLORS = [
   "bg-yellow-800",
 ];
 
-/** A person's colour, the same everywhere they appear. */
 export const avatarColor = (id: string | undefined): string | undefined =>
   // The end of these ids is random, so it spreads people over the colours.
   id && AVATAR_COLORS[parseInt(id.slice(-6), 16) % AVATAR_COLORS.length];
@@ -32,7 +31,6 @@ export const avatarColor = (id: string | undefined): string | undefined =>
 export const firstName = (name: string): string =>
   name.trim().split(/\s+/)[0] ?? "";
 
-/** The first letters of a person's first and last names. */
 export const initials = (name: string): string => {
   const words = name.trim().split(/\s+/);
   const ends = words.length > 1 ? [words[0], words.at(-1)] : words;

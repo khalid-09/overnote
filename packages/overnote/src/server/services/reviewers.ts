@@ -27,9 +27,7 @@ export class Reviewers extends Context.Service<
     /** Ends the old link. Also turns a turned-off reviewer back on. */
     renewLink(id: ReviewerId): Effect.Effect<Reviewer, ReviewerNotFound>;
     turnOff(id: ReviewerId): Effect.Effect<Reviewer, ReviewerNotFound>;
-    /** Finds who a link belongs to. */
     find(token: string): Effect.Effect<ReviewerIdentity, LinkNotFound>;
-    /** Records that a reviewer was here. */
     recordVisit(id: ReviewerId): Effect.Effect<void>;
     /** Finds who a link belongs to, and records their visit. */
     visit(token: string): Effect.Effect<ReviewerIdentity, LinkNotFound>;

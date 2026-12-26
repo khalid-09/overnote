@@ -9,7 +9,6 @@ import {
 } from "./ui/password-input";
 
 type PasswordFieldProps = {
-  /** Whether it's being chosen, which shows the length it needs. */
   isNew?: boolean;
   /** Why the server refused it. */
   error?: string | undefined;

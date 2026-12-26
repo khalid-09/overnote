@@ -15,7 +15,6 @@ type WelcomeCardProps = {
   onClose: () => void;
 };
 
-/** Greets a reviewer above the toolbar, which they can already use. */
 function WelcomeCard(props: WelcomeCardProps) {
   return (
     <Dialog

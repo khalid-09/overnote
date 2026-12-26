@@ -9,7 +9,6 @@ type AccountCardProps = {
   children: JSX.Element;
 };
 
-/** A card that sits where the toolbar goes, beside a page that stays usable. */
 function AccountCard(props: AccountCardProps) {
   return (
     <Dialog

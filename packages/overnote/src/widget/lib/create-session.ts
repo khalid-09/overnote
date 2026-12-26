@@ -21,7 +21,6 @@ import {
   setupToken,
 } from "./overnote-link";
 
-/** Who is logged in, and how to get in while nobody is. */
 export const createSession = () => {
   const [author, setAuthor] = createSignal<Author>();
   const [screen, setScreen] = createSignal<AccountScreen>();

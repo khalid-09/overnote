@@ -3,7 +3,6 @@ import { HttpApiMiddleware } from "effect/http-api";
 import type { Author } from "../domain/author";
 import { Unauthorized } from "../domain/people-errors";
 
-/** The team member or reviewer making the request. */
 export class CurrentAuthor extends Context.Service<CurrentAuthor, Author>()(
   "overnote/api/CurrentAuthor",
 ) {}

@@ -17,7 +17,6 @@ export const overnoteSchema = pgSchema("overnote");
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
-/** Admins and members, who log in with a password. */
 export const users = overnoteSchema.table("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
@@ -98,7 +97,6 @@ export const invites = overnoteSchema.table("invites", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
 
-/** People who comment through a personal link, without an account. */
 export const reviewers = overnoteSchema.table("reviewers", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),

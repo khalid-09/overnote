@@ -8,7 +8,6 @@ const make = Effect.suspend(() =>
   HttpApiClient.make(OvernoteApi, { baseUrl: location.origin }),
 );
 
-/** The typed client for the Overnote API, derived from its definition. */
 export class ApiClient extends Context.Service<
   ApiClient,
   Effect.Success<typeof make>
