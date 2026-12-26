@@ -1,17 +1,24 @@
 import { createEffect, createSignal, Show } from "solid-js";
-import { anchorPoint, pinBox, pinPosition, type Point } from "../lib/comment";
+import {
+  anchorPoint,
+  authorName,
+  pinBox,
+  pinPosition,
+  type Point,
+} from "../lib/comment";
 import { PIN_BUTTON_CLASS } from "../lib/constants";
-import type { Anchor } from "../types";
+import type { Anchor, Comment } from "../types";
 import { autoUpdate } from "@floating-ui/dom";
+import PersonAvatar from "./person-avatar";
 import PinIcon from "./pin-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 type CommentPinProps = {
   anchor: Anchor;
   /** Makes this a sent comment's pin, which opens it; without it, a draft. */
+  comment?: Comment;
   onToggle?: () => void;
   open?: boolean;
-  body?: string;
 };
 
 function CommentPin(props: CommentPinProps) {
@@ -31,7 +38,7 @@ function CommentPin(props: CommentPinProps) {
     <Show when={point()}>
       {(at) => (
         <Show
-          when={props.onToggle}
+          when={props.comment}
           fallback={
             <div
               aria-hidden="true"
@@ -42,31 +49,43 @@ function CommentPin(props: CommentPinProps) {
             </div>
           }
         >
-          <Tooltip
-            delay={150}
-            open={previewing() && !props.open}
-            onOpenChange={setPreviewing}
-          >
-            <TooltipTrigger
-              aria-label={`Comment: ${props.body}`}
-              aria-expanded={props.open ? "true" : "false"}
-              onClick={() => props.onToggle?.()}
-              // UI SDK checks document.activeElement for focus, which stops at
-              // the shadow host, so keyboard focus opens the preview here.
-              onFocus={({ currentTarget }) => {
-                if (currentTarget.matches(":focus-visible"))
-                  setPreviewing(true);
-              }}
-              onBlur={() => setPreviewing(false)}
-              class={PIN_BUTTON_CLASS}
-              style={pinPosition(at())}
+          {(comment) => (
+            <Tooltip
+              delay={150}
+              open={previewing() && !props.open}
+              onOpenChange={setPreviewing}
             >
-              <PinIcon sent open={props.open ?? false} />
-            </TooltipTrigger>
-            <TooltipContent anchor={box} side="right" sideOffset={10}>
-              <span class="truncate">{props.body}</span>
-            </TooltipContent>
-          </Tooltip>
+              <TooltipTrigger
+                aria-label={`Comment by ${authorName(comment())}: ${comment().body}`}
+                aria-expanded={props.open ? "true" : "false"}
+                onClick={() => props.onToggle?.()}
+                // UI SDK checks document.activeElement for focus, which stops at
+                // the shadow host, so keyboard focus opens the preview here.
+                onFocus={({ currentTarget }) => {
+                  if (currentTarget.matches(":focus-visible"))
+                    setPreviewing(true);
+                }}
+                onBlur={() => setPreviewing(false)}
+                class={PIN_BUTTON_CLASS}
+                style={pinPosition(at())}
+              >
+                <PinIcon sent open={props.open ?? false} />
+              </TooltipTrigger>
+              <TooltipContent
+                anchor={box}
+                side="right"
+                sideOffset={10}
+                class="gap-2 ps-1.5"
+              >
+                <PersonAvatar
+                  size="sm"
+                  id={comment().author?.id}
+                  name={authorName(comment())}
+                />
+                <span class="truncate">{comment().body}</span>
+              </TooltipContent>
+            </Tooltip>
+          )}
         </Show>
       )}
     </Show>

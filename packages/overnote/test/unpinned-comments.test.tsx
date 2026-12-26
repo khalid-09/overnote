@@ -83,7 +83,7 @@ it("shows no count when every comment has its pin", async () => {
   startCommenting();
 
   await vi.waitFor(() =>
-    expect(byLabel(`Comment: ${newer.body}`)).not.toBeNull(),
+    expect(byLabel(`Comment by Unknown: ${newer.body}`)).not.toBeNull(),
   );
   expect(count()).toBeNull();
 });

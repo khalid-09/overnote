@@ -71,7 +71,7 @@ function CommentLayer(props: CommentLayerProps) {
                   fallback={
                     <CommentPin
                       anchor={oldest().comment.anchor}
-                      body={oldest().comment.body}
+                      comment={oldest().comment}
                       open={props.openId === id}
                       onToggle={() =>
                         props.onOpen(props.openId === id ? undefined : id)
