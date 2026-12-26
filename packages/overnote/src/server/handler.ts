@@ -16,6 +16,7 @@ import { SessionHandlers } from "./handlers/session";
 import { SetupHandlers } from "./handlers/setup";
 import { SignedInLive } from "./handlers/signed-in";
 import { SystemHandlers } from "./handlers/system";
+import { TeamHandlers } from "./handlers/team";
 import { Auth } from "./services/auth";
 import { Authors } from "./services/authors";
 import { Comments } from "./services/comments";
@@ -24,6 +25,7 @@ import { LinkTokens } from "./services/link-tokens";
 import { PasswordResets } from "./services/password-resets";
 import { Reviewers } from "./services/reviewers";
 import { Setup } from "./services/setup";
+import { Team } from "./services/team";
 
 const ApiLive = HttpApiBuilder.layer(OvernoteApi).pipe(
   Layer.provide([
@@ -35,6 +37,7 @@ const ApiLive = HttpApiBuilder.layer(OvernoteApi).pipe(
     ReviewersHandlers,
     ReviewerSessionHandlers,
     SessionHandlers,
+    TeamHandlers,
   ]),
   Layer.provide([AdminOnlyLive, SignedInLive]),
   Layer.provide(Authors.layer),
@@ -44,6 +47,7 @@ const ApiLive = HttpApiBuilder.layer(OvernoteApi).pipe(
     Invites.layer,
     PasswordResets.layer,
     Reviewers.layer,
+    Team.layer,
   ]),
   Layer.provide(HttpServer.layerServices),
 );

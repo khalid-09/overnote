@@ -8,6 +8,7 @@ import { ReviewersApi } from "./reviewers";
 import { SessionApi } from "./session";
 import { SetupApi } from "./setup";
 import { SystemApi } from "./system";
+import { TeamApi } from "./team";
 
 export class OvernoteApi extends HttpApi.make("overnote")
   .add(SystemApi)
@@ -18,4 +19,5 @@ export class OvernoteApi extends HttpApi.make("overnote")
   .add(ReviewersApi)
   .add(ReviewerSessionApi)
   .add(SessionApi)
+  .add(TeamApi)
   .prefix("/api/overnote") {}
