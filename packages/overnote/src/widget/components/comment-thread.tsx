@@ -49,13 +49,13 @@ function CommentThread(props: CommentThreadProps) {
 
   const [mode, setMode] = createSignal<Mode>("view");
 
+  // A memo, or a reload of the same comment would count as a change.
+  const openId = createMemo(() => props.comment?.id);
+
   // Every comment opens on its text, whatever the last one was left doing.
-  createEffect(
-    () => props.comment?.id,
-    () => {
-      setMode("view");
-    },
-  );
+  createEffect(openId, () => {
+    setMode("view");
+  });
 
   const time = ({ comment, age }: Shown): string => {
     if (mode() === "edit") return "Editing";
