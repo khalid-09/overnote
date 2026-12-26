@@ -131,11 +131,39 @@ export const comments = overnoteSchema.table(
     }),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     editedAt: timestamptz("edited_at"),
+    resolvedAt: timestamptz("resolved_at"),
   },
   (table) => [
     index("comments_path_index").on(table.path),
     check(
       "comments_one_author_check",
+      sql`num_nonnulls(${table.userId}, ${table.reviewerId}) <= 1`,
+    ),
+  ],
+);
+
+export const replies = overnoteSchema.table(
+  "replies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    commentId: uuid("comment_id")
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    // The author is one of these.
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reviewerId: uuid("reviewer_id").references(() => reviewers.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    editedAt: timestamptz("edited_at"),
+  },
+  (table) => [
+    index("replies_comment_id_index").on(table.commentId),
+    check(
+      "replies_one_author_check",
       sql`num_nonnulls(${table.userId}, ${table.reviewerId}) <= 1`,
     ),
   ],

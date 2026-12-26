@@ -1,0 +1,340 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b75a8e78-3893-45f3-b6d7-35b148387cb4",
+  "prevIds": ["61035d28-63b9-436d-9d98-3e4171bc76e6"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "overnote", "replies"],
+      "writes": [
+        "s|tbl|overnote.replies",
+        "n|tbl|overnote.replies",
+        "e|tbl|overnote.replies",
+        "n|rel|overnote.replies",
+        "n|type|overnote.replies",
+        "n|rel|overnote.replies_pkey"
+      ],
+      "reads": ["n|sch|overnote"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "overnote", "comments", "resolved_at"],
+      "writes": [
+        "s|col|overnote.comments.resolved_at",
+        "n|col|overnote.comments.resolved_at",
+        "e|col|overnote.comments.resolved_at"
+      ],
+      "reads": ["n|tbl|overnote.comments", "n|sch|overnote"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "overnote",
+        "replies",
+        "replies_comment_id_index"
+      ],
+      "writes": [
+        "s|idx|overnote.replies_comment_id_index",
+        "n|idx|overnote.replies_comment_id_index",
+        "e|idx|overnote.replies_comment_id_index",
+        "n|rel|overnote.replies_comment_id_index"
+      ],
+      "reads": [
+        "n|tbl|overnote.replies",
+        "n|sch|overnote",
+        "n|col|overnote.replies.comment_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "overnote", "replies"],
+      "writes": [
+        "s|fk|overnote.replies.replies_comment_id_comments_id_fkey",
+        "n|fk|overnote.replies.replies_comment_id_comments_id_fkey",
+        "e|fk|overnote.replies.replies_comment_id_comments_id_fkey",
+        "n|con|overnote.replies.replies_comment_id_comments_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|overnote.replies",
+        "n|sch|overnote",
+        "n|tbl|overnote.comments",
+        "n|sch|overnote",
+        "n|col|overnote.replies.comment_id",
+        "n|col|overnote.comments.id",
+        "e|uniqueness|overnote.comments.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "overnote", "replies"],
+      "writes": [
+        "s|fk|overnote.replies.replies_user_id_users_id_fkey",
+        "n|fk|overnote.replies.replies_user_id_users_id_fkey",
+        "e|fk|overnote.replies.replies_user_id_users_id_fkey",
+        "n|con|overnote.replies.replies_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|overnote.replies",
+        "n|sch|overnote",
+        "n|tbl|overnote.users",
+        "n|sch|overnote",
+        "n|col|overnote.replies.user_id",
+        "n|col|overnote.users.id",
+        "e|uniqueness|overnote.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "overnote", "replies"],
+      "writes": [
+        "s|fk|overnote.replies.replies_reviewer_id_reviewers_id_fkey",
+        "n|fk|overnote.replies.replies_reviewer_id_reviewers_id_fkey",
+        "e|fk|overnote.replies.replies_reviewer_id_reviewers_id_fkey",
+        "n|con|overnote.replies.replies_reviewer_id_reviewers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|overnote.replies",
+        "n|sch|overnote",
+        "n|tbl|overnote.reviewers",
+        "n|sch|overnote",
+        "n|col|overnote.replies.reviewer_id",
+        "n|col|overnote.reviewers.id",
+        "e|uniqueness|overnote.reviewers.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "name": "replies",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "comments",
+        "name": "resolved_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "comment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "reviewer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "edited_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "replies_comment_id_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "comment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "replies_comment_id_comments_id_fkey",
+        "nameExplicit": false,
+        "columns": ["comment_id"],
+        "schemaTo": "overnote",
+        "tableTo": "comments",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "replies_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": ["user_id"],
+        "schemaTo": "overnote",
+        "tableTo": "users",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "replies_reviewer_id_reviewers_id_fkey",
+        "nameExplicit": false,
+        "columns": ["reviewer_id"],
+        "schemaTo": "overnote",
+        "tableTo": "reviewers",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "replies_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "overnote",
+        "table": "replies",
+        "name": "replies_one_author_check",
+        "value": "num_nonnulls(\"user_id\", \"reviewer_id\") <= 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
