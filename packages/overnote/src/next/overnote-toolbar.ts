@@ -3,6 +3,7 @@ import { createElement, type ReactElement } from "react";
 import type { Overnote as OvernoteInstance } from "../core/create-overnote";
 
 export type OvernoteToolbarProps = {
+  /** What `createOvernote` returned. */
   overnote: OvernoteInstance;
 };
 

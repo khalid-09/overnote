@@ -4,7 +4,10 @@ import type { PostgresAdapter } from "./postgres-adapter";
 export type OvernoteOptions = {
   /** Where comments are saved. */
   db: PostgresAdapter;
-  /** Signs login cookies. At least 32 random characters. */
+  /**
+   * Signs login cookies and reviewer links, so changing it ends them all. At
+   * least 32 random characters.
+   */
   secret: string;
   /** Defaults to on in development and Vercel previews, off everywhere else. */
   enabled?: boolean;
@@ -36,6 +39,7 @@ const lazyHandler = (
   };
 };
 
+/** Sets up Overnote. Pass the result to the route handler and the toolbar. */
 export const createOvernote = ({
   db,
   secret,
