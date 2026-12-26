@@ -21,7 +21,11 @@ function ReviewerRow(props: ReviewerRowProps) {
   };
 
   return (
-    <PersonRow name={props.reviewer.name} detail={detail()}>
+    <PersonRow
+      id={props.reviewer.id}
+      name={props.reviewer.name}
+      detail={detail()}
+    >
       <div class="flex">
         <Show when={props.reviewer.token}>
           {(token) => (
