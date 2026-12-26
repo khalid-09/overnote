@@ -75,6 +75,18 @@ In development, open your site and create the first admin. On a deployed site, o
 
 On a deployed site the **Log In** button only shows in browsers that have logged in before. Anywhere else, add `#overnote` to the address to log in.
 
+### Forgotten passwords
+
+An admin can make a reset link: open **People**, then the menu next to the person.
+
+If the only admin is locked out, run this in your app's folder:
+
+```sh
+npx overnote reset-link you@example.com
+```
+
+It prints a link that works once, for 1 day. It uses `DATABASE_URL` from the environment, `.env.local` or `.env`, so set that to your live site's database first.
+
 ### When it's on
 
 By default Overnote is on in development and on Vercel previews, and off everywhere else. When it's off, the API answers 404 and visitors download none of the toolbar. Pass `enabled` to `createOvernote` to override this.
