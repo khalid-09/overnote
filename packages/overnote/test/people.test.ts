@@ -85,6 +85,20 @@ const removeComment = (id: string, cookie: string) =>
 const reviewerCookie = async (name: string) =>
   (await openLink((await addReviewer(name)).token)).cookie;
 
+const join = async (name: string, role = "member") => {
+  const { token } = await invite(role);
+  await call("POST", "/invites/accept", { ...account(name), token });
+  const { cookie } = await logIn(name);
+  const { id }: { id: string } = await currentAuthor(cookie);
+  return { cookie, id };
+};
+
+const removePerson = async (id: string, cookie = admin) =>
+  (await call("DELETE", `/team/${id}`, undefined, cookie)).status;
+
+const isLive = async (kind: string, token: string) =>
+  (await call("POST", `/${kind}/preview`, { token })).status === 200;
+
 beforeAll(async () => {
   database = await createTemporaryDatabase();
   handler = makeWebHandler({ db: postgresAdapter(database), secret });
@@ -238,6 +252,7 @@ describe("admin only", () => {
     ["POST", "/invites", { name: "Eve", role: "admin" }],
     ["DELETE", `/invites/${crypto.randomUUID()}`, undefined],
     ["POST", "/password-resets", { userId: crypto.randomUUID() }],
+    ["DELETE", `/team/${crypto.randomUUID()}`, undefined],
     ["GET", "/reviewers", undefined],
     ["POST", "/reviewers", { name: "Eve" }],
     ["PATCH", `/reviewers/${crypto.randomUUID()}`, { name: "Eve" }],
@@ -533,6 +548,75 @@ describe("password resets", () => {
     const response = await call("POST", "/password-resets", body, admin);
 
     expect(response.status).toBe(404);
+  });
+});
+
+describe("removing people", () => {
+  it("ends every way in, and keeps what they wrote", async () => {
+    const page = "/removed";
+    const lee = await join("lee", "admin");
+    const anchor = { selector: "h1", text: "", x: 0.5, y: 0.5 };
+    const note = { path: page, body: "By Lee", anchor };
+    await call("POST", "/comments", note, lee.cookie);
+    const reset = (
+      await call("POST", "/password-resets", { userId: lee.id }, admin)
+    ).json;
+    const sent = (
+      await call("POST", "/invites", { name: "Lee", role: "admin" }, lee.cookie)
+    ).json;
+    const other = await invite();
+    expect(await isLive("password-resets", reset.token)).toBe(true);
+    expect(await isLive("invites", sent.token)).toBe(true);
+
+    expect(await removePerson(lee.id)).toBe(204);
+
+    const team = (await call("GET", "/team", undefined, admin)).json;
+    const comments = (
+      await call("GET", `/comments?path=${page}`, undefined, admin)
+    ).json;
+    expect(await currentAuthor(lee.cookie)).toBeNull();
+    expect((await logIn("lee")).status).toBe(401);
+    expect(await isLive("password-resets", reset.token)).toBe(false);
+    expect(await isLive("invites", sent.token)).toBe(false);
+    expect(await isLive("invites", other.token)).toBe(true);
+    expect(team.map((user: { id: string }) => user.id)).not.toContain(lee.id);
+    expect(comments[0].author).toEqual({ id: lee.id, name: "lee" });
+  });
+
+  it("lets them be invited again, as someone new", async () => {
+    const before = await join("sam");
+    await removePerson(before.id);
+
+    const after = await join("sam");
+
+    expect(after.id).not.toBe(before.id);
+    expect(await currentAuthor(before.cookie)).toBeNull();
+  });
+
+  it("refuses yourself, and answers 404 for someone who's gone", async () => {
+    const { id } = await currentAuthor(admin);
+    const kim = await join("kim");
+
+    expect(await removePerson(id)).toBe(403);
+    expect(await removePerson(kim.id)).toBe(204);
+    expect(await removePerson(kim.id)).toBe(404);
+    expect(await removePerson(crypto.randomUUID())).toBe(404);
+  });
+
+  it("keeps one of two admins who remove each other at once", async () => {
+    const one = await join("one", "admin");
+    const two = await join("two", "admin");
+
+    const statuses = await Promise.all([
+      removePerson(one.id, two.cookie),
+      removePerson(two.id, one.cookie),
+    ]);
+    const left = await Promise.all(
+      [one, two].map(({ cookie }) => currentAuthor(cookie)),
+    );
+
+    expect(statuses.filter((status) => status === 204)).toHaveLength(1);
+    expect(left.filter(Boolean)).toHaveLength(1);
   });
 });
 
