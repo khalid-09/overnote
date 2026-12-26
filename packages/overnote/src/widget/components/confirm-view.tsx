@@ -8,6 +8,8 @@ type ConfirmViewProps = {
   title: string;
   description: string;
   action: string;
+  /** The way out, where "Cancel" could be read as the action. */
+  cancel?: string;
   isDestructive?: boolean;
   onCancel: () => void;
   onConfirm: () => Promise<void>;
@@ -25,7 +27,7 @@ function ConfirmView(props: ConfirmViewProps) {
       </FailureMessage>
       <div class="mbs-3 flex justify-end gap-2">
         <Button variant="outline" onClick={() => props.onCancel()}>
-          Cancel
+          {props.cancel ?? "Cancel"}
         </Button>
         <Button
           variant={props.isDestructive ? "destructive" : "default"}
