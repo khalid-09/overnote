@@ -1,21 +1,24 @@
-import { and, asc, eq } from "drizzle-orm";
-import { Context, DateTime, Effect, Layer } from "effect";
+import { and, asc, eq, type SQL } from "drizzle-orm";
+import { Array, Context, DateTime, Effect, Layer } from "effect";
 import { type Author, isAdmin } from "../../domain/author";
 import {
   CommentId,
   type Comment,
   type CommentAuthor,
   type CreateComment,
+  type Reply,
   type UpdateComment,
 } from "../../domain/comment";
 import { CommentNotFound } from "../../domain/comment-errors";
 import { authorColumns, writtenBy } from "../db/authorship";
 import { Database } from "../db/database";
-import { comments, reviewers, users } from "../db/schema";
+import { comments, replies, reviewers, users } from "../db/schema";
+import { toReply } from "./replies";
 
 const toComment = (
   row: typeof comments.$inferSelect,
   author: CommentAuthor | null,
+  answers: ReadonlyArray<Reply> = [],
 ): Comment => ({
   id: CommentId.make(row.id),
   path: row.path,
@@ -24,6 +27,7 @@ const toComment = (
   author: author && { id: author.id, name: author.name },
   createdAt: DateTime.fromDateUnsafe(row.createdAt),
   editedAt: row.editedAt ? DateTime.fromDateUnsafe(row.editedAt) : null,
+  replies: answers,
 });
 
 export class Comments extends Context.Service<
@@ -47,26 +51,57 @@ export class Comments extends Context.Service<
     Effect.gen(function* () {
       const database = yield* Database;
 
-      const list = Effect.fn("Comments.list")(function* (path: string) {
+      /** Comments with their authors and replies, oldest first. */
+      const find = Effect.fnUntraced(function* (where: SQL) {
         const db = yield* database.client;
+        const authors = {
+          user: { id: users.id, name: users.name },
+          reviewer: { id: reviewers.id, name: reviewers.name },
+        };
+
+        const answers = yield* db
+          .select({ reply: replies, ...authors })
+          .from(replies)
+          .innerJoin(comments, eq(comments.id, replies.commentId))
+          .leftJoin(users, eq(users.id, replies.userId))
+          .leftJoin(reviewers, eq(reviewers.id, replies.reviewerId))
+          .where(where)
+          .orderBy(asc(replies.createdAt))
+          .pipe(Effect.orDie);
+        const byComment = Array.groupBy(
+          answers,
+          ({ reply }) => reply.commentId,
+        );
 
         const rows = yield* db
-          .select({
-            comment: comments,
-            user: { id: users.id, name: users.name },
-            reviewer: { id: reviewers.id, name: reviewers.name },
-          })
+          .select({ comment: comments, ...authors })
           .from(comments)
           .leftJoin(users, eq(users.id, comments.userId))
           .leftJoin(reviewers, eq(reviewers.id, comments.reviewerId))
-          .where(eq(comments.path, path))
+          .where(where)
           .orderBy(asc(comments.createdAt))
           .pipe(Effect.orDie);
 
         return rows.map(({ comment, user, reviewer }) =>
-          toComment(comment, user ?? reviewer),
+          toComment(
+            comment,
+            user ?? reviewer,
+            byComment[comment.id]?.map((answer) =>
+              toReply(answer.reply, answer.user ?? answer.reviewer),
+            ),
+          ),
         );
       });
+
+      const findOne = Effect.fnUntraced(function* (id: CommentId) {
+        const [comment] = yield* find(eq(comments.id, id));
+        if (!comment) return yield* new CommentNotFound();
+        return comment;
+      });
+
+      const list = Effect.fn("Comments.list")((path: string) =>
+        find(eq(comments.path, path)),
+      );
 
       const create = Effect.fn("Comments.create")(function* (
         author: Author,
@@ -98,11 +133,11 @@ export class Comments extends Context.Service<
           .update(comments)
           .set({ body: input.body, editedAt })
           .where(and(eq(comments.id, id), writtenBy(comments, author)))
-          .returning()
+          .returning({ id: comments.id })
           .pipe(Effect.orDie);
 
         if (!row) return yield* new CommentNotFound();
-        return toComment(row, author);
+        return yield* findOne(id);
       });
 
       const remove = Effect.fn("Comments.remove")(function* (

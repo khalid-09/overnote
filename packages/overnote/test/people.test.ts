@@ -100,6 +100,18 @@ const removePerson = async (id: string, cookie = admin) =>
 const isLive = async (kind: string, token: string) =>
   (await call("POST", `/${kind}/preview`, { token })).status === 200;
 
+const addComment = async (cookie: string, path = "/replies") => {
+  const anchor = { selector: "h1", text: "Title", x: 0.5, y: 0.5 };
+  const body = { path, body: "A note", anchor };
+  return (await call("POST", "/comments", body, cookie)).json;
+};
+
+const addReply = (commentId: string, body: string, cookie: string) =>
+  call("POST", "/replies", { commentId, body }, cookie);
+
+const commentsOn = async (path: string) =>
+  (await call("GET", `/comments?path=${path}`, undefined, admin)).json;
+
 const WEEK = 7 * 24 * 60 * 60;
 
 // As if they had logged in that many days ago.
@@ -517,6 +529,78 @@ describe("comments", () => {
     );
 
     expect([reviewer.status, member.status]).toEqual([401, 401]);
+  });
+});
+
+describe("replies", () => {
+  let member: string;
+  let reviewer: string;
+
+  beforeAll(async () => {
+    member = (await join("rosa")).cookie;
+    reviewer = await reviewerCookie("Tao");
+  });
+
+  it("lists replies under their own comment, oldest first", async () => {
+    const path = "/replies-listed";
+    const first = await addComment(member, path);
+    await addComment(member, path);
+    expect(first.replies).toEqual([]);
+
+    await addReply(first.id, "One", reviewer);
+    const second = await addReply(first.id, "Two", member);
+    const comments = await commentsOn(path);
+
+    expect(
+      comments[0].replies.map((item: any) => [item.body, item.author.name]),
+    ).toEqual([
+      ["One", "Tao"],
+      ["Two", "rosa"],
+    ]);
+    expect(comments[0].replies[1]).toEqual(second.json);
+    expect(comments[1].replies).toEqual([]);
+  });
+
+  it("lets only the writer edit a reply, and an admin delete it", async () => {
+    const { id } = await addComment(admin);
+    const path = `/replies/${(await addReply(id, "Mine", reviewer)).json.id}`;
+    const edit = (cookie: string) =>
+      call("PATCH", path, { body: "Edited" }, cookie);
+
+    expect((await edit(member)).status).toBe(404);
+    expect((await edit(admin)).status).toBe(404);
+    const edited = await edit(reviewer);
+    expect(edited.json.body).toBe("Edited");
+    expect(edited.json.editedAt).not.toBeNull();
+
+    const remove = async (cookie: string) =>
+      (await call("DELETE", path, undefined, cookie)).status;
+    expect(await remove(member)).toBe(404);
+    expect(await remove(admin)).toBe(204);
+    expect(await remove(admin)).toBe(404);
+  });
+
+  it("refuses strangers, empty replies and comments that are gone", async () => {
+    const { id } = await addComment(member);
+
+    expect((await addReply(id, "Hi", "")).status).toBe(401);
+    expect((await addReply(id, "", member)).status).toBe(400);
+    expect((await addReply(crypto.randomUUID(), "Hi", member)).status).toBe(
+      404,
+    );
+  });
+
+  it("deletes the replies along with their comment", async () => {
+    const { id } = await addComment(reviewer);
+    await addReply(id, "Someone else's", member);
+
+    expect((await removeComment(id, reviewer)).status).toBe(204);
+    expect(
+      await database.query(
+        "select id from overnote.replies where comment_id = $1",
+        [id],
+      ),
+    ).toEqual([]);
   });
 });
 

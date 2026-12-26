@@ -43,6 +43,7 @@ const commentBy = (author: CommentAuthor | null): Comment => ({
   author,
   createdAt: DateTime.makeUnsafe(0),
   editedAt: null,
+  replies: [],
 });
 
 let dispose = () => {};

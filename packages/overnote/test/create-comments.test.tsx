@@ -25,6 +25,7 @@ const comment = (body: string, path = "/"): Comment => ({
   author: null,
   createdAt: DateTime.makeUnsafe(0),
   editedAt: null,
+  replies: [],
 });
 
 const goOffline = () => api.list.mockRejectedValue(new Error("offline"));

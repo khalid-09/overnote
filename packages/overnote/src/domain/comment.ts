@@ -6,6 +6,10 @@ export const CommentId = Schema.String.check(Schema.isUUID()).pipe(
   Schema.brand("CommentId"),
 );
 
+export const ReplyId = Schema.String.check(Schema.isUUID()).pipe(
+  Schema.brand("ReplyId"),
+);
+
 // Limits keep one request from filling the database with a huge row.
 const Body = Schema.String.check(
   Schema.isTrimmed(),
@@ -30,6 +34,14 @@ export const CommentAuthor = Schema.Struct({
   name: Name,
 });
 
+export const Reply = Schema.Struct({
+  id: ReplyId,
+  body: Body,
+  author: Schema.NullOr(CommentAuthor),
+  createdAt: Schema.DateTimeUtc,
+  editedAt: Schema.NullOr(Schema.DateTimeUtc),
+});
+
 export const Comment = Schema.Struct({
   id: CommentId,
   path: Path,
@@ -39,6 +51,8 @@ export const Comment = Schema.Struct({
   author: Schema.NullOr(CommentAuthor),
   createdAt: Schema.DateTimeUtc,
   editedAt: Schema.NullOr(Schema.DateTimeUtc),
+  /** Oldest first. */
+  replies: Schema.Array(Reply),
 });
 
 export const CreateComment = Schema.Struct({
@@ -49,8 +63,16 @@ export const CreateComment = Schema.Struct({
 
 export const UpdateComment = Schema.Struct({ body: Body });
 
+export const CreateReply = Schema.Struct({ commentId: CommentId, body: Body });
+
+export const UpdateReply = Schema.Struct({ body: Body });
+
 export type CommentId = typeof CommentId.Type;
+export type ReplyId = typeof ReplyId.Type;
 export type CommentAuthor = typeof CommentAuthor.Type;
 export type Comment = typeof Comment.Type;
 export type CreateComment = typeof CreateComment.Type;
 export type UpdateComment = typeof UpdateComment.Type;
+export type Reply = typeof Reply.Type;
+export type CreateReply = typeof CreateReply.Type;
+export type UpdateReply = typeof UpdateReply.Type;

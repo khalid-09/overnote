@@ -3,6 +3,7 @@ import { HttpApi } from "effect/http-api";
 import { CommentsApi } from "./comments";
 import { InvitesApi } from "./invites";
 import { PasswordResetsApi } from "./password-resets";
+import { RepliesApi } from "./replies";
 import { ReviewerSessionApi } from "./reviewer-session";
 import { ReviewersApi } from "./reviewers";
 import { SessionApi } from "./session";
@@ -13,6 +14,7 @@ import { TeamApi } from "./team";
 export class OvernoteApi extends HttpApi.make("overnote")
   .add(SystemApi)
   .add(CommentsApi)
+  .add(RepliesApi)
   .add(SetupApi)
   .add(InvitesApi)
   .add(PasswordResetsApi)
