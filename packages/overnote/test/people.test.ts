@@ -99,6 +99,21 @@ const removePerson = async (id: string, cookie = admin) =>
 const isLive = async (kind: string, token: string) =>
   (await call("POST", `/${kind}/preview`, { token })).status === 200;
 
+const WEEK = 7 * 24 * 60 * 60;
+
+// As if they had logged in that many days ago.
+const age = (id: string, days: number) =>
+  database.query(
+    `update overnote.sessions set expires_at = now() + interval '${7 - days} days' where user_id = '${id}'`,
+  );
+
+const secondsLeft = async (id: string) => {
+  const [row] = await database.query(
+    `select extract(epoch from expires_at - now())::int as left from overnote.sessions where user_id = '${id}'`,
+  );
+  return row?.left;
+};
+
 beforeAll(async () => {
   database = await createTemporaryDatabase();
   handler = makeWebHandler({ db: postgresAdapter(database), secret });
@@ -501,6 +516,52 @@ describe("comments", () => {
     );
 
     expect([reviewer.status, member.status]).toEqual([401, 401]);
+  });
+});
+
+describe("staying logged in", () => {
+  it("starts the week again for someone who comes back", async () => {
+    const { cookie, id } = await join("nia");
+    const fresh = await call("GET", "/session", undefined, cookie);
+    expect(fresh.setCookie).toBe("");
+
+    await age(id, 6);
+    const back = await call("GET", "/session", undefined, cookie);
+
+    expect(back.json.author.id).toBe(id);
+    expect(back.cookie).toBe(cookie);
+    expect(back.setCookie).toContain(`Max-Age=${WEEK}`);
+    expect(back.setCookie).toContain("HttpOnly");
+    expect(await secondsLeft(id)).toBeGreaterThan(WEEK - 60);
+  });
+
+  it("logs out someone who stays away for a week", async () => {
+    const { cookie, id } = await join("omar");
+    await age(id, 8);
+
+    const back = await call("GET", "/session", undefined, cookie);
+
+    expect(back.json.author).toBeNull();
+    // Clearing it could erase a login made in another tab just now.
+    expect(back.setCookie).toBe("");
+  });
+
+  it("treats a login that ends in the same moment as logged out", async () => {
+    const { cookie, id } = await join("pia");
+    await age(id, 6);
+    // The login is found, then is gone by the time it's extended.
+    await database.query(
+      "create function overnote.skip() returns trigger language plpgsql as 'begin return null; end'",
+    );
+    await database.query(
+      "create trigger skip before update on overnote.sessions for each row execute function overnote.skip()",
+    );
+
+    const response = await call("GET", "/session", undefined, cookie);
+    await database.query("drop function overnote.skip() cascade");
+
+    expect(response.status).toBe(200);
+    expect(response.json.author).toBeNull();
   });
 });
 

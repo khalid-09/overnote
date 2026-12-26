@@ -1,8 +1,15 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
+import { isAPIError } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { eq } from "drizzle-orm";
 import type { PgRemoteDatabase } from "drizzle-orm/pg-proxy";
 import { Context, Effect, Layer, Option } from "effect";
+import {
+  Cookies,
+  HttpEffect,
+  type HttpServerRequest,
+  HttpServerResponse,
+} from "effect/http";
 import { MAX_PASSWORD, MIN_PASSWORD } from "../../domain/limits";
 import { Role, UserId, type User } from "../../domain/person";
 import { SecretMissing } from "../auth-errors";
@@ -85,7 +92,14 @@ export class Auth extends Context.Service<
   Auth,
   {
     readonly handler: (request: Request) => Promise<Response>;
-    currentUser(headers: Headers): Effect.Effect<Option.Option<User>>;
+    /** Who is logged in. Coming back starts the login's 7 days again. */
+    currentUser(
+      headers: Headers,
+    ): Effect.Effect<
+      Option.Option<User>,
+      never,
+      HttpServerRequest.HttpServerRequest
+    >;
   }
 >()("overnote/server/services/Auth") {
   static readonly layer = (secret: string) =>
@@ -104,11 +118,25 @@ export class Auth extends Context.Service<
         const currentUser = Effect.fn("Auth.currentUser")(function* (
           headers: Headers,
         ) {
-          const session = yield* Effect.promise(() =>
-            // A refresh sends a new cookie, and there's no response here to put it on.
-            api.getSession({ headers, query: { disableRefresh: true } }),
+          const { headers: sent, response: session } = yield* Effect.tryPromise(
+            {
+              try: () => api.getSession({ headers, returnHeaders: true }),
+              catch: (error) => error,
+            },
+          ).pipe(
+            // The login ended between being found and being extended.
+            Effect.catchIf(
+              (error) => isAPIError(error) && error.statusCode === 401,
+              () => Effect.succeed({ headers: new Headers(), response: null }),
+            ),
+            Effect.orDie,
           );
           if (!session || session.user.disabledAt) return Option.none();
+
+          const cookies = Cookies.fromSetCookie(sent.getSetCookie());
+          yield* HttpEffect.appendPreResponseHandler((_request, response) =>
+            Effect.succeed(HttpServerResponse.mergeCookies(response, cookies)),
+          );
 
           const { id, name, email, role } = session.user;
           return Option.some({ id: UserId.make(id), name, email, role });
