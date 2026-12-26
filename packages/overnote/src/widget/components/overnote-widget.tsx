@@ -1,10 +1,10 @@
 import { Match, Show, Switch } from "solid-js";
 import { createSession } from "../lib/create-session";
 import AccountCard from "./account-card";
+import AccountForm from "./account-form";
 import EntryButton from "./entry-button";
 import LoginForm from "./login-form";
 import OvernoteToolbar from "./overnote-toolbar";
-import SetupForm from "./setup-form";
 import { Button } from "./ui/button";
 
 /** The toolbar for people who are logged in, or a card to get there. */
@@ -13,11 +13,13 @@ function OvernoteWidget() {
     author,
     screen,
     entry,
+    invite,
     welcome,
     endWelcome,
     open,
     logIn,
     setUp,
+    join,
     logOut,
     close,
     showLogin,
@@ -25,7 +27,8 @@ function OvernoteWidget() {
 
   return (
     <Show
-      when={author()}
+      // A card comes first: a reviewer can be invited to the team.
+      when={screen() ? undefined : author()}
       fallback={
         <Switch
           fallback={
@@ -40,8 +43,23 @@ function OvernoteWidget() {
               description="Create the first account. It can invite everyone else."
               onClose={close}
             >
-              <SetupForm onSubmit={setUp} />
+              <AccountForm action="Create Account" onSubmit={setUp} />
             </AccountCard>
+          </Match>
+          <Match when={screen() === "join" && invite()}>
+            {(current) => (
+              <AccountCard
+                title="Join Overnote"
+                description={`${current().invitedBy} invited you as ${current().role === "admin" ? "an admin" : "a member"}.`}
+                onClose={close}
+              >
+                <AccountForm
+                  name={current().name}
+                  action="Join"
+                  onSubmit={join}
+                />
+              </AccountCard>
+            )}
           </Match>
           <Match when={screen() === "created"}>
             <AccountCard

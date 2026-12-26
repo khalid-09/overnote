@@ -1,13 +1,20 @@
 import { createSignal, onSettled } from "solid-js";
 import type { Author } from "../../domain/author";
+import type { InvitePreview } from "../../domain/invite";
 import type { NewAccount } from "../../domain/person";
-import type { AccountEntry, AccountScreen, Login } from "../types";
+import type {
+  AccountEntry,
+  AccountResult,
+  AccountScreen,
+  Login,
+} from "../types";
 import { sessionApi } from "./api/session-api";
 import { isReviewer } from "./author";
 import { hasLoggedIn, rememberLogin } from "./login-memory";
 import { onTabReturn } from "./on-tab-return";
 import {
   clearOvernoteLink,
+  inviteToken,
   isOvernoteLink,
   onOvernoteLink,
   reviewToken,
@@ -19,10 +26,12 @@ export const createSession = () => {
   const [author, setAuthor] = createSignal<Author>();
   const [screen, setScreen] = createSignal<AccountScreen>();
   const [entry, setEntry] = createSignal<AccountEntry>();
+  const [invite, setInvite] = createSignal<InvitePreview>();
   const [welcome, setWelcome] = createSignal(false);
 
-  // Kept here because closing the card takes it out of the address.
+  // Kept here because closing the card takes them out of the address.
   let token: string | undefined;
+  let joinToken: string | undefined;
 
   const loadAuthor = async () => {
     const current = await sessionApi.current();
@@ -56,17 +65,38 @@ export const createSession = () => {
     return isKnown ? "login" : undefined;
   };
 
+  /** Shows who sent an invite, and answers whether it still works. */
+  const openInvite = async (link: string) => {
+    const preview = await sessionApi.previewInvite(link);
+    if (!preview) return false;
+
+    joinToken = link;
+    setInvite(preview);
+    setWelcome(false);
+    setEntry("join");
+    setScreen("join");
+    return true;
+  };
+
   const start = async () => {
     try {
       const link = reviewToken();
+      const invited = inviteToken();
       let current = await loadAuthor();
       if (link) current = await openReviewLink(link, current);
+
+      // A reviewer can be invited to the team. Someone on it already can't.
+      if (invited && current && !isReviewer(current)) clearOvernoteLink();
+      else if (invited) {
+        if (await openInvite(invited)) return;
+        setScreen("dead-link");
+      }
       if (current) return;
 
       token = setupToken() ?? token;
       const found = await findEntry();
       setEntry(found);
-      if (link) setScreen("dead-link");
+      if (link || invited) setScreen("dead-link");
       else if (found === "setup" || isOvernoteLink()) setScreen(found);
     } catch (error) {
       console.warn("[Overnote] Failed to check who is logged in:", error);
@@ -108,25 +138,49 @@ export const createSession = () => {
     return result;
   };
 
-  const setUp = async (account: NewAccount) => {
-    const isCreated = await sessionApi.createFirstAdmin(
-      token ? { ...account, token } : account,
-    );
-    // Either way there's an account now, so what's left is to log in.
-    token = undefined;
+  /** Logs in to an account that was just created. */
+  const enter = async (account: NewAccount) => {
     setEntry("login");
-    if (!isCreated) {
-      setScreen("dead-link");
-      return;
-    }
-
-    // The setup card stays up until this ends.
+    // The card stays up until this ends.
     try {
       if ((await logIn(account)) === "done") return;
     } catch (error) {
       console.warn("[Overnote] Failed to log in to the new account:", error);
     }
     setScreen("created");
+  };
+
+  const setUp = async (account: NewAccount): Promise<AccountResult> => {
+    const isCreated = await sessionApi.createFirstAdmin(
+      token ? { ...account, token } : account,
+    );
+    // Either way there's an account now, so what's left is to log in.
+    token = undefined;
+    if (isCreated) {
+      await enter(account);
+      return "done";
+    }
+
+    setEntry("login");
+    setScreen("dead-link");
+    return "closed";
+  };
+
+  const join = async (account: NewAccount): Promise<AccountResult> => {
+    if (!joinToken) return "closed";
+    const result = await sessionApi.acceptInvite({
+      ...account,
+      token: joinToken,
+    });
+    if (result === "email-taken") return result;
+
+    joinToken = undefined;
+    if (result === "done") await enter(account);
+    else {
+      setEntry("login");
+      setScreen("dead-link");
+    }
+    return result;
   };
 
   const logOut = async () => {
@@ -154,11 +208,13 @@ export const createSession = () => {
     author,
     screen,
     entry,
+    invite,
     welcome,
     endWelcome: () => setWelcome(false),
     open: () => setScreen(entry()),
     logIn,
     setUp,
+    join,
     logOut,
     close,
     showLogin,
