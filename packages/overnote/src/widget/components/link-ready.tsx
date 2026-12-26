@@ -1,12 +1,12 @@
 import { createSignal } from "solid-js";
-import { firstName } from "../lib/author";
 import { createCopy } from "../lib/create-copy";
 import CardHeader from "./card-header";
 import FailureMessage from "./failure-message";
 import { Button } from "./ui/button";
 
 type LinkReadyProps = {
-  name: string;
+  title: string;
+  description: string;
   link: string;
 };
 
@@ -16,10 +16,7 @@ function LinkReady(props: LinkReadyProps) {
 
   return (
     <>
-      <CardHeader
-        title={`${firstName(props.name)}'s link is ready`}
-        description={`Anyone who opens it comments as ${firstName(props.name)}, so send it only to them.`}
-      />
+      <CardHeader title={props.title} description={props.description} />
       <div class="px-4 pbs-3.5 pbe-4">
         <div class="flex h-10 items-center gap-2 rounded-full border border-input bg-field ps-3 pe-1.25">
           {/* One click selects all of it, for when copying is refused. */}
