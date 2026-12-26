@@ -12,6 +12,23 @@ export const roleLabel = (author: Author): string =>
     Reviewer: () => "Reviewer",
   });
 
+// Easy to tell apart, and dark enough for white initials. None is the blue of
+// the pins or the red of a delete button.
+const AVATAR_COLORS = [
+  "bg-teal-700",
+  "bg-violet-700",
+  "bg-orange-700",
+  "bg-pink-700",
+  "bg-lime-700",
+  "bg-sky-800",
+  "bg-yellow-800",
+];
+
+/** A person's colour, the same everywhere they appear. */
+export const avatarColor = (id: string | undefined): string | undefined =>
+  // The end of these ids is random, so it spreads people over the colours.
+  id && AVATAR_COLORS[parseInt(id.slice(-6), 16) % AVATAR_COLORS.length];
+
 export const firstName = (name: string): string =>
   name.trim().split(/\s+/)[0] ?? "";
 
