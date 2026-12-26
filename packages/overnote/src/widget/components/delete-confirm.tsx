@@ -1,3 +1,4 @@
+import { createSignal, onSettled } from "solid-js";
 import { createAttempt } from "../lib/create-attempt";
 import { focusCard } from "../lib/utils";
 import FailureMessage from "./failure-message";
@@ -12,6 +13,9 @@ type DeleteConfirmProps = {
 
 function DeleteConfirm(props: DeleteConfirmProps) {
   const { failed, attempt } = createAttempt();
+  const [cancelButton, setCancelButton] = createSignal<HTMLElement>();
+
+  onSettled(() => cancelButton()?.focus());
 
   return (
     <div class="mbs-2.5">
@@ -22,10 +26,7 @@ function DeleteConfirm(props: DeleteConfirmProps) {
       </FailureMessage>
       <PopoverFooter>
         <Button
-          // A frame late, after the closing menu has put focus back itself.
-          ref={(button: HTMLElement) =>
-            requestAnimationFrame(() => button.focus())
-          }
+          ref={setCancelButton}
           variant="outline"
           onClick={({ currentTarget }) => {
             focusCard(currentTarget);

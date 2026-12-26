@@ -88,6 +88,16 @@ const menuItems = async () => {
   ].map((item) => item.textContent?.trim());
 };
 
+const choose = (label: string) => {
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    .find((item) => item.textContent?.trim() === label)
+    ?.click();
+  flush();
+};
+
+const textOf = (element: Element | null, attribute: string) =>
+  document.getElementById(element?.getAttribute(attribute) ?? "")?.textContent;
+
 afterEach(() => {
   dispose();
   vi.resetAllMocks();
@@ -118,6 +128,44 @@ it("lets an admin only delete someone else's comment", async () => {
   await openComment(admin, byMaya);
 
   expect(await menuItems()).toEqual(["Delete"]);
+});
+
+it("names the card after the delete question while it asks", async () => {
+  await openComment(maya, byMaya);
+  const opened = card();
+  await menuItems();
+  choose("Delete");
+
+  await vi.waitFor(() =>
+    expect(textOf(opened, "aria-labelledby")).toBe("Delete this comment?"),
+  );
+  expect(textOf(opened, "aria-describedby")).toBe("This can't be undone.");
+  await vi.waitFor(() =>
+    expect(document.activeElement?.textContent).toBe("Cancel"),
+  );
+
+  document.activeElement?.dispatchEvent(
+    new MouseEvent("click", { bubbles: true }),
+  );
+  flush();
+  await vi.waitFor(() =>
+    expect(opened?.hasAttribute("aria-labelledby")).toBe(false),
+  );
+  expect(document.activeElement).toBe(opened);
+});
+
+it("starts editing at the end of the text", async () => {
+  await openComment(maya, byMaya);
+  await menuItems();
+  choose("Edit");
+
+  await vi.waitFor(() =>
+    expect(document.activeElement).toBe(byLabel("Edit comment")),
+  );
+  expect(document.activeElement).toHaveProperty(
+    "selectionStart",
+    "Bigger, please".length,
+  );
 });
 
 it("gives nobody else a menu", async () => {

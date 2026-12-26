@@ -1,4 +1,4 @@
-import { createSignal, untrack } from "solid-js";
+import { createSignal, onSettled, untrack } from "solid-js";
 import { createAttempt } from "../lib/create-attempt";
 import { focusCard } from "../lib/utils";
 import FailureMessage from "./failure-message";
@@ -24,6 +24,14 @@ function EditForm(props: EditFormProps) {
     props.onCancel();
   };
 
+  const [field, setField] = createSignal<HTMLTextAreaElement>();
+
+  onSettled(() => {
+    const { length } = body();
+    field()?.focus();
+    field()?.setSelectionRange(length, length);
+  });
+
   // Enter presses the button, so the keyboard shows the same pending spinner.
   const [saveButton, setSaveButton] = createSignal<HTMLElement>();
 
@@ -39,13 +47,7 @@ function EditForm(props: EditFormProps) {
       }}
     >
       <Textarea
-        // A frame late, after the closing menu has put focus back itself.
-        ref={(field: HTMLTextAreaElement) =>
-          requestAnimationFrame(() => {
-            field.focus();
-            field.setSelectionRange(field.value.length, field.value.length);
-          })
-        }
+        ref={setField}
         value={body()}
         onValueChange={setBody}
         aria-label="Edit comment"
