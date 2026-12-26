@@ -1,6 +1,7 @@
 import { createSignal } from "solid-js";
 import { pinBox } from "../lib/comment";
 import { createAttempt } from "../lib/create-attempt";
+import { createPinSide } from "../lib/create-pin-side";
 import type { Anchor } from "../types";
 import FailureMessage from "./failure-message";
 import ArrowUpIcon from "./icons/arrow-up-icon";
@@ -22,6 +23,7 @@ function CommentComposer(props: CommentComposerProps) {
 
   // Made once: inline in the JSX, every read would make a new box at 0,0.
   const pin = pinBox(() => props.anchor);
+  const pinSide = createPinSide();
 
   // Enter presses the button, so the keyboard shows the same pending spinner.
   const [sendButton, setSendButton] = createSignal<HTMLElement>();
@@ -40,7 +42,12 @@ function CommentComposer(props: CommentComposerProps) {
         reset();
       }}
     >
-      <PopoverContent anchor={pin} aria-label="New comment" class="w-72 p-2">
+      <PopoverContent
+        anchor={pin}
+        side={pinSide()}
+        aria-label="New comment"
+        class="w-72 p-2"
+      >
         <FailureMessage visible={failed()} class="px-2 pbs-1 pbe-1.5">
           Couldn't save. Try again.
         </FailureMessage>
