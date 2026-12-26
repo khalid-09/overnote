@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { Context, DateTime, Effect, Layer } from "effect";
-import { Author, isAdmin } from "../../domain/author";
+import { type Author, isAdmin } from "../../domain/author";
 import {
   CommentId,
   type Comment,
@@ -9,6 +9,7 @@ import {
   type UpdateComment,
 } from "../../domain/comment";
 import { CommentNotFound } from "../../domain/comment-errors";
+import { authorColumns, writtenBy } from "../db/authorship";
 import { Database } from "../db/database";
 import { comments, reviewers, users } from "../db/schema";
 
@@ -24,18 +25,6 @@ const toComment = (
   createdAt: DateTime.fromDateUnsafe(row.createdAt),
   editedAt: row.editedAt ? DateTime.fromDateUnsafe(row.editedAt) : null,
 });
-
-const authorColumns = (author: Author) =>
-  Author.match(author, {
-    User: ({ id }) => ({ userId: id }),
-    Reviewer: ({ id }) => ({ reviewerId: id }),
-  });
-
-const writtenBy = (author: Author) =>
-  Author.match(author, {
-    User: ({ id }) => eq(comments.userId, id),
-    Reviewer: ({ id }) => eq(comments.reviewerId, id),
-  });
 
 export class Comments extends Context.Service<
   Comments,
@@ -108,7 +97,7 @@ export class Comments extends Context.Service<
         const [row] = yield* db
           .update(comments)
           .set({ body: input.body, editedAt })
-          .where(and(eq(comments.id, id), writtenBy(author)))
+          .where(and(eq(comments.id, id), writtenBy(comments, author)))
           .returning()
           .pipe(Effect.orDie);
 
@@ -121,7 +110,9 @@ export class Comments extends Context.Service<
         id: CommentId,
       ) {
         const db = yield* database.client;
-        const allowed = isAdmin(author) ? undefined : writtenBy(author);
+        const allowed = isAdmin(author)
+          ? undefined
+          : writtenBy(comments, author);
 
         const [row] = yield* db
           .delete(comments)
