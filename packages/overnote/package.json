@@ -56,7 +56,7 @@
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
     "@effect/vitest": "4.1.7",
-    "@floating-ui/dom": "1.8.0",
+    "@floating-ui/dom": "1.8.1",
     "@medv/finder": "4.0.2",
     "@next/env": "16.4.6",
     "@overnote/tsconfig": "workspace:*",
