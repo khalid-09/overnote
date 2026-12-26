@@ -2,6 +2,8 @@ import type { JSX } from "@solidjs/web";
 import {
   Popover as PopoverPrimitive,
   PopoverContent as PopoverContentPrimitive,
+  PopoverDescription as PopoverDescriptionPrimitive,
+  PopoverTitle as PopoverTitlePrimitive,
 } from "@ui-sdk/solid/popover";
 import { omit, type ComponentProps } from "solid-js";
 import { cn } from "../../lib/utils";
@@ -30,11 +32,12 @@ function PopoverContent(
 }
 
 function PopoverTitle(
-  props: Omit<JSX.IntrinsicElements["p"], "class"> & { class?: string },
+  props: Omit<ComponentProps<typeof PopoverTitlePrimitive>, "class"> & {
+    class?: string;
+  },
 ) {
   return (
-    <p
-      data-slot="popover-title"
+    <PopoverTitlePrimitive
       class={cn("text-[13px]/5 font-semibold", props.class)}
       {...omit(props, "class")}
     />
@@ -42,11 +45,12 @@ function PopoverTitle(
 }
 
 function PopoverDescription(
-  props: Omit<JSX.IntrinsicElements["p"], "class"> & { class?: string },
+  props: Omit<ComponentProps<typeof PopoverDescriptionPrimitive>, "class"> & {
+    class?: string;
+  },
 ) {
   return (
-    <p
-      data-slot="popover-description"
+    <PopoverDescriptionPrimitive
       class={cn("mbs-0.5 text-xs/4.5 text-muted-foreground", props.class)}
       {...omit(props, "class")}
     />
