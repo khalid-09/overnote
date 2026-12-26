@@ -11,7 +11,8 @@
     "builtin": true
   },
   "rules": {
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "typescript/no-deprecated": "error"
   },
   "ignorePatterns": ["**/dist/**", "**/.next/**", "**/next-env.d.ts"],
   "overrides": [
