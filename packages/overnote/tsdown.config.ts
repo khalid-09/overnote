@@ -51,8 +51,13 @@ export default defineConfig([
         "@floating-ui/utils",
         "@ui-sdk/core",
         "@ui-sdk/solid",
+        "solid-js",
+        "@solidjs/web",
+        "@solidjs/signals",
       ],
     },
+    // Without a list here, the Solid plugin adds one that leaves Solid out.
+    inputOptions: { external: [] },
     plugins: [solid({ dev: false, hot: false, ssr: false }), inlineTailwind()],
   },
 ]);
