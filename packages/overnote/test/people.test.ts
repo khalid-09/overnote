@@ -610,7 +610,6 @@ describe("replies and resolving", () => {
       call("POST", `/comments/${id}/${action}`, undefined, cookie);
 
     expect((await set("resolve", "")).status).toBe(401);
-    expect((await set("resolve", reviewer)).status).toBe(403);
 
     const resolved = await set("resolve", member);
     expect(resolved.json.resolvedAt).not.toBeNull();
@@ -618,8 +617,21 @@ describe("replies and resolving", () => {
     expect(resolved.json.author.name).toBe("Tao");
     expect(resolved.json.replies).toHaveLength(1);
 
-    expect((await set("reopen", reviewer)).status).toBe(403);
     expect((await set("reopen", admin)).json.resolvedAt).toBeNull();
+  });
+
+  it("lets a reviewer resolve and reopen only their own comment", async () => {
+    const own = await addComment(reviewer);
+    const other = await addComment(member);
+    const set = (id: string, action: string) =>
+      call("POST", `/comments/${id}/${action}`, undefined, reviewer);
+
+    expect((await set(own.id, "resolve")).json.resolvedAt).not.toBeNull();
+    expect((await set(own.id, "reopen")).json.resolvedAt).toBeNull();
+
+    expect((await set(other.id, "resolve")).status).toBe(404);
+    await call("POST", `/comments/${other.id}/resolve`, undefined, member);
+    expect((await set(other.id, "reopen")).status).toBe(404);
   });
 
   it("keeps the replies and the resolved mark when a comment is edited", async () => {

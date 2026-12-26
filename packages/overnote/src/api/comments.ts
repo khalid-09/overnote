@@ -7,7 +7,6 @@ import {
   UpdateComment,
 } from "../domain/comment";
 import { CommentNotFound } from "../domain/comment-errors";
-import { Forbidden } from "../domain/people-errors";
 import { SignedIn } from "./signed-in";
 
 export class CommentsApi extends HttpApiGroup.make("comments")
@@ -33,13 +32,13 @@ export class CommentsApi extends HttpApiGroup.make("comments")
     HttpApiEndpoint.post("resolve", "/:id/resolve", {
       params: { id: CommentId },
       success: Comment,
-      error: [CommentNotFound, Forbidden],
+      error: CommentNotFound,
     }),
 
     HttpApiEndpoint.post("reopen", "/:id/reopen", {
       params: { id: CommentId },
       success: Comment,
-      error: [CommentNotFound, Forbidden],
+      error: CommentNotFound,
     }),
 
     HttpApiEndpoint.delete("remove", "/:id", {

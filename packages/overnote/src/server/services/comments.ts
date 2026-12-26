@@ -10,7 +10,6 @@ import {
   type UpdateComment,
 } from "../../domain/comment";
 import { CommentNotFound } from "../../domain/comment-errors";
-import { Forbidden } from "../../domain/people-errors";
 import { authorColumns, writtenBy } from "../db/authorship";
 import { Database } from "../db/database";
 import { comments, replies, reviewers, users } from "../db/schema";
@@ -44,15 +43,16 @@ export class Comments extends Context.Service<
       id: CommentId,
       input: UpdateComment,
     ): Effect.Effect<Comment, CommentNotFound>;
-    /** Marks a comment as done. Only for the team, like reopening it. */
+    /** Marks the author's own comment as done, or anyone's for the team. */
     resolve(
       author: Author,
       id: CommentId,
-    ): Effect.Effect<Comment, CommentNotFound | Forbidden>;
+    ): Effect.Effect<Comment, CommentNotFound>;
+    /** Open to the same people as resolving. */
     reopen(
       author: Author,
       id: CommentId,
-    ): Effect.Effect<Comment, CommentNotFound | Forbidden>;
+    ): Effect.Effect<Comment, CommentNotFound>;
     /** Deletes the author's own comment, or anyone's for an admin. */
     remove(author: Author, id: CommentId): Effect.Effect<void, CommentNotFound>;
   }
@@ -156,14 +156,19 @@ export class Comments extends Context.Service<
         id: CommentId,
         resolvedAt: Date | null,
       ) {
-        if (!isOnTeam(author)) return yield* new Forbidden();
-
         const db = yield* database.client;
-        yield* db
+        const allowed = isOnTeam(author)
+          ? undefined
+          : writtenBy(comments, author);
+
+        const [row] = yield* db
           .update(comments)
           .set({ resolvedAt })
-          .where(eq(comments.id, id))
+          .where(and(eq(comments.id, id), allowed))
+          .returning({ id: comments.id })
           .pipe(Effect.orDie);
+
+        if (!row) return yield* new CommentNotFound();
         return yield* findOne(id);
       });
 
