@@ -1,3 +1,4 @@
+import { isAdmin, type Author } from "../../domain/author";
 import type { Anchor, Comment, PinnedComment } from "../types";
 
 // Sharp top-left corner at (3, 3), where a pointer's tip is, so aiming
@@ -49,6 +50,13 @@ export const isPinned = (comment: Comment): comment is PinnedComment =>
 /** The writer's name. Comments from before login have no writer. */
 export const authorName = ({ author }: Comment): string =>
   author?.name ?? "Unknown";
+
+// The server decides. These only keep out buttons that would fail.
+export const canEdit = (you: Author, { author }: Comment): boolean =>
+  author?.id === you.id;
+
+export const canDelete = (you: Author, comment: Comment): boolean =>
+  isAdmin(you) || canEdit(you, comment);
 
 type Box = { x: number; y: number; width: number; height: number };
 
