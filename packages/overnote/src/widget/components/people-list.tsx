@@ -29,6 +29,7 @@ function PeopleList(props: PeopleListProps) {
           <For each={props.team}>
             {(user) => (
               <PersonRow
+                id={user.id}
                 name={user.name}
                 isYou={user.id === props.youId}
                 detail={user.email}
