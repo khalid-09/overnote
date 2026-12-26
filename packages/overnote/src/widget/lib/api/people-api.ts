@@ -1,3 +1,5 @@
+import { Effect } from "effect";
+import type { CreateInvite, InviteId } from "../../../domain/invite";
 import type { ReviewerId } from "../../../domain/reviewer";
 import { ApiClient } from "./api-client";
 import { runtime } from "./runtime";
@@ -11,6 +13,26 @@ export const peopleApi = {
   reviewers: () => {
     return runtime.runPromise(
       ApiClient.use((client) => client.reviewers.list()),
+    );
+  },
+
+  invites: () => {
+    return runtime.runPromise(ApiClient.use((client) => client.invites.list()));
+  },
+
+  invite: (input: CreateInvite) => {
+    return runtime.runPromise(
+      ApiClient.use((client) => client.invites.create({ payload: input })),
+    );
+  },
+
+  /** Answers false when it's gone already, most likely because it was used. */
+  cancelInvite: (id: InviteId) => {
+    return runtime.runPromise(
+      ApiClient.use((client) => client.invites.remove({ params: { id } })).pipe(
+        Effect.as(true),
+        Effect.catchTag("InviteNotFound", () => Effect.succeed(false)),
+      ),
     );
   },
 
