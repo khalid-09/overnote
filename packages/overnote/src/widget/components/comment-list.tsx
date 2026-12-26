@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Show } from "solid-js";
 import type { CommentId } from "../../domain/comment";
+import { createPinSide } from "../lib/create-pin-side";
 import type { Comment } from "../types";
 import CommentListItem from "./comment-list-item";
 import { DropdownMenu, DropdownMenuContent } from "./ui/dropdown-menu";
@@ -24,6 +25,7 @@ type CommentListProps = {
 
 function CommentList(props: CommentListProps) {
   const [list, setList] = createSignal<HTMLElement>();
+  const pinSide = createPinSide();
 
   return (
     <DropdownMenu
@@ -43,14 +45,14 @@ function CommentList(props: CommentListProps) {
         ref={setList}
         aria-label={props.label}
         anchor={props.toolbar ?? null}
-        side={props.toolbar ? "top" : "right"}
+        side={props.toolbar ? "top" : pinSide()}
         align={props.toolbar ? "center" : "start"}
         sideOffset={8}
-        class="w-85 overflow-hidden rounded-2xl p-0 shadow-lg"
+        class="flex max-h-(--available-height) w-85 max-w-[calc(100%-16px)] flex-col overflow-hidden rounded-2xl p-0 shadow-lg"
       >
         <div
           aria-hidden="true"
-          class="border-be border-separator px-4 py-3 text-[13px]/5 font-semibold text-white"
+          class="shrink-0 border-be border-separator px-4 py-3 text-[13px]/5 font-semibold text-white"
         >
           <p>{props.title}</p>
           <Show when={props.description}>
