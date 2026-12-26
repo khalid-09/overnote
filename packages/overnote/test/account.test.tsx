@@ -13,6 +13,8 @@ vi.mock("../src/widget/lib/api/session-api", () => ({
     setupStatus: vi.fn(),
     createFirstAdmin: vi.fn(),
     openReviewLink: vi.fn(),
+    previewInvite: vi.fn(),
+    acceptInvite: vi.fn(),
     logIn: vi.fn(),
     logOut: vi.fn(),
   },
@@ -70,6 +72,11 @@ const fill = (name: string, value: string) => {
   flush();
 };
 
+const fillInJon = () => {
+  fill("email", "jon@example.com");
+  fill("password", password);
+};
+
 const submit = async () => {
   document
     .querySelector("form")
@@ -91,7 +98,10 @@ const isCommenting = () =>
 
 const logOut = async () => {
   await press('[aria-label^="Account:"]');
-  await press('[role="menuitem"]');
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    .find((item) => item.textContent?.trim() === "Log Out")
+    ?.click();
+  await settle();
 };
 
 beforeEach(() => {
@@ -407,5 +417,114 @@ describe("a reviewer's link", () => {
 
     expect(toolbar()).not.toBeNull();
     expect(title()).toBeUndefined();
+  });
+});
+
+describe("a teammate's invite", () => {
+  const link = "#overnote=invite-secret";
+  const member = Author.cases.User.make({
+    id: UserId.make(id),
+    name: "Jon Lee",
+    role: "member",
+  });
+
+  beforeEach(() => {
+    api.previewInvite.mockResolvedValue({
+      name: "Jon Lee",
+      role: "member",
+      invitedBy: "Khalid Ansari",
+    });
+  });
+
+  it("creates their account and logs them in", async () => {
+    await open(link);
+    expect(api.previewInvite).toHaveBeenCalledWith("secret");
+    expect(title()).toBe("Join Overnote");
+    expect(document.body.textContent).toContain(
+      "Khalid Ansari invited you as a member.",
+    );
+    expect(field("name")?.value).toBe("Jon Lee");
+
+    fillInJon();
+    api.acceptInvite.mockResolvedValue("done");
+    api.logIn.mockResolvedValue("done");
+    api.current.mockResolvedValue(member);
+    await submit();
+
+    expect(api.acceptInvite).toHaveBeenCalledWith({
+      name: "Jon Lee",
+      email: "jon@example.com",
+      password,
+      token: "secret",
+    });
+    expect(toolbar()).not.toBeNull();
+    expect(title()).toBeUndefined();
+    expect(location.hash).toBe("");
+  });
+
+  it("says when the email is taken, until it's changed", async () => {
+    await open(link);
+    fillInJon();
+    api.acceptInvite.mockResolvedValue("email-taken");
+    await submit();
+
+    expect(title()).toBe("Join Overnote");
+    expect(document.body.textContent).toContain("Someone already uses this");
+    expect(field("password")?.value).toBe(password);
+
+    fill("email", "jon.lee@example.com");
+    expect(document.body.textContent).not.toContain("Someone already uses");
+  });
+
+  it.each([
+    ["when it's opened", () => api.previewInvite.mockResolvedValue(null)],
+    ["by the time they join", () => {}],
+  ])("offers a login when it's dead %s", async (_name, kill) => {
+    api.acceptInvite.mockResolvedValue("closed");
+    kill();
+    await open(link);
+    if (title() === "Join Overnote") await submit();
+    expect(title()).toBe("This link doesn't work anymore");
+
+    await press('[data-variant="outline"]');
+    expect(title()).toBe("Log in to Overnote");
+  });
+
+  it("leaves a button behind a closed card, which keeps the link's token", async () => {
+    await open(link);
+    await press('[aria-label="Close"]');
+    expect(entryButton()?.textContent).toBe("Join");
+    expect(location.hash).toBe("");
+
+    await press('[role="toolbar"] button');
+    api.acceptInvite.mockResolvedValue("closed");
+    await submit();
+
+    expect(api.acceptInvite).toHaveBeenCalledWith(
+      expect.objectContaining({ token: "secret" }),
+    );
+  });
+
+  it("lets a reviewer join, or go back to commenting", async () => {
+    api.current.mockResolvedValue(reviewer);
+    await open(link);
+    expect(title()).toBe("Join Overnote");
+
+    await press('[aria-label="Close"]');
+
+    expect(title()).toBeUndefined();
+    expect(
+      document.querySelector('[aria-label="Account: Maya Rao"]'),
+    ).not.toBeNull();
+  });
+
+  it("leaves someone already on the team alone", async () => {
+    api.current.mockResolvedValue(admin);
+
+    await open(link);
+
+    expect(api.previewInvite).not.toHaveBeenCalled();
+    expect(title()).toBeUndefined();
+    expect(location.hash).toBe("");
   });
 });
