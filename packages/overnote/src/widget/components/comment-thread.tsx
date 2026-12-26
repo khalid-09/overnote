@@ -87,7 +87,8 @@ function CommentThread(props: CommentThreadProps) {
         align={props.toolbar ? "center" : "start"}
         // The card itself, so opening it doesn't single out the menu button.
         initialFocus="content"
-        aria-label="Comment"
+        // Our own label would win over the delete question's title.
+        aria-label={mode() === "delete" ? undefined : "Comment"}
         class="flex max-h-(--available-height) w-85 max-w-[calc(100%-16px)] scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent flex-col overflow-y-auto px-4 py-3.5"
         onKeyDown={(event) => {
           // Only on the card itself: a field or menu keeps its own arrows.
