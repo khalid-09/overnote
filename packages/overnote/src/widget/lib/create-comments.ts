@@ -67,6 +67,14 @@ export const createComments = () => {
     await refresh(comments);
   };
 
+  const resolve = async (id: CommentId, resolved: boolean) => {
+    const { resolvedAt } = resolved
+      ? await commentsApi.resolve(id)
+      : await commentsApi.reopen(id);
+    change(id, () => ({ resolvedAt }));
+    await refresh(comments);
+  };
+
   const remove = async (id: CommentId) => {
     await commentsApi.remove(id);
     setComments((list) => list.filter((comment) => comment.id !== id));
@@ -111,5 +119,5 @@ export const createComments = () => {
     },
   };
 
-  return { comments, reload, add, edit, remove, replies };
+  return { comments, reload, add, edit, resolve, remove, replies };
 };
