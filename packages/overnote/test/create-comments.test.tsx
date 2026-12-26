@@ -25,6 +25,7 @@ const comment = (body: string, path = "/"): Comment => ({
   author: null,
   createdAt: DateTime.makeUnsafe(0),
   editedAt: null,
+  resolvedAt: null,
   replies: [],
 });
 

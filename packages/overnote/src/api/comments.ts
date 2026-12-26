@@ -7,6 +7,7 @@ import {
   UpdateComment,
 } from "../domain/comment";
 import { CommentNotFound } from "../domain/comment-errors";
+import { Forbidden } from "../domain/people-errors";
 import { SignedIn } from "./signed-in";
 
 export class CommentsApi extends HttpApiGroup.make("comments")
@@ -26,6 +27,19 @@ export class CommentsApi extends HttpApiGroup.make("comments")
       payload: UpdateComment,
       success: Comment,
       error: CommentNotFound,
+    }),
+
+    // Two endpoints, so pressing the same button twice can't undo it.
+    HttpApiEndpoint.post("resolve", "/:id/resolve", {
+      params: { id: CommentId },
+      success: Comment,
+      error: [CommentNotFound, Forbidden],
+    }),
+
+    HttpApiEndpoint.post("reopen", "/:id/reopen", {
+      params: { id: CommentId },
+      success: Comment,
+      error: [CommentNotFound, Forbidden],
     }),
 
     HttpApiEndpoint.delete("remove", "/:id", {

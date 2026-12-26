@@ -10,6 +10,9 @@ export const Author = Schema.TaggedUnion({
 
 export type Author = typeof Author.Type;
 
+export const isOnTeam = (author: Author): boolean =>
+  Author.match(author, { User: () => true, Reviewer: () => false });
+
 export const isAdmin = (author: Author): boolean =>
   Author.match(author, {
     User: ({ role }) => role === "admin",

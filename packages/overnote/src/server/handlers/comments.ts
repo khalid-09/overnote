@@ -20,6 +20,12 @@ export const CommentsHandlers = HttpApiBuilder.group(
           comments.update(author, params.id, payload),
         ),
       )
+      .handle("resolve", ({ params }) =>
+        CurrentAuthor.use((author) => comments.resolve(author, params.id)),
+      )
+      .handle("reopen", ({ params }) =>
+        CurrentAuthor.use((author) => comments.reopen(author, params.id)),
+      )
       .handle("remove", ({ params }) =>
         CurrentAuthor.use((author) => comments.remove(author, params.id)),
       );

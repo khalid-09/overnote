@@ -51,6 +51,7 @@ export const Comment = Schema.Struct({
   author: Schema.NullOr(CommentAuthor),
   createdAt: Schema.DateTimeUtc,
   editedAt: Schema.NullOr(Schema.DateTimeUtc),
+  resolvedAt: Schema.NullOr(Schema.DateTimeUtc),
   /** Oldest first. */
   replies: Schema.Array(Reply),
 });

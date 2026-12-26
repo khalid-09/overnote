@@ -532,7 +532,7 @@ describe("comments", () => {
   });
 });
 
-describe("replies", () => {
+describe("replies and resolving", () => {
   let member: string;
   let reviewer: string;
 
@@ -601,6 +601,42 @@ describe("replies", () => {
         [id],
       ),
     ).toEqual([]);
+  });
+
+  it("lets the team resolve and reopen anyone's comment", async () => {
+    const { id } = await addComment(reviewer);
+    await addReply(id, "Done", member);
+    const set = (action: string, cookie: string) =>
+      call("POST", `/comments/${id}/${action}`, undefined, cookie);
+
+    expect((await set("resolve", "")).status).toBe(401);
+    expect((await set("resolve", reviewer)).status).toBe(403);
+
+    const resolved = await set("resolve", member);
+    expect(resolved.json.resolvedAt).not.toBeNull();
+    expect(resolved.json.editedAt).toBeNull();
+    expect(resolved.json.author.name).toBe("Tao");
+    expect(resolved.json.replies).toHaveLength(1);
+
+    expect((await set("reopen", reviewer)).status).toBe(403);
+    expect((await set("reopen", admin)).json.resolvedAt).toBeNull();
+  });
+
+  it("keeps the replies and the resolved mark when a comment is edited", async () => {
+    const { id } = await addComment(member);
+    await addReply(id, "Noted", admin);
+    await call("POST", `/comments/${id}/resolve`, undefined, member);
+
+    const { json } = await editComment(id, member);
+
+    expect(json.body).toBe("Edited");
+    expect(json.replies).toHaveLength(1);
+    expect(json.resolvedAt).not.toBeNull();
+  });
+
+  it("answers 404 when resolving a comment that is gone", async () => {
+    const path = `/comments/${crypto.randomUUID()}/resolve`;
+    expect((await call("POST", path, undefined, admin)).status).toBe(404);
   });
 });
 

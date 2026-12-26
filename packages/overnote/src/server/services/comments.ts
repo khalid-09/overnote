@@ -1,6 +1,6 @@
 import { and, asc, eq, type SQL } from "drizzle-orm";
 import { Array, Context, DateTime, Effect, Layer } from "effect";
-import { type Author, isAdmin } from "../../domain/author";
+import { type Author, isAdmin, isOnTeam } from "../../domain/author";
 import {
   CommentId,
   type Comment,
@@ -10,6 +10,7 @@ import {
   type UpdateComment,
 } from "../../domain/comment";
 import { CommentNotFound } from "../../domain/comment-errors";
+import { Forbidden } from "../../domain/people-errors";
 import { authorColumns, writtenBy } from "../db/authorship";
 import { Database } from "../db/database";
 import { comments, replies, reviewers, users } from "../db/schema";
@@ -27,6 +28,7 @@ const toComment = (
   author: author && { id: author.id, name: author.name },
   createdAt: DateTime.fromDateUnsafe(row.createdAt),
   editedAt: row.editedAt ? DateTime.fromDateUnsafe(row.editedAt) : null,
+  resolvedAt: row.resolvedAt ? DateTime.fromDateUnsafe(row.resolvedAt) : null,
   replies: answers,
 });
 
@@ -42,6 +44,15 @@ export class Comments extends Context.Service<
       id: CommentId,
       input: UpdateComment,
     ): Effect.Effect<Comment, CommentNotFound>;
+    /** Marks a comment as done. Only for the team, like reopening it. */
+    resolve(
+      author: Author,
+      id: CommentId,
+    ): Effect.Effect<Comment, CommentNotFound | Forbidden>;
+    reopen(
+      author: Author,
+      id: CommentId,
+    ): Effect.Effect<Comment, CommentNotFound | Forbidden>;
     /** Deletes the author's own comment, or anyone's for an admin. */
     remove(author: Author, id: CommentId): Effect.Effect<void, CommentNotFound>;
   }
@@ -140,6 +151,33 @@ export class Comments extends Context.Service<
         return yield* findOne(id);
       });
 
+      const setResolvedAt = Effect.fnUntraced(function* (
+        author: Author,
+        id: CommentId,
+        resolvedAt: Date | null,
+      ) {
+        if (!isOnTeam(author)) return yield* new Forbidden();
+
+        const db = yield* database.client;
+        yield* db
+          .update(comments)
+          .set({ resolvedAt })
+          .where(eq(comments.id, id))
+          .pipe(Effect.orDie);
+        return yield* findOne(id);
+      });
+
+      const resolve = Effect.fn("Comments.resolve")(function* (
+        author: Author,
+        id: CommentId,
+      ) {
+        return yield* setResolvedAt(author, id, yield* DateTime.nowAsDate);
+      });
+
+      const reopen = Effect.fn("Comments.reopen")(
+        (author: Author, id: CommentId) => setResolvedAt(author, id, null),
+      );
+
       const remove = Effect.fn("Comments.remove")(function* (
         author: Author,
         id: CommentId,
@@ -158,7 +196,7 @@ export class Comments extends Context.Service<
         if (!row) yield* new CommentNotFound();
       });
 
-      return Comments.of({ list, create, update, remove });
+      return Comments.of({ list, create, update, resolve, reopen, remove });
     }),
   );
 }
