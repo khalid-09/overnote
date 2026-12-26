@@ -18,6 +18,16 @@ export const peopleApi = {
       ),
     );
   },
+
+  /** Makes a reset link's token. Answers `null` when they were removed. */
+  createReset: (userId: UserId) => {
+    return runtime.runPromise(
+      ApiClient.use((client) =>
+        client.passwordResets.create({ payload: { userId } }),
+      ).pipe(Effect.catchTag("UserNotFound", () => Effect.succeed(null))),
+    );
+  },
+
   reviewers: () => {
     return runtime.runPromise(
       ApiClient.use((client) => client.reviewers.list()),

@@ -61,6 +61,12 @@ export const createPeople = () => {
     await load();
   };
 
+  const createReset = async (id: UserId) => {
+    const reset = await peopleApi.createReset(id);
+    if (!reset) await load();
+    return reset;
+  };
+
   onSettled(() => void load());
 
   return {
@@ -72,6 +78,7 @@ export const createPeople = () => {
     invite,
     cancelInvite,
     removeMember,
+    createReset,
     add,
     rename: async (id: ReviewerId, name: string) =>
       replace(await peopleApi.renameReviewer(id, name)),
