@@ -17,6 +17,10 @@ export const timeAgo = (at: number, now = Date.now()) => {
   return `${Math.floor(passed / DAY)}d ago`;
 };
 
+/** The days until a time, counting the last one, or 0 once it has passed. */
+export const daysLeft = (until: number, now = Date.now()) =>
+  Math.max(0, Math.ceil((until - now) / DAY));
+
 export const isInsideOvernote = (event: Event) => {
   return (
     event.target instanceof Element &&
