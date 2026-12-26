@@ -3,6 +3,7 @@ import type {
   Comment as ServerComment,
   CreateComment,
 } from "../../domain/comment";
+import type { Role } from "../../domain/person";
 
 export type IconProps = JSX.SvgSVGAttributes<SVGSVGElement>;
 
@@ -14,17 +15,25 @@ export type Login = { email: string; password: string };
 
 export type LoginResult = "done" | "wrong" | "too-many";
 
+/** What came of creating an account. It's closed when the link is dead. */
+export type AccountResult = "done" | "email-taken" | "closed";
+
 /** What the button opens while nobody is logged in. */
-export type AccountEntry = "setup" | "login";
+export type AccountEntry = "setup" | "join" | "login";
 
 /** The card that stands in for the toolbar while nobody is logged in. */
 export type AccountScreen = AccountEntry | "created" | "dead-link";
+
+/** What an admin invites someone as. */
+export type JoinsAs = Role | "reviewer";
 
 /** What the People card shows. */
 export type PeopleView =
   | "list"
   | "invite"
   | "link"
+  | "invite-link"
+  | "cancel-invite"
   | "rename"
   | "new-link"
   | "turn-off";
