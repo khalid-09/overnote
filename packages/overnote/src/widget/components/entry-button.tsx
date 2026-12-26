@@ -3,6 +3,12 @@ import CommentIcon from "./icons/comment-icon";
 import { Button } from "./ui/button";
 import { Toolbar, ToolbarButton } from "./ui/toolbar";
 
+const LABELS = {
+  setup: "Set Up",
+  join: "Join",
+  login: "Log In",
+} satisfies Record<AccountEntry, string>;
+
 type EntryButtonProps = {
   entry: AccountEntry;
   onOpen: () => void;
@@ -20,7 +26,7 @@ function EntryButton(props: EntryButtonProps) {
         onClick={() => props.onOpen()}
       >
         <CommentIcon class="-rotate-90" />
-        {props.entry === "setup" ? "Set Up" : "Log In"}
+        {LABELS[props.entry]}
       </ToolbarButton>
     </Toolbar>
   );
