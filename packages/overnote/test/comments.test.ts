@@ -79,6 +79,7 @@ layer(Layer.mergeAll(HandlersLayer, HttpServer.layerServices))(
         assert.strictEqual(created.path, path);
         assert.strictEqual(created.body, "First note");
         assert.deepStrictEqual(created.anchor, anchor);
+        assert.strictEqual(created.author?.name, "Maya");
         assert.isNull(created.editedAt);
 
         const listed = yield* client.comments.list({ query: { path } });
