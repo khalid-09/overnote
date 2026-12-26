@@ -9,6 +9,7 @@ import {
 import type { Author } from "../../domain/author";
 import type { CommentId } from "../../domain/comment";
 import { authorName, canDelete, canEdit, pinBox } from "../lib/comment";
+import { createPinSide } from "../lib/create-pin-side";
 import type { Anchor, Comment, ThreadGroup } from "../types";
 import { timeAgo } from "../lib/utils";
 import CommentMenu from "./comment-menu";
@@ -64,6 +65,7 @@ function CommentThread(props: CommentThreadProps) {
 
   // Made once: inline in the JSX, every read would make a new box at 0,0.
   const pin = pinBox(() => props.anchor);
+  const pinSide = createPinSide();
 
   return (
     <Popover
@@ -81,12 +83,12 @@ function CommentThread(props: CommentThreadProps) {
     >
       <PopoverContent
         anchor={props.toolbar ?? pin}
-        side={props.toolbar ? "top" : "right"}
+        side={props.toolbar ? "top" : pinSide()}
         align={props.toolbar ? "center" : "start"}
         // The card itself, so opening it doesn't single out the menu button.
         initialFocus="content"
         aria-label="Comment"
-        class="w-85 px-4 py-3.5"
+        class="flex max-h-(--available-height) w-85 max-w-[calc(100%-16px)] scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent flex-col overflow-y-auto px-4 py-3.5"
         onKeyDown={(event) => {
           // Only on the card itself: a field or menu keeps its own arrows.
           if (!props.group || event.target !== event.currentTarget) return;
@@ -136,7 +138,7 @@ function CommentThread(props: CommentThreadProps) {
               <Switch
                 fallback={
                   <>
-                    <p class="mbs-2 max-h-60 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
+                    <p class="mbs-2 max-h-60 min-h-10 scrollbar-thin scrollbar-thumb-scrollbar scrollbar-track-transparent overflow-y-auto text-[13px]/5 wrap-break-word whitespace-pre-wrap text-foreground">
                       {current().comment.body}
                     </p>
                     <FormerSpot comment={current().comment} class="mbs-1.5" />
