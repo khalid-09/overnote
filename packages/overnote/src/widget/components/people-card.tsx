@@ -1,5 +1,6 @@
 import { createEffect, createSignal, Match, Switch } from "solid-js";
 import type { CreatedInvite, InviteId } from "../../domain/invite";
+import type { UserId } from "../../domain/person";
 import type { ReviewerId } from "../../domain/reviewer";
 import { firstName } from "../lib/author";
 import { createPeople } from "../lib/create-people";
@@ -24,14 +25,16 @@ type PeopleCardProps = {
 function PeopleCard(props: PeopleCardProps) {
   const people = createPeople();
   const [view, setView] = createSignal<PeopleView>("list");
-  const [pickedId, setPickedId] = createSignal<ReviewerId | InviteId>();
+  const [pickedId, setPickedId] = createSignal<
+    UserId | ReviewerId | InviteId
+  >();
   // The only copy of its link: the server keeps a hash.
   const [created, setCreated] = createSignal<CreatedInvite>();
   const [content, setContent] = createSignal<HTMLElement>();
 
   const showList = () => setView("list");
 
-  const show = (id: ReviewerId | InviteId, next: PeopleView) => {
+  const show = (id: UserId | ReviewerId | InviteId, next: PeopleView) => {
     setPickedId(id);
     setView(next);
   };
@@ -39,6 +42,9 @@ function PeopleCard(props: PeopleCardProps) {
   /** The reviewer a view is about, while that view is showing. */
   const pickedFor = (name: PeopleView) =>
     view() === name && people.reviewers().find(({ id }) => id === pickedId());
+
+  const pickedMember = () =>
+    view() === "remove" && people.team().find(({ id }) => id === pickedId());
 
   const pickedInvite = () =>
     view() === "cancel-invite" &&
@@ -127,6 +133,25 @@ function PeopleCard(props: PeopleCardProps) {
                 title={`${firstName(invite().name)}'s invite is ready`}
                 description="It works once, for 7 days. Copy it now, because it won't be shown again."
                 link={inviteLink(invite().token)}
+              />
+            )}
+          </Match>
+          <Match when={pickedMember()}>
+            {(user) => (
+              <ConfirmView
+                title={`Remove ${firstName(user().name)}?`}
+                description={
+                  user().role === "admin"
+                    ? `${firstName(user().name)} is logged out everywhere, and unused invites they sent stop working. They may have saved reviewers' links, so make new ones if you need to. What they wrote stays.`
+                    : `${firstName(user().name)} can't comment or read comments anymore. What they wrote stays.`
+                }
+                action="Remove"
+                isDestructive
+                onCancel={showList}
+                onConfirm={async () => {
+                  await people.removeMember(user().id);
+                  showList();
+                }}
               />
             )}
           </Match>

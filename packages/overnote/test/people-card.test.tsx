@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Author } from "../src/domain/author";
 import { InviteId, type Invite } from "../src/domain/invite";
 import { LinkToken } from "../src/domain/link-token";
-import { UserId } from "../src/domain/person";
+import { UserId, type User } from "../src/domain/person";
 import { ReviewerId, type Reviewer } from "../src/domain/reviewer";
 import AccountMenu from "../src/widget/components/account-menu";
 import PeopleCard from "../src/widget/components/people-card";
@@ -15,6 +15,7 @@ import { peopleApi } from "../src/widget/lib/api/people-api";
 vi.mock("../src/widget/lib/api/people-api", () => ({
   peopleApi: {
     team: vi.fn(),
+    removeMember: vi.fn(),
     invites: vi.fn(),
     invite: vi.fn(),
     cancelInvite: vi.fn(),
@@ -42,6 +43,18 @@ const jon: Invite = {
   role: "member",
   // A minute short of 6 days, which still counts as the 6th.
   expiresAt: DateTime.add(DateTime.nowUnsafe(), { days: 6, minutes: -1 }),
+};
+const you: User = {
+  id: youId,
+  name: "Khalid Ansari",
+  email: "admin@example.com",
+  role: "admin",
+};
+const ada: User = {
+  id: UserId.make("3b8f5c9e-1d8a-4f0e-9a57-3a1f0c6f2b14"),
+  name: "Ada King",
+  email: "ada@example.com",
+  role: "member",
 };
 const writeText = vi.fn(async (_text: string) => {});
 const onClose = vi.fn();
@@ -116,14 +129,7 @@ const menuFor = async (role: "admin" | "member") => {
 beforeEach(() => {
   vi.spyOn(navigator.clipboard, "writeText").mockImplementation(writeText);
   api.invites.mockResolvedValue([]);
-  api.team.mockResolvedValue([
-    {
-      id: youId,
-      name: "Khalid Ansari",
-      email: "admin@example.com",
-      role: "admin",
-    },
-  ]);
+  api.team.mockResolvedValue([you]);
 });
 
 afterEach(() => {
@@ -302,4 +308,53 @@ it("shows someone on the team when they joined before the cancel", async () => {
   await press("Cancel Invite");
 
   expect(text()).toContain("jon@example.com");
+});
+
+it("offers a menu for everyone on the team but you", async () => {
+  api.team.mockResolvedValue([you, ada]);
+  await show();
+
+  const labels = [...document.querySelectorAll("button")].map((button) =>
+    button.getAttribute("aria-label"),
+  );
+  expect(labels).toContain("More options for Ada King");
+  expect(labels).not.toContain("More options for Khalid Ansari");
+});
+
+it("removes someone only after asking, along with their invites", async () => {
+  api.team.mockResolvedValue([you, ada]);
+  api.invites.mockResolvedValue([jon]);
+  await show();
+
+  await press("More options for Ada King");
+  await press("Remove");
+  expect(text()).toContain("Remove Ada?");
+  await press("Cancel");
+  expect(api.removeMember).not.toHaveBeenCalled();
+
+  await press("More options for Ada King");
+  await press("Remove");
+  api.team.mockResolvedValue([you]);
+  api.invites.mockResolvedValue([]);
+  await press("Remove");
+
+  expect(api.removeMember).toHaveBeenCalledWith(ada.id);
+  expect(text()).toContain("People");
+  expect(text()).not.toContain("Ada King");
+  expect(text()).not.toContain("Jon Lee");
+});
+
+it("says so when someone can't be removed, and keeps them", async () => {
+  api.team.mockResolvedValue([you, { ...ada, role: "admin" }]);
+  api.removeMember.mockRejectedValue(new Error("offline"));
+  await show();
+
+  await press("More options for Ada King");
+  await press("Remove");
+  expect(text()).toContain("unused invites they sent stop working");
+  await press("Remove");
+  expect(text()).toContain("That didn't work. Try again.");
+
+  await press("Cancel");
+  expect(text()).toContain("Ada King");
 });

@@ -1,11 +1,10 @@
 import { For, Show } from "solid-js";
 import type { Invite, InviteId } from "../../domain/invite";
-import type { User } from "../../domain/person";
+import type { User, UserId } from "../../domain/person";
 import type { Reviewer, ReviewerId } from "../../domain/reviewer";
-import { roleName } from "../lib/author";
 import type { PeopleView } from "../types";
 import InviteRow from "./invite-row";
-import PersonRow from "./person-row";
+import MemberRow from "./member-row";
 import ReviewerRow from "./reviewer-row";
 
 type PeopleListProps = {
@@ -13,7 +12,7 @@ type PeopleListProps = {
   team: readonly User[];
   invites: readonly Invite[];
   reviewers: readonly Reviewer[];
-  onPick: (id: ReviewerId | InviteId, view: PeopleView) => void;
+  onPick: (id: UserId | ReviewerId | InviteId, view: PeopleView) => void;
 };
 
 function PeopleList(props: PeopleListProps) {
@@ -26,16 +25,11 @@ function PeopleList(props: PeopleListProps) {
         <ul>
           <For each={props.team}>
             {(user) => (
-              <PersonRow
-                id={user.id}
-                name={user.name}
+              <MemberRow
+                user={user}
                 isYou={user.id === props.youId}
-                detail={user.email}
-              >
-                <span class="pe-1.5 text-xs text-muted-foreground">
-                  {roleName(user.role)}
-                </span>
-              </PersonRow>
+                onRemove={() => props.onPick(user.id, "remove")}
+              />
             )}
           </For>
           <For each={props.invites}>

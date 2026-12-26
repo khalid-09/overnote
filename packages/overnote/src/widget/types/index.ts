@@ -31,6 +31,7 @@ export type PeopleView =
   | "link"
   | "invite-link"
   | "cancel-invite"
+  | "remove"
   | "rename"
   | "new-link"
   | "turn-off";
