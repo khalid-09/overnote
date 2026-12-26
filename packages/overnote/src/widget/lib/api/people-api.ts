@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import type { CreateInvite, InviteId } from "../../../domain/invite";
+import type { UserId } from "../../../domain/person";
 import type { ReviewerId } from "../../../domain/reviewer";
 import { ApiClient } from "./api-client";
 import { runtime } from "./runtime";
@@ -9,6 +10,14 @@ export const peopleApi = {
     return runtime.runPromise(ApiClient.use((client) => client.team.list()));
   },
 
+  removeMember: (id: UserId) => {
+    return runtime.runPromise(
+      ApiClient.use((client) => client.team.remove({ params: { id } })).pipe(
+        // Another admin was faster, so there's nothing left to do.
+        Effect.catchTag("UserNotFound", () => Effect.void),
+      ),
+    );
+  },
   reviewers: () => {
     return runtime.runPromise(
       ApiClient.use((client) => client.reviewers.list()),

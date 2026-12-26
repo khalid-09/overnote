@@ -1,6 +1,6 @@
 import { createSignal, onSettled } from "solid-js";
 import type { CreateInvite, Invite, InviteId } from "../../domain/invite";
-import type { User } from "../../domain/person";
+import type { User, UserId } from "../../domain/person";
 import type { Reviewer, ReviewerId } from "../../domain/reviewer";
 import { peopleApi } from "./api/people-api";
 
@@ -55,6 +55,12 @@ export const createPeople = () => {
     if (!isCancelled) await load();
   };
 
+  const removeMember = async (id: UserId) => {
+    await peopleApi.removeMember(id);
+    // Unused invites they sent are gone too.
+    await load();
+  };
+
   onSettled(() => void load());
 
   return {
@@ -65,6 +71,7 @@ export const createPeople = () => {
     load,
     invite,
     cancelInvite,
+    removeMember,
     add,
     rename: async (id: ReviewerId, name: string) =>
       replace(await peopleApi.renameReviewer(id, name)),
