@@ -5,5 +5,15 @@
     "stylesheet": "./packages/overnote/src/widget/styles.css",
     "functions": ["cn", "cva"]
   },
+  "overrides": [
+    {
+      "files": ["apps/website/**"],
+      "options": {
+        "sortTailwindcss": {
+          "stylesheet": "./apps/website/app/globals.css"
+        }
+      }
+    }
+  ],
   "ignorePatterns": ["pnpm-lock.yaml", "**/dist/**", "**/.next/**"]
 }
