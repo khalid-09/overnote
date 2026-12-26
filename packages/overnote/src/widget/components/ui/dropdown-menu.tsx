@@ -31,7 +31,7 @@ function DropdownMenuContent(
       align="end"
       sideOffset={6}
       class={cn(
-        "w-44 cursor-default rounded-lg border border-border bg-popover p-1 font-sans shadow-md",
+        "w-44 cursor-default rounded-lg border border-border bg-popover p-1 font-sans shadow-md outline-hidden",
         props.class,
       )}
       {...omit(props, "class")}
