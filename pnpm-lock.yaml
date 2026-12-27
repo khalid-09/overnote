@@ -249,6 +249,9 @@ importers:
 
   apps/website:
     dependencies:
+      '@t3-oss/env-nextjs':
+        specifier: 0.13.11
+        version: 0.13.11(typescript@7.0.2)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
       '@ui-sdk/core':
         specifier: 0.1.0-beta.26
         version: 0.1.0-beta.26
@@ -288,6 +291,9 @@ importers:
       shiki:
         specifier: 4.8.2
         version: 4.8.2
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@overnote/tsconfig':
         specifier: workspace:*
