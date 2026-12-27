@@ -1,8 +1,7 @@
 "use client";
 
-import { CheckIcon, CopyIcon } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import CopyButton from "@/components/copy-button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTour } from "@/hooks/use-tour";
 import { SETTLE } from "@/lib/motion";
@@ -26,18 +25,6 @@ const TOUR = [
 
 function SetupTabs({ steps, html }: SetupTabsProps) {
   const { ref, current, pick, stop } = useTour<string>(TOUR);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return undefined;
-    const timer = setTimeout(() => setCopied(false), 1600);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  const copy = async (code: string) => {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-  };
 
   return (
     <div ref={ref} onPointerDown={stop} onFocus={stop}>
@@ -92,20 +79,7 @@ function SetupTabs({ steps, html }: SetupTabsProps) {
                     <code className="min-w-0 font-mono text-xs/4.5 wrap-anywhere text-white/62">
                       {path}
                     </code>
-                    <button
-                      type="button"
-                      onClick={() => copy(code)}
-                      className="flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-white/62 transition-[color,background-color,scale] duration-150 hover:bg-white/10 hover:text-white active:scale-97"
-                    >
-                      {copied ? (
-                        <CheckIcon aria-hidden="true" className="size-3.5" />
-                      ) : (
-                        <CopyIcon aria-hidden="true" className="size-3.5" />
-                      )}
-                      <span aria-live="polite">
-                        {copied ? "Copied" : "Copy"}
-                      </span>
-                    </button>
+                    <CopyButton getText={() => code} />
                   </figcaption>
                   <div className="min-h-58 px-4 py-5 md:px-5">
                     <div
