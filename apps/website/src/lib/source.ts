@@ -1,6 +1,6 @@
 import { llms, loader } from "fumadocs-core/source";
 import { defineDocs } from "fumadocs-mdx/macro";
-import { SITE_URL } from "@/lib/constants";
+import { env } from "@/env";
 
 const TEXT = new Set(["Callout", "CodeBlockTabs", "Steps"]);
 
@@ -30,7 +30,7 @@ export const source = loader(docs.toFumadocsSource(), { baseUrl: "/docs" });
 
 /** Every page as Markdown, for people and agents that read it as text. */
 export const markdown = llms(source, {
-  renderUrl: ({ url }) => `${SITE_URL}${url}`,
+  renderUrl: ({ url }) => `${env.NEXT_PUBLIC_SITE_URL}${url}`,
   renderPage: async ({ data, url }) =>
     `# ${data.title} (${url})\n\n${data.description}\n\n${await data.getText("processed")}`,
 });

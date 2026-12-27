@@ -8,7 +8,7 @@ import Hero from "@/components/home/hero";
 import Faqs from "@/components/home/faqs";
 import Roles from "@/components/home/roles";
 import Setup from "@/components/home/setup";
-import { SITE_URL } from "@/lib/constants";
+import { env } from "@/env";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -17,7 +17,7 @@ const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Overnote",
-  url: SITE_URL,
+  url: env.NEXT_PUBLIC_SITE_URL,
 });
 
 const band = (

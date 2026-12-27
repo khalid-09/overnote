@@ -1,4 +1,4 @@
-import { SITE_URL } from "@/lib/constants";
+import { env } from "@/env";
 import { markdown } from "@/lib/source";
 
 export const revalidate = false;
@@ -16,7 +16,7 @@ export const GET = async (
   // Search engines should list the page itself, not its Markdown copy.
   file.headers.set(
     "link",
-    `<${SITE_URL}${url.replace(/\.md$/, "")}>; rel="canonical"`,
+    `<${env.NEXT_PUBLIC_SITE_URL}${url.replace(/\.md$/, "")}>; rel="canonical"`,
   );
   return file;
 };

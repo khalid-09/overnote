@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/constants";
+import { env } from "@/env";
 import { source } from "@/lib/source";
 
 const sitemap = (): MetadataRoute.Sitemap => [
-  { url: SITE_URL },
-  ...source.getPages().map(({ url }) => ({ url: `${SITE_URL}${url}` })),
+  { url: env.NEXT_PUBLIC_SITE_URL },
+  ...source
+    .getPages()
+    .map(({ url }) => ({ url: `${env.NEXT_PUBLIC_SITE_URL}${url}` })),
 ];
 
 export default sitemap;

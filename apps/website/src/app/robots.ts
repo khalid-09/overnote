@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/constants";
+import { env } from "@/env";
 
 const robots = (): MetadataRoute.Robots => ({
   rules: { userAgent: "*", allow: "/" },
-  sitemap: `${SITE_URL}/sitemap.xml`,
+  sitemap: `${env.NEXT_PUBLIC_SITE_URL}/sitemap.xml`,
 });
 
 export default robots;

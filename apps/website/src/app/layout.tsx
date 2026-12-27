@@ -2,11 +2,11 @@ import "@/app/globals.css";
 import type { Metadata } from "next";
 import Providers from "@/components/providers";
 import { fontVariables } from "@/app/fonts";
-import { SITE_URL } from "@/lib/constants";
+import { env } from "@/env";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  metadataBase: SITE_URL,
+  metadataBase: env.NEXT_PUBLIC_SITE_URL,
   title: "Overnote: Figma-style comments for Next.js",
   description:
     "Overnote adds Figma-style comments to your Next.js site. Clients click what they mean and say it there. You host it, so every word stays in your own database.",
