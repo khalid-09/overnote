@@ -15,7 +15,13 @@ import { Role, UserId, type User } from "../../domain/person";
 import { SecretMissing } from "../auth-errors";
 import { Database } from "../db/database";
 import { makePromiseClient } from "../db/promise-client";
-import { accounts, sessions, users, verifications } from "../db/schema";
+import {
+  accounts,
+  rateLimits,
+  sessions,
+  users,
+  verifications,
+} from "../db/schema";
 
 const MIN_SECRET_LENGTH = 32;
 
@@ -45,6 +51,7 @@ const makeBetterAuth = (db: PgRemoteDatabase, secret: string) =>
         session: sessions,
         account: accounts,
         verification: verifications,
+        rateLimit: rateLimits,
       },
     }),
     emailAndPassword: {
@@ -52,6 +59,11 @@ const makeBetterAuth = (db: PgRemoteDatabase, secret: string) =>
       disableSignUp: true,
       minPasswordLength: MIN_PASSWORD,
       maxPasswordLength: MAX_PASSWORD,
+    },
+    rateLimit: {
+      // In memory, every server would count tries on its own.
+      storage: "database",
+      customRules: { "/get-session": false },
     },
     user: {
       additionalFields: {
