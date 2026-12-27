@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { findPackageJSON } from "node:module";
 import { join } from "node:path";
 import type { Agent } from "package-manager-detector";
@@ -16,6 +16,10 @@ export type NextApp = {
   nextVersion: string;
   reactVersion: string;
   hasOvernote: boolean;
+  /** Path of the Overnote config, which may not exist yet. */
+  config: string;
+  /** Path of the root layout, or `null` when it isn't in the usual place. */
+  layout: string | null;
 };
 
 /** Overnote can't be set up here. The message says what to do about it. */
@@ -74,6 +78,21 @@ const findBase = (root: string): NextApp["base"] => {
   );
 };
 
+const findConfig = (root: string, fallback: string): string => {
+  if (existsSync(join(root, fallback))) return fallback;
+
+  const [found] = globSync("**/overnote.config.{ts,js}", {
+    cwd: root,
+    exclude: (name) => name === "node_modules" || name.startsWith("."),
+  });
+  return found?.replaceAll("\\", "/") ?? fallback;
+};
+
+const findLayout = (root: string, base: NextApp["base"]): string | null =>
+  ["tsx", "jsx", "js"]
+    .map((extension) => `${base}app/layout.${extension}`)
+    .find((file) => existsSync(join(root, file))) ?? null;
+
 /** Reads the Next.js app in a folder, or throws `UnsupportedApp`. */
 export const readApp = async (root: string): Promise<NextApp> => {
   const dependencies = readDependencies(root);
@@ -84,14 +103,21 @@ export const readApp = async (root: string): Promise<NextApp> => {
   }
 
   const detected = await detect({ cwd: root });
+  const base = findBase(root);
+  const typescript = existsSync(join(root, "tsconfig.json"));
 
   return {
     root,
-    base: findBase(root),
-    typescript: existsSync(join(root, "tsconfig.json")),
+    base,
+    typescript,
     agent: detected?.agent ?? getUserAgent() ?? "npm",
     nextVersion: requireVersion(root, "next", MINIMUM_NEXT),
     reactVersion: requireVersion(root, "react", MINIMUM_REACT),
     hasOvernote: "overnote" in dependencies,
+    config: findConfig(
+      root,
+      `${base}overnote.config.${typescript ? "ts" : "js"}`,
+    ),
+    layout: findLayout(root, base),
   };
 };
