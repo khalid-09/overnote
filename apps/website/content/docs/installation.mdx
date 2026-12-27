@@ -1,0 +1,131 @@
+---
+title: Installation
+description: Set up Overnote with one command, or add the files yourself.
+---
+
+<Callout>
+  Overnote isn’t on npm yet. These steps work from the first release.
+</Callout>
+
+## Before you start
+
+You need a Next.js app that uses the App Router, and the connection string of a Postgres database. It can be the database your app already uses, because Overnote keeps its tables in a schema of their own.
+
+## Set up with one command
+
+Run this in the folder with your app’s `package.json`:
+
+```npm
+npx overnote init
+```
+
+It lists every change and asks before making any:
+
+<InitDemo />
+
+It asks for the database URL only if `DATABASE_URL` isn’t set yet. It also:
+
+- finds your package manager, your `src` folder and whether you use TypeScript
+- saves a random `OVERNOTE_SECRET` in `.env.local`
+- warns you if Git doesn’t ignore `.env.local`
+
+You can run it again at any time. It only adds what’s missing. If the install fails, it writes no files.
+
+<Callout>
+  If it can’t tell where the toolbar goes, for example because your root layout
+  starts with `"use client"`, it leaves that file alone and prints the lines to
+  add.
+</Callout>
+
+Next, [create the first admin](#create-the-first-admin).
+
+## Set up by hand
+
+If your app is in a `src` folder, put these files in `src` too.
+
+<Steps>
+
+### Install the package
+
+```npm
+npm install overnote
+```
+
+### Set the environment variables
+
+Overnote needs your database’s address and a secret of at least 32 characters.
+
+```sh title=".env.local"
+DATABASE_URL="postgres://user:password@host/database"
+OVERNOTE_SECRET="your-random-secret"
+```
+
+This makes a good secret:
+
+```sh
+openssl rand -base64 32
+```
+
+Keep `.env.local` out of Git.
+
+### Create the config
+
+```ts title="overnote.config.ts"
+import { createOvernote, postgresAdapter } from "overnote";
+
+export const overnote = createOvernote({
+  db: postgresAdapter({ url: process.env.DATABASE_URL! }),
+  secret: process.env.OVERNOTE_SECRET!,
+});
+```
+
+### Add the API route
+
+```ts title="app/api/overnote/[[...path]]/route.ts"
+import { toNextJsHandler } from "overnote/next";
+import { overnote } from "@/overnote.config";
+
+export const { GET, POST, PATCH, DELETE } = toNextJsHandler(overnote);
+```
+
+The route has to be at `/api/overnote`, because that’s where the toolbar looks for it.
+
+### Show the toolbar
+
+Add it at the end of `<body>` in your root layout. The layout has to be a Server Component, so without `"use client"`.
+
+```tsx title="app/layout.tsx"
+import { OvernoteToolbar } from "overnote/next";
+import { overnote } from "@/overnote.config";
+
+function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <OvernoteToolbar overnote={overnote} />
+      </body>
+    </html>
+  );
+}
+
+export default RootLayout;
+```
+
+</Steps>
+
+## Create the first admin
+
+Start your app and open it in the browser. Overnote creates its tables on the first request, then asks you to make the first account. Passwords need at least 15 characters, so a few words in a row work well.
+
+That account is an admin, so it can [invite everyone else](/docs/people).
+
+You only see this form in development. On a deployed site, the first admin is made with [a link from the server log](/docs/live-site#create-the-first-admin).
+
+## Check that it works
+
+1. Press <kbd>C</kbd>. The toolbar turns blue and says **Commenting**.
+2. Click a heading, write something and press <kbd>Enter</kbd>.
+3. Reload the page and press <kbd>C</kbd> again. Your pin is still there.
+
+If the toolbar isn’t there, see [Troubleshooting](/docs/troubleshooting#the-toolbar-doesnt-show).
