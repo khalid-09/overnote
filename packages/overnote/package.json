@@ -1,6 +1,6 @@
 {
   "name": "overnote",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Figma-style comments on your live website, installed into your own Next.js app.",
   "homepage": "https://overnote.khalidansari.me",
   "license": "MIT",
