@@ -1,0 +1,59 @@
+---
+title: Introduction
+description: Figma-style comments on your live website, installed into your own Next.js app.
+---
+
+Overnote adds a small toolbar to your site. Press <kbd>C</kbd>, click anything on the page and say what you think. The comment stays pinned to that spot, so nobody has to describe which button they mean.
+
+Try it here:
+
+<TryComment />
+
+You install Overnote as a package. There’s no Overnote account and no service in the middle: the API is a route in your app, and the comments are saved in your own Postgres database.
+
+<Callout>
+  Overnote is in early development and not on npm yet, so `npx overnote` doesn’t
+  work until the first release. [Follow it on
+  GitHub](https://github.com/khalid-09/overnote).
+</Callout>
+
+## Who it’s for
+
+- **You and your team.** Everyone logs in with a password, comments, replies and resolves.
+- **Your clients.** They open a link and comment under their own name. They don’t make an account.
+
+Everyone else sees your site as it is. By default Overnote is on while you develop and on Vercel previews, and off on your live site until you turn it on.
+
+## What you need
+
+- Next.js 16 or newer, with the App Router
+- React 19 or newer
+- Node.js 22.18 or newer
+- A Postgres database
+
+## Where to go next
+
+<Paths
+  items={[
+    {
+      title: "Installation",
+      text: "One command, or a few files by hand.",
+      href: "/docs/installation",
+    },
+    {
+      title: "How it works",
+      text: "What’s added to your app, and how a pin finds its spot.",
+      href: "/docs/how-it-works",
+    },
+    {
+      title: "Sharing with a client",
+      text: "Make a link that needs no password.",
+      href: "/docs/clients",
+    },
+    {
+      title: "Going live",
+      text: "Use it on previews and on your real site.",
+      href: "/docs/live-site",
+    },
+  ]}
+/>
