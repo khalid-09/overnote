@@ -2,11 +2,35 @@ import { codeToHtml } from "shiki";
 import SetupTabs from "@/components/home/setup-tabs";
 import { GITHUB_URL } from "@/lib/constants";
 
-const STEPS = [
+type Step = {
+  title: string;
+  text: string;
+  path: string;
+  lang: "bash" | "tsx";
+  code: string;
+  output?: string; // Shown under the code, but not copied with it.
+};
+
+const STEPS: Step[] = [
   {
-    title: "Configure",
-    text: "Give it your database and a secret of your own.",
-    path: "configs/overnote.config.ts",
+    title: "Run one command",
+    text: "It shows every change and asks before making any.",
+    path: "Terminal",
+    lang: "bash",
+    code: "npx overnote init",
+    output: `
+
+Run     npm i overnote
+Create  overnote.config.ts
+Create  app/api/overnote/[[...path]]/route.ts
+Edit    app/layout.tsx
+Create  .env.local`,
+  },
+  {
+    title: "It adds a config",
+    text: "It reads your database URL and a new secret from .env.local.",
+    path: "overnote.config.ts",
+    lang: "tsx",
     code: `import { createOvernote, postgresAdapter } from "overnote";
 
 export const overnote = createOvernote({
@@ -15,21 +39,23 @@ export const overnote = createOvernote({
 });`,
   },
   {
-    title: "Add the route",
+    title: "It adds a route",
     text: "One file serves everything the toolbar needs.",
     path: "app/api/overnote/[[...path]]/route.ts",
+    lang: "tsx",
     code: `import { toNextJsHandler } from "overnote/next";
-import { overnote } from "@/configs/overnote.config";
+import { overnote } from "@/overnote.config";
 
 export const { GET, POST, PATCH, DELETE } =
   toNextJsHandler(overnote);`,
   },
   {
-    title: "Show the toolbar",
-    text: "Put it in your layout, and it’s on every page.",
+    title: "It shows the toolbar",
+    text: "In your root layout, so it’s on every page.",
     path: "app/layout.tsx",
+    lang: "tsx",
     code: `import { OvernoteToolbar } from "overnote/next";
-import { overnote } from "@/configs/overnote.config";
+import { overnote } from "@/overnote.config";
 
 <body>
   {children}
@@ -38,9 +64,9 @@ import { overnote } from "@/configs/overnote.config";
   },
 ];
 
-const highlight = (code: string) =>
-  codeToHtml(code, {
-    lang: "tsx",
+const highlight = ({ code, output = "", lang }: Step) =>
+  codeToHtml(`${code}${output}`, {
+    lang,
     theme: "github-dark-default",
     colorReplacements: { "#0d1117": "transparent" },
     transformers: [
@@ -68,7 +94,7 @@ const FACTS = [
 ];
 
 async function Setup() {
-  const html = await Promise.all(STEPS.map(({ code }) => highlight(code)));
+  const html = await Promise.all(STEPS.map(highlight));
 
   return (
     <section
@@ -81,10 +107,10 @@ async function Setup() {
           id="setup-title"
           className="max-w-3xl text-[28px]/8.5 font-medium tracking-[-0.03em] md:text-5xl/13"
         >
-          Three files.{" "}
+          One command.{" "}
           <span className="text-muted-foreground">
-            Give it a Postgres database and it makes its own tables on the first
-            request.
+            Give it a Postgres database and it sets up your app. The tables are
+            made on the first request.
           </span>
         </h2>
         <p className="mt-6 text-[15px]/6 text-muted-foreground">

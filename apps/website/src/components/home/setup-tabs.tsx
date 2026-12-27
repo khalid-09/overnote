@@ -17,7 +17,12 @@ type SetupTabsProps = {
   html: string[]; // The highlighted code of each step.
 };
 
-const TOUR = ["Configure", "Add the route", "Show the toolbar"] as const;
+const TOUR = [
+  "Run one command",
+  "It adds a config",
+  "It adds a route",
+  "It shows the toolbar",
+] as const;
 
 function SetupTabs({ steps, html }: SetupTabsProps) {
   const { ref, current, pick, stop } = useTour<string>(TOUR);
@@ -44,7 +49,7 @@ function SetupTabs({ steps, html }: SetupTabsProps) {
       >
         <TabsList
           variant="line"
-          aria-label="Setup files"
+          aria-label="Setup steps"
           className="w-full items-stretch justify-start gap-0 p-0 group-data-vertical/tabs:h-full"
         >
           {steps.map(({ title, text }, index) => (
