@@ -1,0 +1,43 @@
+---
+title: How it works
+description: What Overnote adds to your app, and how a pin finds its spot again.
+---
+
+## Three parts, all in your app
+
+- **A config file** says which database to use.
+- **An API route** at `/api/overnote` saves and loads comments.
+- **The toolbar** sits in your root layout, so it’s on every page.
+
+A comment goes through all three:
+
+<PathDemo />
+
+Nothing is sent to Overnote’s author or to any other company. If you stop using the package, the comments are still in your database.
+
+## How a pin finds its spot
+
+A comment isn’t tied to a position on the screen. It remembers the element you clicked, in three ways:
+
+1. **A selector**, which is the element’s address in the page.
+2. **The element’s text**, up to 500 characters.
+3. **Where in the element you clicked**, as a share of its width and height.
+
+When the page loads again, Overnote follows the selector and checks that the text still fits. If it doesn’t, it looks for one other element with exactly the same text. If there’s none, the comment has no pin and you find it in [the inbox](/docs/resolving#the-inbox).
+
+<PinDemo />
+
+That’s also why pins work across screen sizes: on a phone the button is somewhere else, and the pin goes there with it. While an element is hidden, for example in a closed menu, its pin is hidden too.
+
+## What it does to your page
+
+- **Your HTML stays the same.** The toolbar loads after the page is ready, so it isn’t in what your server renders.
+- **Styles don’t mix.** The toolbar runs in a shadow root, a part of the page with its own separate styles. Your CSS doesn’t change the toolbar, and the toolbar’s CSS doesn’t change your site. The one exception is the mouse pointer, which changes while someone is commenting.
+- **Clicks don’t leak.** Presses on the toolbar don’t reach your page’s own click handlers.
+- **Off means off.** Where Overnote is off, visitors download none of the toolbar.
+
+## When comments load
+
+Overnote asks your API for a page’s comments when you start commenting, when you come back to the tab and when you go to another page. There’s no live connection. A comment someone else leaves while you’re reading shows up at the next of those moments.
+
+In browsers without the Navigation API, which are Safari before 26.2 and Firefox before 147, moving between pages doesn’t reload the comments by itself. Coming back to the tab does.
