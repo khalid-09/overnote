@@ -1,6 +1,8 @@
-import { parse, type Expression } from "@babel/parser";
+import { parse, type Expression, type File } from "@babel/parser";
 import { MagicString } from "magic-string";
+import { walk } from "zimmerframe";
 
+type Program = File["program"];
 type JsxElement = Extract<Expression, { type: "JSXElement" }>;
 
 const TOOLBAR = "<OvernoteToolbar overnote={overnote} />";
@@ -16,19 +18,18 @@ const parseLayout = (source: string) => {
   }
 };
 
-const isBody = (node: object): node is JsxElement => {
-  const { type, openingElement } = node as Partial<JsxElement>;
-  return (
-    type === "JSXElement" &&
-    openingElement?.name.type === "JSXIdentifier" &&
-    openingElement.name.name === "body"
-  );
-};
+const isBody = ({ openingElement: { name } }: JsxElement): boolean =>
+  name.type === "JSXIdentifier" && name.name === "body";
 
-const findBodies = (node: unknown): JsxElement[] => {
-  if (typeof node !== "object" || node === null) return [];
-  const inside = Object.values(node).flatMap(findBodies);
-  return isBody(node) ? [node, ...inside] : inside;
+const findBodies = (program: Program): JsxElement[] => {
+  const bodies: JsxElement[] = [];
+  walk<Program | JsxElement, null>(program, null, {
+    JSXElement(node, { next }) {
+      if (isBody(node)) bodies.push(node);
+      next();
+    },
+  });
+  return bodies;
 };
 
 /** The spaces or tabs before a position, or `null` if other code is there. */
@@ -77,8 +78,10 @@ export const addToolbar = (
   configPath: string,
 ): string | null => {
   const program = parseLayout(source);
-  const [body, ...others] = findBodies(program?.body);
-  if (!program || !body || others.length > 0) return null;
+  if (!program) return null;
+
+  const [body, ...others] = findBodies(program);
+  if (!body || others.length > 0) return null;
 
   // The toolbar reads the config on the server, so a client layout can't show it.
   const isClient = program.directives.some(
