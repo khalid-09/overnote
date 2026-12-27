@@ -1,8 +1,10 @@
 {
   "extends": "@overnote/tsconfig/nextjs.json",
   "compilerOptions": {
+    // The components shadcn generates don't type-check with this on.
+    "exactOptionalPropertyTypes": false,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
