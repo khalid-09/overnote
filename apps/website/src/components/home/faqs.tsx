@@ -54,7 +54,10 @@ function FAQs() {
             <AccordionTrigger className="items-center gap-4 rounded-none p-5 text-base/6 hover:no-underline focus-visible:ring-inset md:px-8">
               {question}
             </AccordionTrigger>
-            <AccordionContent className="max-w-2xl px-5 pb-6 text-[15px]/6 text-muted-foreground md:px-8">
+            <AccordionContent
+              hiddenUntilFound
+              className="max-w-2xl px-5 pb-6 text-[15px]/6 text-muted-foreground md:px-8"
+            >
               <p>{answer}</p>
             </AccordionContent>
           </AccordionItem>
