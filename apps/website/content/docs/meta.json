@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "---Get started---",
+    "index",
+    "installation",
+    "how-it-works",
+    "---Guides---",
+    "comments",
+    "resolving",
+    "people",
+    "clients",
+    "live-site",
+    "hosting",
+    "---Reference---",
+    "configuration",
+    "commands",
+    "data",
+    "updating",
+    "troubleshooting",
+    "faq"
+  ]
+}
