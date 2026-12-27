@@ -1,6 +1,8 @@
+import "@/app/globals.css";
 import type { Metadata } from "next";
+import Providers from "@/components/providers";
 import { fontVariables } from "@/app/fonts";
-import "./globals.css";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Overnote",
@@ -13,8 +15,15 @@ type RootLayoutProps = {
 
 function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={fontVariables}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={cn("motion-safe:scroll-smooth", fontVariables)}
+      suppressHydrationWarning
+    >
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
