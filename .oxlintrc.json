@@ -54,6 +54,76 @@
       }
     },
     {
+      "files": ["apps/website/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["./*", "../*"], "message": "Import with @/ instead." }
+            ]
+          }
+        ],
+        "better-tailwindcss/enforce-canonical-classes": [
+          "error",
+          {
+            "cwd": "apps/website",
+            "entryPoint": "src/app/globals.css"
+          }
+        ],
+        "better-tailwindcss/no-unknown-classes": [
+          "error",
+          {
+            "cwd": "apps/website",
+            "entryPoint": "src/app/globals.css",
+            "ignore": ["^dark$", "^code$"]
+          }
+        ],
+        "better-tailwindcss/no-conflicting-classes": [
+          "error",
+          {
+            "cwd": "apps/website",
+            "entryPoint": "src/app/globals.css"
+          }
+        ],
+        "better-tailwindcss/no-duplicate-classes": [
+          "error",
+          {
+            "cwd": "apps/website",
+            "entryPoint": "src/app/globals.css"
+          }
+        ],
+        "better-tailwindcss/no-deprecated-classes": [
+          "error",
+          {
+            "cwd": "apps/website",
+            "entryPoint": "src/app/globals.css"
+          }
+        ],
+        "better-tailwindcss/no-unnecessary-whitespace": [
+          "error",
+          {
+            "cwd": "apps/website",
+            "entryPoint": "src/app/globals.css"
+          }
+        ],
+        "better-tailwindcss/no-concatenated-classes": [
+          "error",
+          {
+            "cwd": "apps/website",
+            "entryPoint": "src/app/globals.css"
+          }
+        ],
+        "better-tailwindcss/enforce-consistent-variant-order": [
+          "error",
+          {
+            "cwd": "apps/website",
+            "entryPoint": "src/app/globals.css"
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/overnote/src/widget/lib/api/**"],
       "rules": {
         "no-restricted-imports": "off"
