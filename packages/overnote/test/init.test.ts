@@ -1,7 +1,17 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { parseEnv } from "node:util";
 import { afterEach, beforeEach, expect, it } from "vitest";
+import { applyChanges } from "../src/cli/init/apply-changes";
+import { nextSteps } from "../src/cli/init/next-steps";
 import { planChanges } from "../src/cli/init/plan-changes";
 import { readApp } from "../src/cli/init/read-app";
 
@@ -30,72 +40,153 @@ const writeApp = ({ next = "16.5.3", react = "19.3.1" } = {}) =>
     "node_modules/react/package.json": JSON.stringify({ version: react }),
   });
 
+const read = (path: string) => readFileSync(join(root, path), "utf8");
+
 const plan = async () =>
-  planChanges(await readApp(root)).map(({ action, target, detail }) =>
-    [action, target, detail].filter(Boolean).join(" "),
+  planChanges(await readApp(root)).map(({ action, path, detail }) =>
+    [action, path, detail].filter(Boolean).join(" "),
   );
 
-it("lists everything a new app needs", async () => {
+const apply = async () => {
+  await applyChanges(root, planChanges(await readApp(root)));
+};
+
+const steps = async () => nextSteps(await readApp(root)).join("\n");
+
+it("creates what a new app needs", async () => {
   writeApp();
-  write({ "src/app/layout.tsx": "" });
+  write({
+    "src/app/layout.tsx": "",
+    "tsconfig.json":
+      '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
+  });
 
   expect(await plan()).toEqual([
-    "Run pnpm add overnote",
     "Create src/overnote.config.ts",
     "Create src/app/api/overnote/[[...path]]/route.ts",
-    "Edit src/app/layout.tsx show the toolbar",
-    "Create .env.local add DATABASE_URL and OVERNOTE_SECRET",
+    "Create .env.local DATABASE_URL and OVERNOTE_SECRET",
   ]);
+
+  await apply();
+  expect(read("src/overnote.config.ts")).toContain(
+    "secret: process.env.OVERNOTE_SECRET!",
+  );
+  expect(read("src/app/api/overnote/[[...path]]/route.ts")).toContain(
+    'from "@/overnote.config"',
+  );
+  expect(read(".env.local")).toMatch(
+    /^DATABASE_URL=\nOVERNOTE_SECRET=[\w-]{43}\n$/,
+  );
+});
+
+it("changes nothing the second time", async () => {
+  writeApp();
+  write({ "app/layout.tsx": "" });
+  await apply();
+
+  expect(await plan()).toEqual([]);
+});
+
+it("imports the config by its path when the app has no @/ shortcut", async () => {
+  writeApp();
+  write({ "app/layout.tsx": "" });
+  await apply();
+
+  expect(read("app/api/overnote/[[...path]]/route.ts")).toContain(
+    'from "../../../../overnote.config"',
+  );
+  expect(await steps()).toContain('from "../overnote.config"');
+});
+
+it("uses a config kept in another folder", async () => {
+  writeApp();
+  write({
+    "app/layout.tsx": "",
+    "configs/overnote.config.ts": "",
+    "node_modules/other/overnote.config.ts": "",
+  });
+  await apply();
+
+  expect(existsSync(join(root, "overnote.config.ts"))).toBe(false);
+  expect(read("app/api/overnote/[[...path]]/route.ts")).toContain(
+    'from "../../../../configs/overnote.config"',
+  );
 });
 
 it("uses the root app folder when there are two, like Next.js", async () => {
   writeApp();
   write({ "app/layout.tsx": "", "src/app/layout.tsx": "" });
 
-  expect(await plan()).toContain("Edit app/layout.tsx show the toolbar");
-});
-
-it("leaves the layout to you when it isn't in the usual place", async () => {
-  writeApp();
-  write({ "app/(site)/layout.tsx": "" });
-
-  expect(await plan()).toContain(
-    "Edit your root layout by hand, because there's no app/layout file",
-  );
+  expect(await plan()).toContain("Create overnote.config.ts");
 });
 
 it("creates JavaScript files in a JavaScript app", async () => {
   writeApp();
   write({ "app/layout.js": "" });
   rmSync(join(root, "tsconfig.json"));
+  await apply();
 
-  expect(await plan()).toContain("Create overnote.config.js");
+  expect(read("overnote.config.js")).not.toContain("!");
+  expect(existsSync(join(root, "app/api/overnote/[[...path]]/route.js"))).toBe(
+    true,
+  );
 });
 
-it("keeps a database URL from any env file, unless it's empty", async () => {
+it("keeps everything already in .env.local", async () => {
+  writeApp();
+  const current = "# Mine\nDATABASE_URL=postgres://localhost/app?a=b\nKEY=1";
+  write({ "app/layout.tsx": "", ".env.local": current });
+  await apply();
+
+  expect(read(".env.local")).toMatch(/\nKEY=1\nOVERNOTE_SECRET=[\w-]{43}\n$/);
+  expect(read(".env.local").startsWith(current)).toBe(true);
+});
+
+it("keeps a database URL from any env file, and fills an empty secret", async () => {
   writeApp();
   write({
     "app/layout.tsx": "",
-    ".env": "DATABASE_URL=postgres://localhost/app?sslmode=require",
-    ".env.local": "OVERNOTE_SECRET=",
+    ".env": "DATABASE_URL=postgres://localhost/app",
+    ".env.local": "OVERNOTE_SECRET=\n",
   });
 
-  expect(await plan()).toContain("Edit .env.local add OVERNOTE_SECRET");
+  expect(await plan()).toContain("Add to .env.local OVERNOTE_SECRET");
+  await apply();
+  expect(parseEnv(read(".env.local"))["OVERNOTE_SECRET"]).toHaveLength(43);
 });
 
-it("has nothing to do once Overnote is set up", async () => {
+it("never replaces a file that appears after the preview", async () => {
   writeApp();
+  write({ "app/layout.tsx": "" });
+  const changes = planChanges(await readApp(root));
+  write({ "overnote.config.ts": "mine" });
+
+  await expect(applyChanges(root, changes)).rejects.toThrow("EEXIST");
+  expect(read("overnote.config.ts")).toBe("mine");
+});
+
+it("lists only the steps that are left", async () => {
+  writeApp();
+  write({ "app/layout.tsx": "" });
+  expect(await steps()).toContain("Run pnpm add overnote");
+  expect(await steps()).toContain("Show the toolbar in app/layout.tsx");
+  expect(await steps()).toContain("Set DATABASE_URL");
+
   write({
     "package.json": JSON.stringify({
       dependencies: { next: "16.5.3", overnote: "1.0.0" },
     }),
-    "overnote.config.ts": "",
-    "app/api/overnote/[[...path]]/route.ts": "",
     "app/layout.tsx": "<OvernoteToolbar overnote={overnote} />",
-    ".env.local": "DATABASE_URL=postgres://localhost/app\nOVERNOTE_SECRET=x",
+    ".env.local": "DATABASE_URL=postgres://localhost/app",
   });
+  expect(await steps()).toBe("");
+});
 
-  expect(await plan()).toEqual([]);
+it("names no file when the layout isn't in the usual place", async () => {
+  writeApp();
+  write({ "app/(site)/layout.tsx": "" });
+
+  expect(await steps()).toContain("Show the toolbar in your root layout");
 });
 
 it("stops outside a Next.js app", async () => {

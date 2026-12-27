@@ -1,86 +1,61 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { parseEnv } from "node:util";
-import { resolveCommand } from "package-manager-detector/commands";
+import { configImport } from "./import-path";
+import { planEnv } from "./plan-env";
 import type { NextApp } from "./read-app";
 
 export type Change = {
-  action: "Run" | "Create" | "Edit";
-  /** A command, or a path from the app's root. */
-  target: string;
+  /** "Add to" puts the content at the end of a file that exists. */
+  action: "Create" | "Add to";
+  /** Path from the app's root. */
+  path: string;
+  content: string;
   detail?: string;
 };
 
-// Every file `next dev` reads. A value in any of them is already set.
-const ENV_FILES = [
-  ".env.development.local",
-  ".env.local",
-  ".env.development",
-  ".env",
-];
+const planConfig = ({ root, config, typescript }: NextApp): Change[] => {
+  if (existsSync(join(root, config))) return [];
 
-const findFile = (root: string, path: string, extensions: string[]) =>
-  extensions
-    .map((extension) => `${path}.${extension}`)
-    .find((file) => existsSync(join(root, file)));
-
-const planInstall = ({ agent, hasOvernote }: NextApp): Change[] => {
-  const install = resolveCommand(agent, "add", ["overnote"]);
-  if (hasOvernote || !install) return [];
+  const assert = typescript ? "!" : "";
   return [
-    { action: "Run", target: [install.command, ...install.args].join(" ") },
+    {
+      action: "Create",
+      path: config,
+      content: `import { createOvernote, postgresAdapter } from "overnote";
+
+export const overnote = createOvernote({
+  db: postgresAdapter({ url: process.env.DATABASE_URL${assert} }),
+  // Signs login cookies and client links, so changing it ends them all.
+  secret: process.env.OVERNOTE_SECRET${assert},
+});
+`,
+    },
   ];
 };
 
-const planFiles = ({ root, base, typescript }: NextApp): Change[] =>
-  [`${base}overnote.config`, `${base}app/api/overnote/[[...path]]/route`]
-    .filter((path) => !findFile(root, path, ["ts", "js"]))
-    .map((path) => ({
-      action: "Create",
-      target: `${path}.${typescript ? "ts" : "js"}`,
-    }));
-
-const planLayout = ({ root, base }: NextApp): Change[] => {
-  const layout = findFile(root, `${base}app/layout`, ["tsx", "jsx", "js"]);
-  // Apps with several root layouts keep them in deeper folders.
-  if (!layout) {
-    return [
-      {
-        action: "Edit",
-        target: "your root layout",
-        detail: `by hand, because there's no ${base}app/layout file`,
-      },
-    ];
-  }
-
-  const source = readFileSync(join(root, layout), "utf8");
-  if (source.includes("OvernoteToolbar")) return [];
-  return [{ action: "Edit", target: layout, detail: "show the toolbar" }];
-};
-
-const planEnv = ({ root }: NextApp): Change[] => {
-  const files = ENV_FILES.map((file) => join(root, file)).filter((file) =>
-    existsSync(file),
+const planRoute = (app: NextApp): Change[] => {
+  const route = `${app.base}app/api/overnote/[[...path]]/route`;
+  const exists = ["ts", "js"].some((extension) =>
+    existsSync(join(app.root, `${route}.${extension}`)),
   );
-  const values = files.map((file) => parseEnv(readFileSync(file, "utf8")));
-  const missing = ["DATABASE_URL", "OVERNOTE_SECRET"].filter(
-    (name) => !values.some((value) => value[name]),
-  );
-  if (missing.length === 0) return [];
+  if (exists) return [];
 
   return [
     {
-      action: existsSync(join(root, ".env.local")) ? "Edit" : "Create",
-      target: ".env.local",
-      detail: `add ${missing.join(" and ")}`,
+      action: "Create",
+      path: `${route}.${app.typescript ? "ts" : "js"}`,
+      content: `import { toNextJsHandler } from "overnote/next";
+import { overnote } from "${configImport(app, route)}";
+
+export const { GET, POST, PATCH, DELETE } = toNextJsHandler(overnote);
+`,
     },
   ];
 };
 
 /** Lists what the app still needs, so running it again only adds what's missing. */
 export const planChanges = (app: NextApp): Change[] => [
-  ...planInstall(app),
-  ...planFiles(app),
-  ...planLayout(app),
-  ...planEnv(app),
+  ...planConfig(app),
+  ...planRoute(app),
+  ...planEnv(app.root),
 ];
