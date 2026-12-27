@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { fontVariables } from "@/lib/fonts";
 import "./globals.css";
-
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "Overnote",
@@ -15,7 +13,7 @@ type RootLayoutProps = {
 
 function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={geist.variable}>
+    <html lang="en" className={fontVariables}>
       <body>{children}</body>
     </html>
   );
