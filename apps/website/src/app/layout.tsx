@@ -2,11 +2,16 @@ import "@/app/globals.css";
 import type { Metadata } from "next";
 import Providers from "@/components/providers";
 import { fontVariables } from "@/app/fonts";
+import { SITE_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Overnote",
-  description: "Figma-style comments on your live website.",
+  metadataBase: SITE_URL,
+  title: "Overnote: Figma-style comments for Next.js",
+  description:
+    "Overnote adds Figma-style comments to your Next.js site. Clients click what they mean and say it there. You host it, so every word stays in your own database.",
+  openGraph: { siteName: "Overnote", type: "website", url: "./" },
+  twitter: { card: "summary_large_image" },
 };
 
 type RootLayoutProps = {
