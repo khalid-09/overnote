@@ -9,7 +9,7 @@ const checkUnchanged = async (root: string, change: Change): Promise<void> => {
   const current = await readFile(join(root, change.path), "utf8");
   if (current !== change.before) {
     throw new SetupError(
-      `Nothing was changed, because ${change.path} was edited in the meantime. Run this again.`,
+      `${change.path} was edited in the meantime, so no files were written. Run this again.`,
     );
   }
 };

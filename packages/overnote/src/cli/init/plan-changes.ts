@@ -76,10 +76,16 @@ const planLayout = (app: NextApp): Change[] => {
   ];
 };
 
-/** Lists what the app still needs, so running it again only adds what's missing. */
-export const planChanges = (app: NextApp): Change[] => [
+/**
+ * Lists what the app still needs, so running it again only adds what's missing.
+ * `databaseUrl` is `null` when the app has one.
+ */
+export const planChanges = (
+  app: NextApp,
+  databaseUrl: string | null,
+): Change[] => [
   ...planConfig(app),
   ...planRoute(app),
   ...planLayout(app),
-  ...planEnv(app.root),
+  ...planEnv(app.root, databaseUrl),
 ];

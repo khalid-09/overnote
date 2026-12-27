@@ -9,9 +9,12 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { parseEnv } from "node:util";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import nextEnv from "@next/env";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { applyChanges } from "../src/cli/init/apply-changes";
-import { nextSteps } from "../src/cli/init/next-steps";
+import { checkDatabaseUrl } from "../src/cli/init/database-url";
+import { installCommand, runInstall } from "../src/cli/init/install";
+import { layoutStep } from "../src/cli/init/layout-step";
 import { planChanges } from "../src/cli/init/plan-changes";
 import { readApp } from "../src/cli/init/read-app";
 
@@ -21,7 +24,10 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "overnote-init-"));
 });
 
-afterEach(() => rmSync(root, { recursive: true }));
+afterEach(() => {
+  vi.unstubAllEnvs();
+  rmSync(root, { recursive: true });
+});
 
 const write = (files: Record<string, string>) => {
   for (const [path, content] of Object.entries(files)) {
@@ -42,19 +48,22 @@ const writeApp = ({ next = "16.5.3", react = "19.3.1" } = {}) =>
 
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
-const plan = async () =>
-  planChanges(await readApp(root)).map(({ action, path, detail }) =>
-    [action, path, detail].filter(Boolean).join(" "),
+const DATABASE_URL = "postgres://me:secret@localhost/app";
+
+const plan = async (databaseUrl: string | null = null) =>
+  planChanges(await readApp(root), databaseUrl).map(
+    ({ action, path, detail }) =>
+      [action, path, detail].filter(Boolean).join(" "),
   );
 
-const apply = async () => {
-  await applyChanges(root, planChanges(await readApp(root)));
+const apply = async (databaseUrl: string | null = null) => {
+  await applyChanges(root, planChanges(await readApp(root), databaseUrl));
 };
 
 const LAYOUT =
   "export default ({ children }) => <html><body>{children}</body></html>;";
 
-const steps = async () => nextSteps(await readApp(root)).join("\n");
+const step = async () => layoutStep(await readApp(root));
 
 it("creates what a new app needs", async () => {
   writeApp();
@@ -64,13 +73,13 @@ it("creates what a new app needs", async () => {
       '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
   });
 
-  expect(await plan()).toEqual([
+  expect(await plan(DATABASE_URL)).toEqual([
     "Create src/overnote.config.ts",
     "Create src/app/api/overnote/[[...path]]/route.ts",
     "Create .env.local DATABASE_URL and OVERNOTE_SECRET",
   ]);
 
-  await apply();
+  await apply(DATABASE_URL);
   expect(read("src/overnote.config.ts")).toContain(
     "secret: process.env.OVERNOTE_SECRET!",
   );
@@ -78,7 +87,7 @@ it("creates what a new app needs", async () => {
     'from "@/overnote.config"',
   );
   expect(read(".env.local")).toMatch(
-    /^DATABASE_URL=\nOVERNOTE_SECRET=[\w-]{43}\n$/,
+    /^DATABASE_URL="postgres:\/\/me:secret@localhost\/app"\nOVERNOTE_SECRET=[\w-]{43}\n$/,
   );
 });
 
@@ -98,7 +107,7 @@ it("imports the config by its path when the app has no @/ shortcut", async () =>
   expect(read("app/api/overnote/[[...path]]/route.ts")).toContain(
     'from "../../../../overnote.config"',
   );
-  expect(await steps()).toContain('from "../overnote.config"');
+  expect(await step()).toContain('from "../overnote.config"');
 });
 
 it("uses a config kept in another folder", async () => {
@@ -161,7 +170,7 @@ it("keeps a database URL from any env file, and fills an empty secret", async ()
 it("never replaces a file that appears after the preview", async () => {
   writeApp();
   write({ "app/layout.tsx": "" });
-  const changes = planChanges(await readApp(root));
+  const changes = planChanges(await readApp(root), null);
   write({ "overnote.config.ts": "mine" });
 
   await expect(applyChanges(root, changes)).rejects.toThrow("EEXIST");
@@ -175,14 +184,14 @@ it("shows the toolbar in the layout", async () => {
   expect(await plan()).toContain("Edit app/layout.tsx show the toolbar");
   await apply();
   expect(read("app/layout.tsx")).toContain('from "../overnote.config"');
-  expect(await steps()).not.toContain("Show the toolbar");
+  expect(await step()).toBeNull();
   expect(await plan()).toEqual([]);
 });
 
 it("changes nothing if the layout is edited after the preview", async () => {
   writeApp();
   write({ "app/layout.tsx": LAYOUT });
-  const changes = planChanges(await readApp(root));
+  const changes = planChanges(await readApp(root), null);
   write({ "app/layout.tsx": "mine" });
 
   await expect(applyChanges(root, changes)).rejects.toThrow("Run this again");
@@ -190,28 +199,63 @@ it("changes nothing if the layout is edited after the preview", async () => {
   expect(existsSync(join(root, "overnote.config.ts"))).toBe(false);
 });
 
-it("lists only the steps that are left", async () => {
+it("installs overnote with the app's package manager, unless it has it", async () => {
   writeApp();
   write({ "app/layout.tsx": "" });
-  expect(await steps()).toContain("Run pnpm add overnote");
-  expect(await steps()).toContain("Show the toolbar in app/layout.tsx");
-  expect(await steps()).toContain("Set DATABASE_URL");
+  expect(installCommand(await readApp(root))).toBe("pnpm add overnote");
 
   write({
     "package.json": JSON.stringify({
       dependencies: { next: "16.5.3", overnote: "1.0.0" },
     }),
-    "app/layout.tsx": "<OvernoteToolbar overnote={overnote} />",
-    ".env.local": "DATABASE_URL=postgres://localhost/app",
   });
-  expect(await steps()).toBe("");
+  expect(installCommand(await readApp(root))).toBeNull();
+});
+
+it("says why the install failed", async () => {
+  await expect(
+    runInstall(
+      root,
+      "node -e \"console.error('no network'); process.exit(1)\"",
+    ),
+  ).rejects.toThrow(/no files were written[^]*no network/);
+});
+
+it.each([
+  ["postgres://me:secret@localhost:5432/app?sslmode=require", undefined],
+  [" postgresql://localhost/app ", undefined],
+  ["", "needs one"],
+  ["mysql://localhost/app", "isn't a Postgres URL"],
+  ["localhost:5432/app", "isn't a Postgres URL"],
+  ["postgres://", "isn't a Postgres URL"],
+])("checks the database URL %j", (value, problem) => {
+  if (problem) expect(checkDatabaseUrl(value)).toContain(problem);
+  else expect(checkDatabaseUrl(value)).toBeUndefined();
+});
+
+it("writes a password Next.js reads back unchanged", async () => {
+  // Next.js keeps a value that's already set, and the tests have one.
+  vi.stubEnv("DATABASE_URL", undefined);
+  writeApp();
+  write({ "app/layout.tsx": "" });
+  await apply("postgres://me:a$HOME'b%23c@localhost/app?x=1");
+
+  const [, parsed] = nextEnv.processEnv(
+    [{ path: ".env.local", contents: read(".env.local"), env: {} }],
+    root,
+    console,
+    true,
+  );
+  const url = new URL(parsed?.["DATABASE_URL"] ?? "");
+  expect(decodeURIComponent(url.password)).toBe("a$HOME'b#c");
+  expect(url.search).toBe("?x=1");
 });
 
 it("names no file when the layout isn't in the usual place", async () => {
   writeApp();
   write({ "app/(site)/layout.tsx": "" });
 
-  expect(await steps()).toContain("Show the toolbar in your root layout");
+  expect(await step()).toContain("Show the toolbar in your root layout");
 });
 
 it("stops outside a Next.js app", async () => {

@@ -18,16 +18,14 @@ const readEnv = (root: string, file: string) =>
 export const hasEnvValue = (root: string, name: string): boolean =>
   ENV_FILES.some((file) => parseEnv(readEnv(root, file))[name]);
 
-/** Adds the variables Overnote reads to the end of .env.local. */
-export const planEnv = (root: string): Change[] => {
-  const current = readEnv(root, ".env.local");
-  const lines: Record<string, string> = {};
+// Next.js replaces $NAME inside values, and # starts a comment without quotes.
+const formatUrl = (url: string): string =>
+  `"${new URL(url).href.replaceAll("$", "%24")}"`;
 
-  // An empty line is enough here, because only the user knows the address.
-  const hasLine = "DATABASE_URL" in parseEnv(current);
-  if (!hasLine && !hasEnvValue(root, "DATABASE_URL")) {
-    lines["DATABASE_URL"] = "";
-  }
+/** Adds the variables Overnote reads to the end of .env.local. */
+export const planEnv = (root: string, databaseUrl: string | null): Change[] => {
+  const lines: Record<string, string> = {};
+  if (databaseUrl) lines["DATABASE_URL"] = formatUrl(databaseUrl);
   if (!hasEnvValue(root, "OVERNOTE_SECRET")) {
     lines["OVERNOTE_SECRET"] = randomBytes(32).toString("base64url");
   }
@@ -35,6 +33,7 @@ export const planEnv = (root: string): Change[] => {
   const names = Object.keys(lines);
   if (names.length === 0) return [];
 
+  const current = readEnv(root, ".env.local");
   const added = names.map((name) => `${name}=${lines[name]}\n`).join("");
   const gap = current === "" || current.endsWith("\n") ? "" : "\n";
   return [
