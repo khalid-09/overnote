@@ -1,4 +1,5 @@
 import { PgClient } from "@effect/sql-pg";
+import { sql } from "drizzle-orm";
 import { makeWithDefaults } from "drizzle-orm/effect-postgres";
 import { readMigrationsFromRecord } from "drizzle-orm/migrator.utils";
 import { migrate } from "drizzle-orm/pg-core/effect/session";
@@ -6,6 +7,8 @@ import { Context, Duration, Effect, Exit, Layer, Redacted } from "effect";
 import migrations from "virtual:overnote-migrations";
 import type { PostgresAdapter } from "../../core/postgres-adapter";
 import { DatabaseUrlMissing } from "./errors";
+
+const MIGRATION_LOCK = sql`select pg_advisory_xact_lock(hashtextextended('overnote.migrations', 0))`;
 
 const clientLayer = ({ url }: PostgresAdapter) => {
   return Layer.unwrap(
@@ -34,7 +37,7 @@ export class Database extends Context.Service<
         const db = yield* makeWithDefaults();
         // Drizzle's Postgres migrator only reads a folder, so the bundled SQL
         // goes to the function underneath it.
-        const migrated = migrate(
+        const runMigrations = migrate(
           readMigrationsFromRecord(migrations),
           db._.session,
           {
@@ -44,11 +47,18 @@ export class Database extends Context.Service<
             // `overnote` schema, which the first migration creates.
             migrationsTable: "__overnote_migrations",
           },
-        ).pipe(
-          Effect.as(db),
-          Effect.orDie,
-          Effect.withSpan("Database.migrate"),
         );
+        // Servers that start together take turns. The lock ends with the
+        // transaction, because poolers like Neon's can't hold one any longer.
+        const migrated = db
+          .transaction((tx) =>
+            tx.execute(MIGRATION_LOCK).pipe(Effect.andThen(runMigrations)),
+          )
+          .pipe(
+            Effect.as(db),
+            Effect.orDie,
+            Effect.withSpan("Database.migrate"),
+          );
         // Only success is kept, so a database that was down is tried again.
         const client = yield* Effect.cachedWithTTL(migrated, (exit) =>
           Exit.isSuccess(exit) ? Duration.infinity : Duration.zero,
