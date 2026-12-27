@@ -5,6 +5,11 @@
   "homepage": "https://overnote.khalidansari.me",
   "license": "MIT",
   "author": "Khalid Ansari",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khalid-09/overnote.git",
+    "directory": "packages/overnote"
+  },
   "bin": {
     "overnote": "./dist/cli.js"
   },
