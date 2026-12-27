@@ -1,0 +1,75 @@
+---
+title: Data and security
+description: What Overnote saves, where it is and who can read it.
+---
+
+Everything Overnote saves is in your own database. This page is for the person who has to approve that.
+
+## What’s saved
+
+The tables are in a schema called `overnote`, apart from your app’s own.
+
+| Table           | What’s in it                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| `comments`      | The path, the text, who wrote it, when, and the element it was left on with up to 500 characters of its text |
+| `replies`       | The text, who wrote it and when                                                                              |
+| `users`         | Name, email and role of your team                                                                            |
+| `accounts`      | Password hashes                                                                                              |
+| `sessions`      | Logins, with the IP address and browser they came from                                                       |
+| `invites`       | Team invites nobody has used yet                                                                             |
+| `reviewers`     | Clients: their name and when they last visited                                                               |
+| `verifications` | Password reset links                                                                                         |
+| `rate_limits`   | Recent login tries                                                                                           |
+
+A list of the updates Overnote has run is in `drizzle.__overnote_migrations`.
+
+<Callout>
+  A comment saves some text of the element it was left on. If a page shows
+  private details, such as a customer’s name, a comment on that spot keeps a
+  copy of them.
+</Callout>
+
+## What’s in the browser
+
+| Name                                | For                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| Cookies that start with `overnote.` | Keeping your team logged in, and remembering a client                     |
+| `overnote-logged-in`                | Showing the **Log In** button in a browser that used it. In local storage |
+
+The login cookies can’t be read by scripts on your page. Visitors you haven’t let in don’t get any of these.
+
+## How it’s protected
+
+- **Passwords** are saved as a scrypt hash, never as text.
+- **Invites and reset links** are random, and only a hash of them is saved. Someone who reads your database can’t use them.
+- **Client links** are signed with `OVERNOTE_SECRET`, so nobody can make one up.
+- **Links keep their secret part after the `#`.** Browsers don’t send that part to a server in the address, so it stays out of your access logs. It’s taken out of the address bar once it’s used.
+- **Logins** are only accepted from your own site, and limited to 3 tries every 10 seconds. If you host the app yourself, [set up your proxy for that](/docs/hosting#if-you-run-your-own-server).
+- **Nobody can sign up.** Every account starts from an invite, apart from the first admin.
+- **Clients see names,** never email addresses.
+
+## Backups and exports
+
+The comments are normal tables, so your database’s backups already cover them. To save them to a spreadsheet file:
+
+```sh
+psql "$DATABASE_URL" -c "\copy overnote.comments to 'comments.csv' csv header"
+```
+
+You can query them too. This lists the pages with the most open comments:
+
+```sql title="Postgres"
+select path, count(*)
+from overnote.comments
+where resolved_at is null
+group by path
+order by count(*) desc;
+```
+
+Read as much as you like, but don’t change the tables by hand. Their shape can change between versions.
+
+## Delete someone’s data
+
+Removing a person or turning off a client’s link takes away their access, but keeps their name on what they wrote. To take out their words as well, an admin deletes their comments and replies.
+
+To remove everything, see [Uninstall](/docs/updating#uninstall).
