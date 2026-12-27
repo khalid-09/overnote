@@ -1,6 +1,6 @@
 import { codeToHtml } from "shiki";
 import SetupTabs from "@/components/home/setup-tabs";
-import { GITHUB_URL } from "@/lib/constants";
+import { env } from "@/env";
 
 type Step = {
   title: string;
@@ -116,7 +116,7 @@ async function Setup() {
         <p className="mt-6 text-[15px]/6 text-muted-foreground">
           Not on npm yet.{" "}
           <a
-            href={GITHUB_URL}
+            href={env.NEXT_PUBLIC_GITHUB_URL}
             className="rounded-sm text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
           >
             Follow the first release on GitHub

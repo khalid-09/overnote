@@ -4,7 +4,7 @@ import { motion, stagger } from "motion/react";
 import Comment from "@/components/home/comment";
 import { buttonVariants } from "@/components/ui/button";
 import { useTour } from "@/hooks/use-tour";
-import { GITHUB_URL } from "@/lib/constants";
+import { env } from "@/env";
 import { cn } from "@/lib/utils";
 
 const THREADS = [
@@ -93,7 +93,7 @@ function Hero() {
             </a>
             <div className="relative">
               <a
-                href={GITHUB_URL}
+                href={env.NEXT_PUBLIC_GITHUB_URL}
                 className={buttonVariants({ variant: "secondary", size: "lg" })}
               >
                 View on GitHub

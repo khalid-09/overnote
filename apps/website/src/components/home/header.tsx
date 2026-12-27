@@ -4,7 +4,7 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import LogoMark from "@/components/home/logo-mark";
 import { Button } from "@/components/ui/button";
-import { GITHUB_URL } from "@/lib/constants";
+import { env } from "@/env";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -69,7 +69,7 @@ function Header({ className, sections = true, start, children }: HeaderProps) {
             ))}
             <li>
               <a
-                href={GITHUB_URL}
+                href={env.NEXT_PUBLIC_GITHUB_URL}
                 className="flex items-center rounded-full text-muted-foreground transition-colors duration-150 hover:text-foreground max-sm:size-9 max-sm:justify-center sm:px-3 sm:py-1.5"
               >
                 <svg
