@@ -19,6 +19,7 @@
     "test",
     "build",
     "scripts",
+    "package.json",
     "drizzle.config.ts",
     "tsdown.config.ts",
     "vitest.config.ts"

@@ -15,7 +15,7 @@ const nameOf = (url: string): string => {
 };
 
 /** Prints a reset link, and answers whether it could. */
-export const resetLink = async (
+export const printResetLink = async (
   email: string,
   url: string,
 ): Promise<boolean> => {
