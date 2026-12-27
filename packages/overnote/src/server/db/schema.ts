@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -83,6 +84,14 @@ export const verifications = overnoteSchema.table(
   },
   (table) => [index("verifications_identifier_index").on(table.identifier)],
 );
+
+/** How often each address tried to log in. Better Auth reads and writes it. */
+export const rateLimits = overnoteSchema.table("rate_limits", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
 
 /** Team invites that haven't been used yet. Joining deletes the row. */
 export const invites = overnoteSchema.table("invites", {
