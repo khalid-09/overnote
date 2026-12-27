@@ -1,10 +1,13 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 export class DatabaseUrlMissing extends Schema.TaggedError<DatabaseUrlMissing>()(
   "DatabaseUrlMissing",
-  {},
-) {
-  override get message(): string {
-    return "Overnote needs a database URL. Set DATABASE_URL.";
-  }
-}
+  {
+    // A field and not a getter, because Next.js assigns it when logging.
+    message: Schema.String.pipe(
+      Schema.withConstructorDefault(
+        Effect.succeed("Overnote needs a database URL. Set DATABASE_URL."),
+      ),
+    ),
+  },
+) {}

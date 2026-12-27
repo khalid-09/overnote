@@ -1,10 +1,15 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 export class SecretMissing extends Schema.TaggedError<SecretMissing>()(
   "SecretMissing",
-  {},
-) {
-  override get message(): string {
-    return "Overnote needs a secret of at least 32 characters. Set OVERNOTE_SECRET.";
-  }
-}
+  {
+    // A field and not a getter, because Next.js assigns it when logging.
+    message: Schema.String.pipe(
+      Schema.withConstructorDefault(
+        Effect.succeed(
+          "Overnote needs a secret of at least 32 characters. Set OVERNOTE_SECRET.",
+        ),
+      ),
+    ),
+  },
+) {}
