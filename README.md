@@ -5,33 +5,47 @@ Figma-style comments on your live website, installed into your own Next.js app.
 Press `C`, click anywhere on the page and leave a note. It stays pinned to that spot, and it's saved in your own Postgres database.
 
 > [!WARNING]
-> Overnote is in early development and not on npm yet. You can create the first admin and log in, but there are no screens for inviting anyone else yet.
+> Overnote is in early development and not on npm yet, so `npx overnote` doesn't work until the first release.
 
 ## Features
 
 - Comment on any element or blank space
 - Pins that overlap group into one, with a list and previous/next navigation
-- Edit and delete, with a message when saving fails
-- Only people who are logged in can see or write comments
+- Reply, edit and delete, with a message when saving fails
+- Resolve a comment to move it to the inbox, and reopen it from there
+- Invite people with a link. Clients comment from theirs without a password
+- Only people you've let in can see or write comments
 - Keyboard shortcuts: `C` to comment, `Esc` to go back
 - Runs in a shadow root, so its styles and your site's don't collide
 - Self-hosted: the API is a route in your app and the data stays in your database
 
-Planned: screens for invites, author names, replies and resolving.
+## Setup
 
-## Usage
+Overnote needs Next.js 16 or newer with the App Router, React 19 or newer, Node.js 22.18 or newer and a Postgres database.
 
-Overnote needs Next.js 16 or newer, React 19 or newer and a Postgres database.
+Run this in your app's folder:
+
+```sh
+npx overnote init
+```
+
+It asks for your Postgres database URL if `DATABASE_URL` isn't set, shows every change and asks before making any. Then it installs `overnote`, creates the config and the API route, adds the toolbar to your root layout and saves a random `OVERNOTE_SECRET` in `.env.local`.
+
+Running it again only adds what's missing. To skip the questions, set `DATABASE_URL` first and add `--yes`.
+
+### Set it up by hand
+
+Install `overnote`, then set `DATABASE_URL` and `OVERNOTE_SECRET` in `.env.local`. Make the secret with `openssl rand -base64 32`.
 
 Configure it once:
 
 ```ts
-// configs/overnote.config.ts
+// overnote.config.ts
 import { createOvernote, postgresAdapter } from "overnote";
 
 export const overnote = createOvernote({
   db: postgresAdapter({ url: process.env.DATABASE_URL! }),
-  // Signs login cookies. Make one with: openssl rand -base64 32
+  // Signs login cookies and client links, so changing it ends them all.
   secret: process.env.OVERNOTE_SECRET!,
 });
 ```
@@ -41,7 +55,7 @@ Add the API route:
 ```ts
 // app/api/overnote/[[...path]]/route.ts
 import { toNextJsHandler } from "overnote/next";
-import { overnote } from "@/configs/overnote.config";
+import { overnote } from "@/overnote.config";
 
 export const { GET, POST, PATCH, DELETE } = toNextJsHandler(overnote);
 ```
@@ -51,7 +65,7 @@ Render the toolbar in your root layout:
 ```tsx
 // app/layout.tsx
 import { OvernoteToolbar } from "overnote/next";
-import { overnote } from "@/configs/overnote.config";
+import { overnote } from "@/overnote.config";
 
 function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -89,7 +103,9 @@ It prints a link that works once, for 1 day. It uses `DATABASE_URL` from the env
 
 ### When it's on
 
-By default Overnote is on in development and on Vercel previews, and off everywhere else. When it's off, the API answers 404 and visitors download none of the toolbar. Pass `enabled` to `createOvernote` to override this.
+By default Overnote is on in development and on Vercel previews, and off everywhere else. When it's off, the API answers 404 and visitors download none of the toolbar.
+
+To use it on your live site, pass `enabled: true` to `createOvernote`, and set `DATABASE_URL` and a new `OVERNOTE_SECRET` there.
 
 ## Development
 
@@ -122,6 +138,7 @@ They use the database in `apps/demo/.env.local` and write to it, so point it at 
 | `packages/overnote` | The library                |
 | `packages/tsconfig` | Shared TypeScript configs  |
 | `apps/demo`         | A Next.js app that uses it |
+| `apps/website`      | Overnote's own website     |
 
 Built with [Effect](https://effect.website) and [Drizzle](https://orm.drizzle.team) on the server, and [Solid](https://www.solidjs.com) with Tailwind CSS in the widget.
 
