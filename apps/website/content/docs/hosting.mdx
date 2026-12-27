@@ -1,0 +1,57 @@
+---
+title: Hosting and databases
+description: What your server, proxy and database need.
+---
+
+## Your database
+
+Any Postgres database that takes a connection string works. Overnote opens its own connections with the `url` you give it.
+
+The database user needs permission to create schemas and tables, because Overnote creates and updates its own. That happens on the first request after you deploy, so there’s no migration to run.
+
+If several servers start at once, they take turns, and only the first one does the work. If an update fails, nothing is half done and the next request tries again. This also works through a connection pooler, such as Neon’s.
+
+## Your hosting
+
+The API route needs Node.js 22.18 or newer. Leave it on the Node.js runtime, which is the default in Next.js.
+
+Overnote has to be at the root of the domain, at `/api/overnote`. The Next.js `basePath` option isn’t supported yet.
+
+## If you run your own server
+
+Put your app behind a proxy that sets the visitor’s real address, and don’t let people reach the app around it. Hosts like Vercel do this for you.
+
+It matters because of the login limit. Each visitor gets 3 login tries every 10 seconds, and Overnote tells visitors apart by the address the proxy passes along in `X-Forwarded-For`. Without a proxy, anyone can send a made-up address and get more tries.
+
+With nginx, replace the header instead of adding to it:
+
+```nginx title="nginx.conf"
+location / {
+  proxy_pass http://127.0.0.1:3000;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header X-Forwarded-For $remote_addr;
+}
+```
+
+The `Host` line matters too. Overnote only accepts logins from your own site, and it compares the address in the browser with the host it receives.
+
+The tries are counted in your database, so the limit is the same for one server or ten.
+
+## If your app has a proxy.ts
+
+If it sends logged-out visitors to a login page, let `/api/overnote` through. Overnote checks who’s allowed by itself.
+
+```ts title="proxy.ts"
+export const config = {
+  matcher: ["/((?!api/overnote|_next/static|_next/image|favicon.ico).*)"],
+};
+```
+
+## Content Security Policy
+
+If your site sends a Content Security Policy, a header that limits what a page may load, the toolbar needs little:
+
+- **Scripts** come from your own site, with the rest of your app’s code.
+- **Requests** go to `/api/overnote` on your own site, so `connect-src 'self'` covers them.
+- **Styles** need nothing extra, apart from one small `<style>` element for the comment pointer. A strict `style-src` blocks it. Commenting still works, with the normal mouse pointer.

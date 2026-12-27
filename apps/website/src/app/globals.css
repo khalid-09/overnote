@@ -95,6 +95,9 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: light-dark(rgb(10 10 10 / 0.2), rgb(255 255 255 / 0.22))
+      transparent;
   }
 
   :focus-visible {
@@ -162,4 +165,74 @@
   .code .line {
     @apply inline-block ease-out-strong fill-mode-both fade-in slide-in-from-bottom-1.5 motion-safe:animate-in motion-safe:duration-450;
   }
+
+  .docs-text {
+    @apply text-base/6.5 text-foreground/80 md:text-[17px]/7;
+
+    > * + * {
+      @apply mt-5;
+    }
+
+    h2 {
+      @apply mt-12 scroll-mt-20 text-[22px]/7 font-medium tracking-[-0.015em] text-foreground md:mt-16 md:text-[26px]/8 md:tracking-[-0.02em];
+    }
+
+    h3 {
+      @apply mt-8 scroll-mt-20 text-[17px]/6.5 font-medium text-foreground md:mt-10 md:text-xl/7 md:tracking-[-0.01em];
+    }
+
+    .docs-steps {
+      counter-reset: step;
+    }
+
+    .docs-steps h3 {
+      @apply relative text-[17px]/7 md:text-xl/7;
+      counter-increment: step;
+    }
+
+    .docs-steps h3::before {
+      @apply absolute -left-10.75 flex size-7 items-center justify-center rounded-full bg-secondary font-sans text-xs tracking-normal ring-4 ring-background md:-left-12.75;
+      content: counter(step);
+    }
+
+    :is(ul, ol) {
+      @apply space-y-2 ps-5 marker:text-muted-foreground;
+    }
+
+    ul {
+      @apply list-disc;
+    }
+
+    ol {
+      @apply list-decimal;
+    }
+
+    strong {
+      @apply font-medium text-foreground;
+    }
+
+    :is(p, li, td, th, h3) code {
+      @apply rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[0.85em] wrap-anywhere text-foreground;
+    }
+
+    td code {
+      @apply whitespace-nowrap;
+    }
+
+    :is(p, li, td) kbd {
+      @apply rounded-md border border-b-2 bg-background px-1.5 py-0.5 font-sans text-[0.8em] font-medium whitespace-nowrap dark:bg-card;
+    }
+
+    :is(th, td) {
+      @apply border-b py-3 pe-4 align-top;
+    }
+
+    th {
+      @apply font-medium text-foreground;
+    }
+  }
+}
+
+::highlight(fd-search) {
+  color: var(--ring);
 }

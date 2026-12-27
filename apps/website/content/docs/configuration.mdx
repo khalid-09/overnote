@@ -1,0 +1,90 @@
+---
+title: Configuration
+description: Every function, option and environment variable.
+---
+
+## createOvernote
+
+Sets up Overnote. Pass what it returns to the route handler and the toolbar.
+
+```ts title="overnote.config.ts"
+import { createOvernote, postgresAdapter } from "overnote";
+
+export const overnote = createOvernote({
+  db: postgresAdapter({ url: process.env.DATABASE_URL! }),
+  secret: process.env.OVERNOTE_SECRET!,
+});
+```
+
+| Option    | Type              | What it does                                                                   |
+| --------- | ----------------- | ------------------------------------------------------------------------------ |
+| `db`      | `PostgresAdapter` | Where comments and people are saved. Required.                                 |
+| `secret`  | `string`          | Signs logins and client links. At least 32 characters. Required.               |
+| `enabled` | `boolean`         | Turns Overnote on or off. On in development and on Vercel previews by default. |
+
+<Callout>
+  Changing the secret logs everyone out and ends every client link. Client links
+  can be copied again from **People** afterwards.
+</Callout>
+
+## postgresAdapter
+
+Connects to Postgres.
+
+| Option | Type     | What it does                              |
+| ------ | -------- | ----------------------------------------- |
+| `url`  | `string` | The Postgres connection string. Required. |
+
+## toNextJsHandler
+
+Serves the API from a Next.js route. The file has to be at this path:
+
+```ts title="app/api/overnote/[[...path]]/route.ts"
+import { toNextJsHandler } from "overnote/next";
+import { overnote } from "@/overnote.config";
+
+export const { GET, POST, PATCH, DELETE } = toNextJsHandler(overnote);
+```
+
+When Overnote is off, every request gets a 404.
+
+## OvernoteToolbar
+
+Shows the toolbar. Render it in a Server Component, usually your root layout. When Overnote is off it renders nothing.
+
+```tsx title="app/layout.tsx"
+<OvernoteToolbar overnote={overnote} />
+```
+
+| Prop       | Type       | What it does                              |
+| ---------- | ---------- | ----------------------------------------- |
+| `overnote` | `Overnote` | What `createOvernote` returned. Required. |
+
+To leave it off some pages, render it in the layouts of the pages that should have it, instead of the root layout.
+
+## Environment variables
+
+Your config file reads these, so you can rename them there. The [commands](/docs/commands) always use `DATABASE_URL`.
+
+| Variable          | What it is                                |
+| ----------------- | ----------------------------------------- |
+| `DATABASE_URL`    | Your Postgres connection string           |
+| `OVERNOTE_SECRET` | A random secret of at least 32 characters |
+
+Overnote also reads `NODE_ENV` and `VERCEL_ENV` to decide whether it’s on. Next.js and Vercel set those.
+
+## Limits
+
+| What                   | Limit                         |
+| ---------------------- | ----------------------------- |
+| Comment or reply       | 5,000 characters              |
+| Name                   | 100 characters                |
+| Password               | 15 to 128 characters          |
+| Login tries            | 3 every 10 seconds, a visitor |
+| Login                  | 7 days, renewed on each visit |
+| Team invite            | 7 days, one use               |
+| Password reset link    | 1 day, one use                |
+| Client link            | Doesn’t expire                |
+| Client’s browser login | 365 days                      |
+
+These can’t be changed yet.

@@ -1,0 +1,46 @@
+---
+title: Command line
+description: The commands that set up Overnote and get you back in.
+---
+
+Run these in the folder with your app’s `package.json`.
+
+## overnote init
+
+Sets up Overnote in the Next.js app in the current folder.
+
+```npm
+npx overnote init
+```
+
+| Flag          | What it does                                                                |
+| ------------- | --------------------------------------------------------------------------- |
+| `--yes`, `-y` | Makes the changes without asking. Set `DATABASE_URL` in `.env.local` first. |
+
+It lists its changes in four kinds: `Run` is the install command, `Create` is a new file, `Add to` puts lines at the end of a file and `Edit` changes one. Your root layout is the only file it edits.
+
+### What it says when it stops
+
+| Message                                  | What to do                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| There’s no Next.js app here              | Go to the folder with your app’s `package.json`. In a monorepo that’s the app’s own. |
+| This asks questions                      | Run it in a terminal, or add `--yes`.                                                |
+| Set `DATABASE_URL` in `.env.local` first | `--yes` can’t ask for it, so add it yourself.                                        |
+| Overnote couldn’t be installed           | Read your package manager’s error below it. No files were written.                   |
+| A file was edited in the meantime        | Run it again. It reads your files from the start.                                    |
+
+## overnote reset-link
+
+Prints a link that lets someone on the team choose a new password. It works once, for 1 day.
+
+```npm
+npx overnote reset-link you@example.com
+```
+
+It prints the end of an address, which starts with `#overnote=reset-`. Add it to your site’s address and open it.
+
+<Callout>
+  The command looks for `DATABASE_URL` in the environment, then in `.env.local`,
+  then in `.env`. Check that it points to the right database first. The output
+  names the one it used.
+</Callout>

@@ -1,0 +1,48 @@
+---
+title: Questions
+description: Short answers about what Overnote does and doesn’t do.
+---
+
+## Does it slow down my site?
+
+Where it’s off, visitors download nothing. Where it’s on, the toolbar loads after your page is ready, and visitors do download its code even though they don’t see it.
+
+## Can visitors leave comments?
+
+Only people you’ve let in can. There’s no public form, and nobody can sign up by themselves.
+
+## Do comments show up live?
+
+No. They load when you start commenting, come back to the tab or go to another page. See [When comments load](/docs/how-it-works#when-comments-load).
+
+## Does it send emails or notifications?
+
+No. You send the links yourself, and people see new comments when they open the site.
+
+## Can clients see what my team writes?
+
+Yes. Everyone who’s let in sees every comment and reply.
+
+## Can I comment on a password-protected site?
+
+Yes. Overnote uses its own accounts, next to whatever your app uses. The person needs a way past your site’s own login first, and `/api/overnote` has to [get through your proxy](/docs/hosting#if-your-app-has-a-proxyts).
+
+## Does it work with the Pages Router, Remix or plain React?
+
+Not yet. Only the Next.js App Router is supported.
+
+## Can I use MySQL or SQLite?
+
+No. It needs Postgres.
+
+## Can I change how the toolbar looks?
+
+Not yet. It has one dark design, and your own CSS doesn’t reach it.
+
+## Can I use two apps with one database?
+
+Yes, but they share people, and comments with the same path. `/pricing` in one app shows the comments of `/pricing` in the other. For separate comments, use separate databases.
+
+## What does it cost?
+
+Nothing. It’s open source under the [MIT license](https://github.com/khalid-09/overnote/blob/main/LICENSE). You pay for your own hosting and database.

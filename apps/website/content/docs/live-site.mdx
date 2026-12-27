@@ -1,0 +1,96 @@
+---
+title: Going live
+description: Use Overnote on previews and on the site your visitors see.
+---
+
+## Where it’s on
+
+Overnote decides from two things: where your app runs, and the `enabled` option.
+
+<SwitchDemo />
+
+Without the option, it’s on in development and on Vercel previews, and off everywhere else.
+
+## Use it on Vercel previews
+
+Previews need `DATABASE_URL` and `OVERNOTE_SECRET` too. Add both for the **Preview** environment in your project’s settings, then deploy again.
+
+## Turn it on for your live site
+
+<Steps>
+
+### Set enabled to true
+
+```ts title="overnote.config.ts"
+export const overnote = createOvernote({
+  db: postgresAdapter({ url: process.env.DATABASE_URL! }),
+  secret: process.env.OVERNOTE_SECRET!,
+  enabled: true,
+});
+```
+
+### Add the variables where your site is hosted
+
+Set `DATABASE_URL` and a new `OVERNOTE_SECRET`. Don’t reuse the secret from your computer.
+
+### Deploy
+
+Then [create the first admin](#create-the-first-admin).
+
+</Steps>
+
+From then on visitors download the toolbar’s code, but they don’t see a toolbar or any comments unless you’ve let them in.
+
+If you run your own server, read [Hosting and databases](/docs/hosting) before you do this.
+
+### Previews on another host
+
+Overnote only recognizes Vercel previews by itself. On another host, set `enabled` from a variable of your own:
+
+```ts title="overnote.config.ts"
+enabled: process.env.OVERNOTE_ENABLED === "true",
+```
+
+Next.js builds static pages ahead of time, with the value from the build. Set the variable when you build as well, and build again after changing it. A plain value like this replaces the default, so set it in development too.
+
+## Create the first admin
+
+A deployed site doesn’t show the setup form, so a stranger can’t claim it.
+
+<Steps>
+
+### Open your site once
+
+Overnote checks for accounts and finds none.
+
+### Find the line in the server log
+
+```txt title="Server log"
+Overnote: to create the first admin, open your site with #overnote=setup-… at the end of the address.
+```
+
+### Open that address
+
+Add the `#overnote=setup-…` part to the end of your site’s address and open it.
+
+</Steps>
+
+The line only appears while there are no accounts. If your live site uses the same database as development, your account already works there.
+
+## Log in on your live site
+
+The **Log In** button only shows in browsers that have logged in before, so visitors never see it. Anywhere else, add `#overnote` to the address:
+
+```txt title="Address"
+https://example.com/#overnote
+```
+
+Clients don’t need this. They use [their own link](/docs/clients).
+
+## One database or two
+
+Previews and your live site can use the same database. Then they share people and comments, and a comment on a preview also shows on the live site if the path is the same.
+
+Client links depend on `OVERNOTE_SECRET`. A link made on one site only works on another when both the database and the secret match.
+
+Use separate databases to keep them apart.

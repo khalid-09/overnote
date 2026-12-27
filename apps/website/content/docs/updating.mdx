@@ -1,0 +1,53 @@
+---
+title: Updating and removing
+description: Move to a new version, or take Overnote out again.
+---
+
+## Update
+
+```npm
+npm install overnote@latest
+```
+
+Then deploy. If the new version needs different tables, Overnote changes them on the first request, so there’s no command to run.
+
+Until version 1.0, a minor version such as 0.2.0 can change how something works. Read the [release notes](https://github.com/khalid-09/overnote/releases) before you update.
+
+<Callout>
+  Table updates only go forward. Before you try a new version on your live site,
+  make a [backup](/docs/data#backups-and-exports), or try it on a preview with
+  its own database.
+</Callout>
+
+## Turn it off for a while
+
+Set `enabled: false` and deploy. The toolbar is gone, the API answers 404, and every comment is still in your database for when you turn it back on.
+
+## Uninstall
+
+<Steps>
+
+### Take the toolbar out
+
+Remove `<OvernoteToolbar />` and its imports from your layout.
+
+### Delete the files
+
+Delete `app/api/overnote` and `overnote.config.ts`.
+
+### Uninstall the package
+
+```npm
+npm uninstall overnote
+```
+
+Then remove `OVERNOTE_SECRET` from your environment.
+
+</Steps>
+
+The comments stay in your database until you delete them. This removes everything Overnote saved, and it can’t be undone:
+
+```sql title="Postgres"
+drop schema overnote cascade;
+drop table drizzle.__overnote_migrations;
+```

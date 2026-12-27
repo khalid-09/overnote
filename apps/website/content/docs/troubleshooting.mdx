@@ -1,0 +1,82 @@
+---
+title: Troubleshooting
+description: What to check when something doesn’t work.
+---
+
+## The toolbar doesn’t show
+
+- **In development**, check that `<OvernoteToolbar />` is in your root layout, and look for errors in the browser console and the server log.
+- **On a deployed site**, check that Overnote is [turned on there](/docs/live-site#turn-it-on-for-your-live-site).
+- **It’s on, but there’s no Log In button.** Deployed sites hide it from strangers. Add `#overnote` to the address.
+
+## Setup
+
+### “Overnote needs a database URL”
+
+`DATABASE_URL` is empty. Set it in `.env.local` or where your site is hosted, then restart or deploy again.
+
+### “Overnote needs a secret of at least 32 characters”
+
+`OVERNOTE_SECRET` is missing or too short. Make one with `openssl rand -base64 32`.
+
+### There’s no setup link in the server log
+
+Open your site once first, because the line is written when the toolbar checks for accounts. It isn’t written if someone already has an account, or if the site uses a database that was set up before.
+
+It’s written once each time the server starts, so it may be further back in the log.
+
+## The API
+
+### It answers 404
+
+Overnote is off, or the route is in the wrong place. The file has to be `app/api/overnote/[[...path]]/route.ts`.
+
+### It’s blocked or redirected
+
+Your app’s `proxy.ts` probably sends logged-out visitors somewhere else. [Let `/api/overnote` through](/docs/hosting#if-your-app-has-a-proxyts).
+
+### It answers 500
+
+Look in the server log for a line that starts with `Overnote:` and ends with “failed”. The error under it says why. It’s often the database: a wrong address, or a user that can’t create tables.
+
+### The app uses a basePath
+
+The toolbar always calls `/api/overnote` at the root of the domain, so it doesn’t work with the Next.js `basePath` option yet.
+
+## Logging in
+
+### “Too many tries”
+
+There’s a limit of 3 tries every 10 seconds. Wait a moment, then try again. If this happens to people who only tried once, your proxy may be giving everyone the same address. See [If you run your own server](/docs/hosting#if-you-run-your-own-server).
+
+### “This link doesn’t work anymore”
+
+It was used, turned off or has expired. Team invites work once, for 7 days, and reset links once, for 1 day. An admin can make a new one in **People**.
+
+A client link also stops working on a site with a different database or `OVERNOTE_SECRET`.
+
+### Everyone was logged out
+
+`OVERNOTE_SECRET` changed. Your team can log in again. For clients, copy their links from **People** and send them again.
+
+## Comments
+
+### A pin disappeared
+
+The element it was on isn’t on the page anymore, or the comment was resolved. Either way it’s in [the inbox](/docs/resolving#the-inbox).
+
+### “Can’t comment here”
+
+Overnote couldn’t find a reliable way to point at that element. Click something near it.
+
+### A new comment isn’t there yet
+
+Comments don’t arrive live. Switch to another tab and back, or stop and start commenting.
+
+### I can’t reply to a comment
+
+It’s resolved. Reopen it first.
+
+## Something else
+
+[Open an issue on GitHub](https://github.com/khalid-09/overnote/issues) with your Next.js version and any error from the browser console or the server log.

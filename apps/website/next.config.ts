@@ -1,3 +1,4 @@
+import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -8,6 +9,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  rewrites: async () => [
+    { source: "/docs.md", destination: "/llms.mdx/docs.md" },
+    { source: "/docs/:path*.md", destination: "/llms.mdx/docs/:path*.md" },
+  ],
 };
 
-export default nextConfig;
+const withMDX = createMDX();
+
+export default withMDX(nextConfig);

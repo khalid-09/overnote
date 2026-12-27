@@ -1,0 +1,75 @@
+---
+title: People
+description: Invite your team, choose what they can do and help them back in.
+---
+
+Nobody can read or write comments until you let them in. There are three kinds of people:
+
+- **Admins** log in with a password. They can also invite and remove people.
+- **Members** log in with a password. They’re the rest of your team.
+- **Clients** open a link and don’t need a password. The toolbar calls them **reviewers**.
+
+## Who can do what
+
+<RightsDemo />
+
+|                   | Admin     | Member    | Client    |
+| ----------------- | --------- | --------- | --------- |
+| Comment and reply | Yes       | Yes       | Yes       |
+| Edit              | Their own | Their own | Their own |
+| Resolve           | Anyone’s  | Anyone’s  | Their own |
+| Delete            | Anyone’s  | Their own | Their own |
+| Invite and remove | Yes       | No        | No        |
+
+## Invite someone to your team
+
+You need to be an admin.
+
+<Steps>
+
+### Open People
+
+Click your picture in the toolbar, then **People**, then **Invite**.
+
+### Say who it is
+
+Enter their name. Under **Joins As**, choose **Member** or **Admin**.
+
+### Send them the link
+
+Click **Create Link**, copy it and send it yourself. Overnote doesn’t send emails.
+
+</Steps>
+
+They open the link, enter their email and choose a password. The link works once, for 7 days.
+
+<Callout>
+  A team invite is shown only once, so copy it before you close the card. If you
+  lose it, cancel the invite and make another.
+</Callout>
+
+The link opens the page you were on when you made it. To send someone straight to the pricing page, make it there.
+
+For someone outside your team, choose **Reviewer** instead. See [Sharing with a client](/docs/clients).
+
+## Remove someone
+
+In **People**, open the menu next to their name and click **Remove**. They’re logged out everywhere. What they wrote stays, with their name on it.
+
+Invites they made that nobody has used stop working. If they were an admin, they may also have saved client links, so [replace those](/docs/clients#replace-or-turn-off-a-link) if you need to.
+
+## Forgotten passwords
+
+An admin can make a reset link. Open **People**, then the menu next to the person, then **Reset Link**. It works once, for 1 day. Using it logs that person out everywhere else.
+
+If the only admin is locked out, run this in your app’s folder:
+
+```npm
+npx overnote reset-link you@example.com
+```
+
+It prints the end of an address to open on your site, and names the database it used. [More about the command](/docs/commands#overnote-reset-link).
+
+## How long a login lasts
+
+A login lasts 7 days and starts over each time they come back. People who use Overnote every week stay logged in.
