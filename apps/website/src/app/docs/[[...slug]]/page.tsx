@@ -25,7 +25,10 @@ export const generateMetadata = async ({
   return {
     title,
     description,
-    alternates: { types: { "text/markdown": `${page.url}.md` } },
+    alternates: {
+      canonical: page.url,
+      types: { "text/markdown": `${page.url}.md` },
+    },
   };
 };
 
