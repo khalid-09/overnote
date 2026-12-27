@@ -1,4 +1,6 @@
 {
+  "title": "Overnote",
+  "description": "Figma-style comments on your live website, installed into your own Next.js app.",
   "pages": [
     "---Get started---",
     "index",
