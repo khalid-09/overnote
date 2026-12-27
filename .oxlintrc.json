@@ -76,7 +76,7 @@
           {
             "cwd": "apps/website",
             "entryPoint": "src/app/globals.css",
-            "ignore": ["^dark$", "^code$"]
+            "ignore": ["^dark$", "^code$", "^docs-(text|steps)$"]
           }
         ],
         "better-tailwindcss/no-conflicting-classes": [
