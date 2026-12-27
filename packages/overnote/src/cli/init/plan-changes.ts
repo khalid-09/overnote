@@ -1,17 +1,21 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { addToolbar } from "./add-toolbar";
 import { configImport } from "./import-path";
 import { planEnv } from "./plan-env";
 import type { NextApp } from "./read-app";
 
 export type Change = {
-  /** "Add to" puts the content at the end of a file that exists. */
-  action: "Create" | "Add to";
   /** Path from the app's root. */
   path: string;
+  /** The whole file, or only the new end of it for "Add to". */
   content: string;
   detail?: string;
-};
+} & (
+  | { action: "Create" | "Add to" }
+  /** `before` is what the file held when the change was worked out. */
+  | { action: "Edit"; before: string }
+);
 
 const planConfig = ({ root, config, typescript }: NextApp): Change[] => {
   if (existsSync(join(root, config))) return [];
@@ -53,9 +57,29 @@ export const { GET, POST, PATCH, DELETE } = toNextJsHandler(overnote);
   ];
 };
 
+const planLayout = (app: NextApp): Change[] => {
+  const { root, layout } = app;
+  if (!layout) return [];
+
+  const before = readFileSync(join(root, layout), "utf8");
+  const content = addToolbar(before, configImport(app, layout));
+  if (!content) return [];
+
+  return [
+    {
+      action: "Edit",
+      path: layout,
+      detail: "show the toolbar",
+      before,
+      content,
+    },
+  ];
+};
+
 /** Lists what the app still needs, so running it again only adds what's missing. */
 export const planChanges = (app: NextApp): Change[] => [
   ...planConfig(app),
   ...planRoute(app),
+  ...planLayout(app),
   ...planEnv(app.root),
 ];

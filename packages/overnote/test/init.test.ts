@@ -51,6 +51,9 @@ const apply = async () => {
   await applyChanges(root, planChanges(await readApp(root)));
 };
 
+const LAYOUT =
+  "export default ({ children }) => <html><body>{children}</body></html>;";
+
 const steps = async () => nextSteps(await readApp(root)).join("\n");
 
 it("creates what a new app needs", async () => {
@@ -163,6 +166,28 @@ it("never replaces a file that appears after the preview", async () => {
 
   await expect(applyChanges(root, changes)).rejects.toThrow("EEXIST");
   expect(read("overnote.config.ts")).toBe("mine");
+});
+
+it("shows the toolbar in the layout", async () => {
+  writeApp();
+  write({ "app/layout.tsx": LAYOUT });
+
+  expect(await plan()).toContain("Edit app/layout.tsx show the toolbar");
+  await apply();
+  expect(read("app/layout.tsx")).toContain('from "../overnote.config"');
+  expect(await steps()).not.toContain("Show the toolbar");
+  expect(await plan()).toEqual([]);
+});
+
+it("changes nothing if the layout is edited after the preview", async () => {
+  writeApp();
+  write({ "app/layout.tsx": LAYOUT });
+  const changes = planChanges(await readApp(root));
+  write({ "app/layout.tsx": "mine" });
+
+  await expect(applyChanges(root, changes)).rejects.toThrow("Run this again");
+  expect(read("app/layout.tsx")).toBe("mine");
+  expect(existsSync(join(root, "overnote.config.ts"))).toBe(false);
 });
 
 it("lists only the steps that are left", async () => {

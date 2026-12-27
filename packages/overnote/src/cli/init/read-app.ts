@@ -22,9 +22,9 @@ export type NextApp = {
   layout: string | null;
 };
 
-/** Overnote can't be set up here. The message says what to do about it. */
-export class UnsupportedApp extends Error {
-  override name = "UnsupportedApp";
+/** Setting up can't go on. The message says what to do about it. */
+export class SetupError extends Error {
+  override name = "SetupError";
 }
 
 const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
@@ -55,14 +55,14 @@ const requireVersion = (
 ): string => {
   const file = findInstalled(root, name);
   if (!file) {
-    throw new UnsupportedApp(
+    throw new SetupError(
       `Couldn't find ${name} in node_modules. Install your app's packages, then try again.`,
     );
   }
 
   const { version } = readJson(file);
   if (Number.parseInt(version, 10) < minimum) {
-    throw new UnsupportedApp(
+    throw new SetupError(
       `Overnote needs ${name} ${minimum} or newer, and this app has ${version}.`,
     );
   }
@@ -73,7 +73,7 @@ const requireVersion = (
 const findBase = (root: string): NextApp["base"] => {
   if (existsSync(join(root, "app"))) return "";
   if (existsSync(join(root, "src/app"))) return "src/";
-  throw new UnsupportedApp(
+  throw new SetupError(
     "Overnote needs the App Router, and this app has no app folder.",
   );
 };
@@ -93,11 +93,11 @@ const findLayout = (root: string, base: NextApp["base"]): string | null =>
     .map((extension) => `${base}app/layout.${extension}`)
     .find((file) => existsSync(join(root, file))) ?? null;
 
-/** Reads the Next.js app in a folder, or throws `UnsupportedApp`. */
+/** Reads the Next.js app in a folder, or throws `SetupError`. */
 export const readApp = async (root: string): Promise<NextApp> => {
   const dependencies = readDependencies(root);
   if (!dependencies["next"]) {
-    throw new UnsupportedApp(
+    throw new SetupError(
       "There's no Next.js app here. Run this in the folder with your app's package.json.",
     );
   }

@@ -12,10 +12,10 @@ import { Command } from "commander";
 import { applyChanges } from "../init/apply-changes";
 import { nextSteps } from "../init/next-steps";
 import { planChanges, type Change } from "../init/plan-changes";
-import { readApp, UnsupportedApp, type NextApp } from "../init/read-app";
+import { readApp, SetupError, type NextApp } from "../init/read-app";
 
 const describe = ({ action, path, detail }: Change): string =>
-  `${action}  ${path}${detail ? ` (${detail})` : ""}`;
+  `${action.padEnd(6)}  ${path}${detail ? ` (${detail})` : ""}`;
 
 // Exits with 1 only when git is there and would commit the file.
 const wouldBeCommitted = (root: string, path: string): boolean =>
@@ -84,7 +84,7 @@ export const init = new Command("init")
     try {
       await setUp(process.cwd());
     } catch (error) {
-      if (!(error instanceof UnsupportedApp)) throw error;
+      if (!(error instanceof SetupError)) throw error;
       cancel(error.message);
       process.exitCode = 1;
     }
