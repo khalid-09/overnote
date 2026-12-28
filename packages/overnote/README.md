@@ -6,7 +6,7 @@ Press `C`, click anywhere on the page and leave a note. It stays pinned to that 
 
 ## Setup
 
-Overnote needs Next.js 16 or newer with the App Router, React 19 or newer, Node.js 22.18 or newer and a Postgres database.
+Overnote needs Next.js 15 or newer with the App Router, React 18.2 or newer, Node.js 22.12 or newer and a Postgres database.
 
 Run this in your app's folder:
 
