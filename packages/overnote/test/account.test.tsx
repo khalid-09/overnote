@@ -6,6 +6,7 @@ import { UserId } from "../src/domain/person";
 import { ReviewerId } from "../src/domain/reviewer";
 import OvernoteWidget from "../src/widget/components/overnote-widget";
 import { sessionApi } from "../src/widget/lib/api/session-api";
+import { hasLoggedIn, isKnownBrowser } from "../src/widget/lib/login-memory";
 
 vi.mock("../src/widget/lib/api/session-api", () => ({
   sessionApi: {
@@ -117,6 +118,18 @@ afterEach(() => {
   vi.resetAllMocks();
   document.body.innerHTML = "";
   history.replaceState(null, "", "/");
+});
+
+it("remembers a reviewer's browser until their link stops working", async () => {
+  api.current.mockResolvedValue(reviewer);
+  await open();
+  expect(isKnownBrowser()).toBe(true);
+  expect(hasLoggedIn()).toBe(false);
+
+  dispose();
+  api.current.mockResolvedValue(null);
+  await open();
+  expect(isKnownBrowser()).toBe(false);
 });
 
 it("shows strangers nothing", async () => {
