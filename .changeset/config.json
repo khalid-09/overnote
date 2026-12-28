@@ -4,6 +4,7 @@
   "commit": false,
   "format": "oxfmt",
   "access": "public",
+  "stagedPublishing": true,
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": []
