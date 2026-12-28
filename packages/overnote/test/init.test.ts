@@ -302,6 +302,14 @@ it("accepts the oldest Next.js and React it supports", async () => {
   expect([app.nextVersion, app.reactVersion]).toEqual(["15.0.0", "18.2.0"]);
 });
 
+it("says what to do about Yarn Plug'n'Play", async () => {
+  writeApp();
+  write({ "app/layout.tsx": "", ".pnp.cjs": "" });
+  rmSync(join(root, "node_modules"), { recursive: true });
+
+  await expect(readApp(root)).rejects.toThrow("nodeLinker: node-modules");
+});
+
 it("stops when the app's packages aren't installed", async () => {
   writeApp();
   write({ "app/layout.tsx": "" });
