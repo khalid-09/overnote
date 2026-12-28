@@ -34,6 +34,7 @@ That’s also why pins work across screen sizes: on a phone the button is somewh
 - **Your HTML stays the same.** The toolbar loads after the page is ready, so it isn’t in what your server renders.
 - **Styles don’t mix.** The toolbar runs in a shadow root, a part of the page with its own separate styles. Your CSS doesn’t change the toolbar, and the toolbar’s CSS doesn’t change your site. The one exception is the mouse pointer, which changes while someone is commenting.
 - **Clicks don’t leak.** Presses on the toolbar don’t reach your page’s own click handlers.
+- **Strangers don’t load it.** The toolbar’s code only downloads in browsers that have logged in or used a client link before, or that open an `#overnote` link. In development it always loads.
 - **Off means off.** Where Overnote is off, visitors download none of the toolbar.
 
 ## When comments load
