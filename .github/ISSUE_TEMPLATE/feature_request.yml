@@ -1,0 +1,13 @@
+name: Feature request
+description: Suggest something Overnote should do
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What are you trying to do?
+      description: The problem, before any particular solution.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What would help?
