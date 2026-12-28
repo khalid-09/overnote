@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import type { Agent } from "package-manager-detector";
 import { detect, getUserAgent } from "package-manager-detector/detect";
 
-const MINIMUM_NEXT = 16;
-const MINIMUM_REACT = 19;
+const MINIMUM_NEXT = 15;
+const MINIMUM_REACT = 18;
 
 export type NextApp = {
   root: string;

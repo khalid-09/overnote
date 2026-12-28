@@ -270,17 +270,17 @@ it("stops when there's no app folder", async () => {
 });
 
 it("stops when Next.js is too old", async () => {
-  writeApp({ next: "15.4.0" });
+  writeApp({ next: "14.2.35" });
   write({ "app/layout.tsx": "" });
 
-  await expect(readApp(root)).rejects.toThrow("needs next 16 or newer");
+  await expect(readApp(root)).rejects.toThrow("needs next 15 or newer");
 });
 
 it("stops when React is too old", async () => {
-  writeApp({ react: "18.3.1" });
+  writeApp({ react: "17.0.2" });
   write({ "app/layout.tsx": "" });
 
-  await expect(readApp(root)).rejects.toThrow("needs react 19 or newer");
+  await expect(readApp(root)).rejects.toThrow("needs react 18 or newer");
 });
 
 it("finds packages installed in a folder above the app", async () => {
@@ -292,6 +292,14 @@ it("finds packages installed in a folder above the app", async () => {
 
   const app = await readApp(join(root, "apps/web"));
   expect(app.nextVersion).toBe("16.5.3");
+});
+
+it("accepts the oldest Next.js and React it supports", async () => {
+  writeApp({ next: "15.0.0", react: "18.2.0" });
+  write({ "app/layout.tsx": "" });
+
+  const app = await readApp(root);
+  expect([app.nextVersion, app.reactVersion]).toEqual(["15.0.0", "18.2.0"]);
 });
 
 it("stops when the app's packages aren't installed", async () => {
