@@ -4,7 +4,8 @@ import { omit, type ComponentProps } from "solid-js";
 import { cn } from "../../lib/utils";
 
 const textareaVariants = cva(
-  "max-h-40 cursor-text resize-none text-[13px]/5 text-popover-foreground outline-hidden placeholder:text-placeholder",
+  // Safari on phones zooms the page into a field with text under 16px.
+  "max-h-40 cursor-text resize-none text-[13px]/5 text-popover-foreground outline-hidden placeholder:text-placeholder pointer-coarse:text-base/5",
   {
     variants: {
       variant: {
