@@ -283,6 +283,17 @@ it("stops when React is too old", async () => {
   await expect(readApp(root)).rejects.toThrow("needs react 19 or newer");
 });
 
+it("finds packages installed in a folder above the app", async () => {
+  writeApp();
+  write({
+    "apps/web/package.json": JSON.stringify({ dependencies: { next: "16" } }),
+    "apps/web/app/layout.tsx": "",
+  });
+
+  const app = await readApp(join(root, "apps/web"));
+  expect(app.nextVersion).toBe("16.5.3");
+});
+
 it("stops when the app's packages aren't installed", async () => {
   writeApp();
   write({ "app/layout.tsx": "" });
