@@ -24,7 +24,7 @@ const data = [
   {
     question: "Does it work without Next.js?",
     answer:
-      "Not yet. It needs Next.js 16 or newer, React 19 or newer and a Postgres database.",
+      "Not yet. It needs Next.js 15 or newer, React 18.2 or newer and a Postgres database.",
   },
   {
     question: "What does it cost?",
