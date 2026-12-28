@@ -42,3 +42,47 @@ jobs:
       - run: pnpm build
       - run: pnpm lint
       - run: pnpm --filter overnote test
+
+  # The oldest Node.js, Next.js and React the package says it supports.
+  oldest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+      - run: pnpm --filter overnote build
+      - run: pnpm --filter overnote pack --out "$RUNNER_TEMP/overnote.tgz"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.12.0
+      - run: bash .github/scripts/try-in-new-app.sh "$RUNNER_TEMP/overnote.tgz" 15 18.2.0
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+      - run: pnpm --filter overnote build
+      # Without the tests that need Postgres, which Mac runners don't have.
+      - run: pnpm --filter overnote exec vitest run --project widget
+      - run: pnpm --filter overnote exec vitest run --project node test/init.test.ts test/add-toolbar.test.ts
