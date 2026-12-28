@@ -1,11 +1,15 @@
 # Overnote
 
+[![npm](https://img.shields.io/npm/v/overnote)](https://www.npmjs.com/package/overnote) [![CI](https://github.com/khalid-09/overnote/actions/workflows/ci.yml/badge.svg)](https://github.com/khalid-09/overnote/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+[Website](https://overnote.khalidansari.me) · [Documentation](https://overnote.khalidansari.me/docs)
+
 Figma-style comments on your live website, installed into your own Next.js app.
 
 Press `C`, click anywhere on the page and leave a note. It stays pinned to that spot, and it's saved in your own Postgres database.
 
-> [!WARNING]
-> Overnote is in early development and not on npm yet, so `npx overnote` doesn't work until the first release.
+> [!NOTE]
+> Overnote is in early development, so expect changes before 1.0.
 
 ## Features
 
@@ -141,6 +145,10 @@ They use the database in `apps/demo/.env.local` and write to it, so point it at 
 | `apps/website`      | Overnote's own website     |
 
 Built with [Effect](https://effect.website) and [Drizzle](https://orm.drizzle.team) on the server, and [Solid](https://www.solidjs.com) with Tailwind CSS in the widget.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems [privately](SECURITY.md).
 
 ## License
 
