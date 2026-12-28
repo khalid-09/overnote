@@ -1,0 +1,27 @@
+name: Bug report
+description: Something in Overnote doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: A link to a small repository that shows the problem helps the most.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Versions
+      placeholder: overnote 0.1.0, Next.js 16.5, Node 26, Chrome 143
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Logs
+      description: Remove database URLs, secrets and login links first.
+      render: text
