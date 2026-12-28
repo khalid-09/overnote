@@ -25,7 +25,7 @@ Press `C`, click anywhere on the page and leave a note. It stays pinned to that 
 
 ## Setup
 
-Overnote needs Next.js 16 or newer with the App Router, React 19 or newer, Node.js 22.18 or newer and a Postgres database.
+Overnote needs Next.js 15 or newer with the App Router, React 18.2 or newer, Node.js 22.12 or newer and a Postgres database.
 
 Run this in your app's folder:
 
@@ -89,7 +89,7 @@ The tables are created on the first request, under an `overnote` schema.
 
 ### First login
 
-In development, open your site and create the first admin. On a deployed site, open it once, then follow the setup link printed in the server log.
+In development, open your site and create the first admin. On a deployed site, open it with `#overnote` at the end of the address, then follow the setup link printed in the server log.
 
 On a deployed site the **Log In** button only shows in browsers that have logged in before. Anywhere else, add `#overnote` to the address to log in.
 
@@ -109,7 +109,7 @@ It prints a link that works once, for 1 day. It uses `DATABASE_URL` from the env
 
 By default Overnote is on in development and on Vercel previews, and off everywhere else. When it's off, the API answers 404 and visitors download none of the toolbar.
 
-To use it on your live site, pass `enabled: true` to `createOvernote`, and set `DATABASE_URL` and a new `OVERNOTE_SECRET` there.
+To use it on your live site, pass `enabled: true` to `createOvernote`, and set `DATABASE_URL` and a new `OVERNOTE_SECRET` there. The toolbar only downloads in browsers that have used it before, or that open an `#overnote` link.
 
 ## Development
 
