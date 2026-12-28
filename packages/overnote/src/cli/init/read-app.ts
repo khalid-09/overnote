@@ -1,6 +1,5 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
-import { findPackageJSON } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { Agent } from "package-manager-detector";
 import { detect, getUserAgent } from "package-manager-detector/detect";
 
@@ -37,15 +36,19 @@ const readDependencies = (root: string): Record<string, string> => {
   return { ...devDependencies, ...dependencies };
 };
 
-// Unlike require.resolve, this ignores NODE_PATH, which pnpm sets and which can
-// lead to another copy of the package.
-const findInstalled = (root: string, name: string) => {
-  try {
-    return findPackageJSON(name, join(root, "package.json"));
-  } catch {
-    return undefined;
-  }
+/** Looks for a file in a folder, then in each folder above it. */
+const findUp = (folder: string, path: string): string | undefined => {
+  const file = join(folder, path);
+  if (existsSync(file)) return file;
+
+  const parent = dirname(folder);
+  return parent === folder ? undefined : findUp(parent, path);
 };
+
+// Unlike require.resolve, this ignores NODE_PATH, which pnpm sets and which can
+// lead to another copy of the package. Node's findPackageJSON needs 22.14.
+const findInstalled = (root: string, name: string): string | undefined =>
+  findUp(root, join("node_modules", name, "package.json"));
 
 // The installed version, because package.json may only say "latest" or "catalog:".
 const requireVersion = (
