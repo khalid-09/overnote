@@ -34,9 +34,7 @@ If users of the package will notice your change, run `pnpm changeset` and commit
 
 Typos and other small docs fixes can go straight to `main`.
 
-### Release branches
-
-Most releases don't need a branch of their own: a release is whatever was merged since the last one. Use `release/x.y.z` only when several changes have to reach `main` together. Start their branches from the release branch, merge them back into it, then open one pull request from it into `main`.
+There are no release branches: a release is whatever was merged since the last one.
 
 ## Commits
 
