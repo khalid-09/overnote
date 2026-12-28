@@ -1,6 +1,5 @@
 import { codeToHtml } from "shiki";
 import SetupTabs from "@/components/home/setup-tabs";
-import { env } from "@/env";
 
 type Step = {
   title: string;
@@ -113,15 +112,6 @@ async function Setup() {
             made on the first request.
           </span>
         </h2>
-        <p className="mt-6 text-[15px]/6 text-muted-foreground">
-          Not on npm yet.{" "}
-          <a
-            href={env.NEXT_PUBLIC_GITHUB_URL}
-            className="rounded-sm text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
-          >
-            Follow the first release on GitHub
-          </a>
-        </p>
       </div>
       <SetupTabs steps={STEPS} html={html} />
       <dl className="grid md:grid-cols-3">
