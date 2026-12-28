@@ -21,7 +21,7 @@ description: What to check when something doesn’t work.
 
 ### There’s no setup link in the server log
 
-Open your site once first, because the line is written when the toolbar checks for accounts. It isn’t written if someone already has an account, or if the site uses a database that was set up before.
+Open your site with `#overnote` at the end of the address first, because the line is written when the toolbar checks for accounts. It isn’t written if someone already has an account, or if the site uses a database that was set up before.
 
 It’s written once each time the server starts, so it may be further back in the log.
 
@@ -33,7 +33,7 @@ Overnote is off, or the route is in the wrong place. The file has to be `app/api
 
 ### It’s blocked or redirected
 
-Your app’s `proxy.ts` probably sends logged-out visitors somewhere else. [Let `/api/overnote` through](/docs/hosting#if-your-app-has-a-proxyts).
+Your app’s `proxy.ts`, or `middleware.ts` in Next.js 15, probably sends logged-out visitors somewhere else. [Let `/api/overnote` through](/docs/hosting#if-your-app-has-a-proxyts).
 
 ### It answers 500
 
