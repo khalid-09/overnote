@@ -10,7 +10,12 @@ import type {
 } from "../types";
 import { sessionApi } from "./api/session-api";
 import { isReviewer } from "./author";
-import { hasLoggedIn, rememberLogin } from "./login-memory";
+import {
+  forgetReviewer,
+  hasLoggedIn,
+  rememberLogin,
+  rememberReviewer,
+} from "./login-memory";
 import { onTabReturn } from "./on-tab-return";
 import {
   clearOvernoteLink,
@@ -35,10 +40,17 @@ export const createSession = () => {
   let joinToken: string | undefined;
   let passwordToken: string | undefined;
 
+  /** Shows who is logged in, and remembers whether to load Overnote for them. */
+  const showAuthor = (current: Author | null) => {
+    if (!current) forgetReviewer();
+    else if (isReviewer(current)) rememberReviewer();
+    else rememberLogin();
+    setAuthor(current ?? undefined);
+  };
+
   const loadAuthor = async () => {
     const current = await sessionApi.current();
-    if (current && !isReviewer(current)) rememberLogin();
-    setAuthor(current ?? undefined);
+    showAuthor(current);
     return current;
   };
 
@@ -50,7 +62,7 @@ export const createSession = () => {
     clearOvernoteLink();
     if (!reviewer) return current;
 
-    setAuthor(reviewer);
+    showAuthor(reviewer);
     setScreen(undefined);
     setWelcome(reviewer.id !== current?.id);
     return reviewer;
@@ -139,7 +151,7 @@ export const createSession = () => {
       if (isReviewer(before)) setEntry(await findEntry());
       else showLogin();
     }
-    setAuthor(current ?? undefined);
+    showAuthor(current);
   };
 
   const close = () => {
