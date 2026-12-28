@@ -13,7 +13,7 @@ If several servers start at once, they take turns, and only the first one does t
 
 ## Your hosting
 
-The API route needs Node.js 22.18 or newer. Leave it on the Node.js runtime, which is the default in Next.js.
+The API route needs Node.js 22.12 or newer. Leave it on the Node.js runtime, which is the default in Next.js.
 
 Overnote has to be at the root of the domain, at `/api/overnote`. The Next.js `basePath` option isn’t supported yet.
 
@@ -40,7 +40,7 @@ The tries are counted in your database, so the limit is the same for one server 
 
 ## If your app has a proxy.ts
 
-If it sends logged-out visitors to a login page, let `/api/overnote` through. Overnote checks who’s allowed by itself.
+If it sends logged-out visitors to a login page, let `/api/overnote` through. Overnote checks who’s allowed by itself. In Next.js 15 the file is called `middleware.ts`.
 
 ```ts title="proxy.ts"
 export const config = {
