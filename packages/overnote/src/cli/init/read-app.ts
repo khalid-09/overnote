@@ -57,6 +57,11 @@ const requireVersion = (
   minimum: number,
 ): string => {
   const file = findInstalled(root, name);
+  if (!file && findUp(root, ".pnp.cjs")) {
+    throw new SetupError(
+      "This app uses Yarn Plug'n'Play, which Overnote doesn't support. Add \"nodeLinker: node-modules\" to .yarnrc.yml, run yarn install, then try again.",
+    );
+  }
   if (!file) {
     throw new SetupError(
       `Couldn't find ${name} in node_modules. Install your app's packages, then try again.`,
