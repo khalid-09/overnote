@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Only the pinned actions. Packages are updated by hand, since some versions must move together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
