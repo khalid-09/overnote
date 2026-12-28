@@ -8,14 +8,17 @@ export type OvernoteToolbarProps = {
 };
 
 /**
- * Renders the Overnote toolbar. When Overnote is off it renders nothing,
- * so visitors download none of its code.
+ * Renders the Overnote toolbar. Only people who use it download its code. When
+ * Overnote is off, it renders nothing.
  */
 function OvernoteToolbar({
   overnote,
 }: OvernoteToolbarProps): ReactElement | null {
   if (!overnote.enabled) return null;
-  return createElement(Overnote);
+  // In development the first admin has to see it without knowing the link.
+  return createElement(Overnote, {
+    always: process.env["NODE_ENV"] === "development",
+  });
 }
 
 export default OvernoteToolbar;
